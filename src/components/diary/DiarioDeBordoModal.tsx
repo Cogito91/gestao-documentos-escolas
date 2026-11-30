@@ -1264,7 +1264,7 @@ export const DiarioDeBordoModal: React.FC<DiarioDeBordoModalProps> = ({
   return (
     <>
       <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/70 backdrop-blur-sm animate-fadeIn">
-        <div className="bg-white rounded-3xl shadow-2xl w-full max-w-5xl max-h-[95vh] flex flex-col overflow-hidden border border-slate-200">
+        <div className="bg-white rounded-3xl shadow-2xl w-full max-w-5xl max-h-[95vh] flex flex-col overflow-hidden border border-slate-200 animate-scaleIn">
           {/* Cabeçalho dedicado do Diário de Bordo */}
           <div className="px-4 sm:px-6 py-3 bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-700 text-white space-y-2 shadow-sm shrink-0">
             <div className="flex items-center justify-between gap-2">

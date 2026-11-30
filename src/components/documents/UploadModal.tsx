@@ -243,7 +243,7 @@ export const UploadModal: React.FC<UploadModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-xs">
-      <div className="bg-white w-full max-w-[430px] max-h-[92vh] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+      <div className="bg-white w-full max-w-[430px] max-h-[92vh] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-scaleIn">
         {/* Cabeçalho */}
         <div className="px-4 py-3.5 bg-blue-600 text-white flex items-center justify-between shrink-0">
           <div className="flex items-center space-x-2">
