@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { domToCanvas } from 'modern-screenshot';
 import html2canvas from 'html2canvas';
-import { Zap, X, Undo2, Trash2, Send, Pencil, Square, Loader2, CheckCircle2, Video, Mic } from 'lucide-react';
+import { Zap, X, Undo2, Trash2, Send, Pencil, Square, Loader2, CheckCircle2, Video, Mic, RefreshCw, Volume2 } from 'lucide-react';
 
 interface AnnotationItem {
   id: number;
@@ -35,6 +35,7 @@ export const GodModeOverlay: React.FC = () => {
   const [recordSeconds, setRecordSeconds] = useState(0);
   const [hasMicAudio, setHasMicAudio] = useState(true);
   const [videoNotice, setVideoNotice] = useState<string | null>(null);
+  const [hasNewDeploy, setHasNewDeploy] = useState(false);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const isDrawingRef = useRef(false);
@@ -44,6 +45,89 @@ export const GodModeOverlay: React.FC = () => {
   const recordedChunksRef = useRef<Blob[]>([]);
   const activeStreamsRef = useRef<MediaStream[]>([]);
   const recordTimerRef = useRef<number | null>(null);
+  const audioCtxRef = useRef<AudioContext | null>(null);
+
+  const playDeployChime = () => {
+    try {
+      const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = audioCtxRef.current || new AudioCtx();
+      audioCtxRef.current = ctx;
+      if (ctx.state === 'suspended') {
+        ctx.resume().catch(() => {});
+      }
+
+      const notes = [523.25, 659.25, 783.99]; // Dó5 -> Mi5 -> Sol5
+      notes.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.11);
+
+        gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.11);
+        gain.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + idx * 0.11 + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.11 + 0.38);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + idx * 0.11);
+        osc.stop(ctx.currentTime + idx * 0.11 + 0.4);
+      });
+    } catch {
+      // ignora caso navegador bloqueie áudio
+    }
+  };
+
+  // Desbloqueia AudioContext no primeiro toque/clique e monitora novos deploys em segundo plano
+  useEffect(() => {
+    const unlockAudio = () => {
+      try {
+        const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!audioCtxRef.current) {
+          audioCtxRef.current = new AudioCtx();
+        }
+        if (audioCtxRef.current.state === 'suspended') {
+          audioCtxRef.current.resume().catch(() => {});
+        }
+      } catch {
+        // ignora
+      }
+    };
+    window.addEventListener('pointerdown', unlockAudio, { once: true, passive: true });
+
+    const currentScript = document.querySelector('script[type="module"][src]')?.getAttribute('src') || '';
+    if (!currentScript || !import.meta.env.PROD) {
+      return () => window.removeEventListener('pointerdown', unlockAudio);
+    }
+
+    let notified = false;
+    const checkDeploy = async () => {
+      if (notified) return;
+      try {
+        const res = await fetch(`${window.location.pathname}?_deploy_chk=${Date.now()}`, {
+          cache: 'no-store',
+        });
+        if (!res.ok) return;
+        const html = await res.text();
+        const match = html.match(/<script[^>]*type="module"[^>]*src="([^"]+)"/i);
+        const latestScript = match?.[1] || '';
+        if (latestScript && latestScript !== currentScript) {
+          notified = true;
+          setHasNewDeploy(true);
+          playDeployChime();
+        }
+      } catch {
+        // ignora falha momentânea de rede
+      }
+    };
+
+    const interval = window.setInterval(checkDeploy, 15000);
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener('pointerdown', unlockAudio);
+    };
+  }, []);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -493,6 +577,36 @@ export const GodModeOverlay: React.FC = () => {
 
   return (
     <>
+      {/* Aviso Sonoro + Banner de Nova Versão no Ar */}
+      {!isOpen && !isRecording && hasNewDeploy && (
+        <div
+          data-godmode-ui="true"
+          className="fixed bottom-16 right-4 z-[200000] max-w-xs bg-emerald-700 text-white px-3.5 py-2.5 rounded-2xl border border-emerald-400 shadow-2xl flex items-center gap-2.5 text-xs animate-bounce"
+        >
+          <Volume2 className="w-4 h-4 text-emerald-200 shrink-0" />
+          <div className="flex-1">
+            <p className="font-extrabold leading-tight">Nova atualização no ar!</p>
+            <p className="text-[10px] text-emerald-100">Clique para carregar as novidades.</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="px-2.5 py-1.5 rounded-xl bg-white text-emerald-800 hover:bg-emerald-50 font-black text-[11px] flex items-center gap-1 shrink-0 transition cursor-pointer"
+          >
+            <RefreshCw className="w-3 h-3" />
+            <span>Atualizar</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setHasNewDeploy(false)}
+            className="text-emerald-200 hover:text-white shrink-0"
+            title="Fechar"
+          >
+            ✕
+          </button>
+        </div>
+      )}
+
       {/* Toast de retorno após gravação de vídeo */}
       {!isOpen && !isRecording && videoNotice && (
         <div
