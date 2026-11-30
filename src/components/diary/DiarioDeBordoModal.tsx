@@ -2272,239 +2272,65 @@ export const DiarioDeBordoModal: React.FC<DiarioDeBordoModalProps> = ({
             </div>
 
             {editorTab === 'form' ? (
-              <form onSubmit={handleSaveEntry} className="p-4 sm:p-5 space-y-3.5 overflow-y-auto flex-1">
-                {/* Aviso de rascunho automático recuperado (proteção offline) */}
-                {draftRestored && (
-                  <div className="px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-2 text-[11px] text-emerald-900">
-                    <span className="font-semibold">
-                      Rascunho não salvo recuperado automaticamente.
-                    </span>
-                    <button
-                      type="button"
-                      onClick={discardCurrentDraft}
-                      className="text-rose-700 font-extrabold hover:underline shrink-0"
-                    >
-                      Descartar
-                    </button>
-                  </div>
-                )}
-
-                {/* Dica discreta da última aula (1 linha) */}
-                {editorPreviousLog && (
-                  <div className="px-3 py-2 rounded-xl bg-amber-50/80 border border-amber-200/80 flex items-center justify-between gap-2 text-[11px]">
-                    <div className="min-w-0 text-amber-950 truncate">
-                      <span className="font-bold">Última ({formatShortDateBR(editorPreviousLog.date)}):</span>{' '}
-                      <span className="text-amber-900">
-                        {editorPreviousLog.nextLessonPlan || editorPreviousLog.activitiesToday}
+              <form onSubmit={handleSaveEntry} className="flex flex-col flex-1 min-h-0 overflow-hidden">
+                <div className="p-4 sm:p-5 space-y-3.5 overflow-y-auto flex-1">
+                  {/* Aviso de rascunho automático recuperado (proteção offline) */}
+                  {draftRestored && (
+                    <div className="px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-2 text-xs text-emerald-900">
+                      <span className="font-semibold">
+                        Rascunho não salvo recuperado automaticamente.
                       </span>
+                      <button
+                        type="button"
+                        onClick={discardCurrentDraft}
+                        className="text-rose-700 font-extrabold hover:underline shrink-0"
+                      >
+                        Descartar
+                      </button>
                     </div>
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      {editorPreviousLog.nextLessonPlan && !formActivities.trim() && (
+                  )}
+
+                  {/* Lembrete da última aula (até 2 linhas, sem corte brusco) */}
+                  {editorPreviousLog && (
+                    <div className="px-3.5 py-2.5 rounded-2xl bg-amber-50/80 border border-amber-200/80 flex items-start justify-between gap-3 text-xs">
+                      <div className="min-w-0 text-amber-950 line-clamp-2 leading-snug">
+                        <span className="font-extrabold">Última ({formatShortDateBR(editorPreviousLog.date)}):</span>{' '}
+                        <span className="text-amber-900">
+                          {editorPreviousLog.nextLessonPlan || editorPreviousLog.activitiesToday}
+                        </span>
+                      </div>
+                      <div className="flex flex-col items-end gap-1 shrink-0">
+                        {editorPreviousLog.nextLessonPlan && !formActivities.trim() && (
+                          <button
+                            type="button"
+                            onClick={() => setFormActivities(editorPreviousLog.nextLessonPlan || '')}
+                            className="px-2.5 py-0.5 rounded-lg bg-amber-200/80 hover:bg-amber-300 text-amber-950 font-extrabold text-[11px] transition"
+                          >
+                            Usar
+                          </button>
+                        )}
                         <button
                           type="button"
-                          onClick={() => setFormActivities(editorPreviousLog.nextLessonPlan || '')}
-                          className="px-2 py-0.5 rounded-lg bg-amber-200/80 hover:bg-amber-300 text-amber-950 font-extrabold text-[10px]"
+                          onClick={() => setEditorTab('past')}
+                          className="text-amber-800 font-extrabold underline text-[11px] hover:text-amber-950"
                         >
-                          Usar
+                          Ver todas
                         </button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => setEditorTab('past')}
-                        className="text-amber-800 font-extrabold underline text-[10px]"
-                      >
-                        Ver todas
-                      </button>
-                    </div>
-                  </div>
-                )}
-
-                {/* 1. O que foi dado / Conteúdo planejado */}
-                <div>
-                  <div className="flex items-center justify-between gap-2 mb-1.5 flex-wrap">
-                    <label className="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
-                      <BookOpen className="w-4 h-4 text-emerald-600 shrink-0" />
-                      <span>
-                        {editorState.date > todayStr ? 'Planejamento da aula *' : 'O que foi dado nesta aula *'}
-                      </span>
-                    </label>
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      <VoiceDictationButton
-                        onTranscript={(spoken) =>
-                          setFormActivities((prev) => (prev.trim() ? `${prev.trim()} ${spoken}` : spoken))
-                        }
-                      />
-                      <button
-                        type="button"
-                        onClick={openMatrixPicker}
-                        className="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[11px] font-extrabold transition flex items-center gap-1 shrink-0"
-                        title="Selecionar assunto da Matriz Curricular"
-                      >
-                        <Plus className="w-3.5 h-3.5" />
-                        <span>Puxar da Matriz</span>
-                      </button>
-                    </div>
-                  </div>
-                  <textarea
-                    rows={3}
-                    required
-                    placeholder={
-                      editorState.date > todayStr
-                        ? 'Ex: Introduzir conteúdo novo, leitura e atividade em dupla...'
-                        : 'Ex: Revisão do conteúdo, explicação no quadro e exercícios...'
-                    }
-                    value={formActivities}
-                    onChange={(e) => setFormActivities(e.target.value)}
-                    className="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none resize-none font-normal text-slate-700"
-                  />
-                </div>
-
-                {/* Botões compactos para adicionar campos opcionais apenas se o professor precisar */}
-                {(!showClassworkField || !showHomeworkField || !showNextLessonField) && (
-                  <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                    {!showClassworkField && (
-                      <button
-                        type="button"
-                        onClick={() => setShowClassworkField(true)}
-                        className="px-2.5 py-1 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-[11px] font-bold transition flex items-center gap-1"
-                      >
-                        <Plus className="w-3 h-3" />
-                        <span>Tarefa de Sala</span>
-                      </button>
-                    )}
-                    {!showHomeworkField && (
-                      <button
-                        type="button"
-                        onClick={() => setShowHomeworkField(true)}
-                        className="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-[11px] font-bold transition flex items-center gap-1"
-                      >
-                        <Plus className="w-3 h-3" />
-                        <span>Tarefa de Casa</span>
-                      </button>
-                    )}
-                    {!showNextLessonField && (
-                      <button
-                        type="button"
-                        onClick={() => setShowNextLessonField(true)}
-                        className="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-[11px] font-bold transition flex items-center gap-1"
-                      >
-                        <Plus className="w-3 h-3" />
-                        <span>Para a próxima aula</span>
-                      </button>
-                    )}
-                  </div>
-                )}
-
-                {/* 2. Tarefa de Sala (sob demanda) */}
-                {showClassworkField && (
-                  <div>
-                    <div className="flex items-center justify-between gap-2 mb-1.5">
-                      <label className="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
-                        <ClipboardList className="w-4 h-4 text-teal-600 shrink-0" />
-                        <span>Tarefa de Sala</span>
-                      </label>
-                      <div className="flex items-center gap-1.5">
-                        <VoiceDictationButton
-                          onTranscript={(spoken) =>
-                            setFormClasswork((prev) => (prev.trim() ? `${prev.trim()} ${spoken}` : spoken))
-                          }
-                        />
-                        {!formClasswork.trim() && (
-                          <button
-                            type="button"
-                            onClick={() => setShowClassworkField(false)}
-                            className="p-1 text-slate-400 hover:text-slate-600 rounded-lg"
-                            title="Ocultar"
-                          >
-                            <X className="w-3.5 h-3.5" />
-                          </button>
-                        )}
                       </div>
                     </div>
-                    <input
-                      type="text"
-                      placeholder="Ex: Exercícios 1 a 5 da página 35"
-                      value={formClasswork}
-                      onChange={(e) => setFormClasswork(e.target.value)}
-                      className="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none font-normal text-slate-700"
-                    />
-                  </div>
-                )}
+                  )}
 
-                {/* 3. Tarefa de Casa (sob demanda) */}
-                {showHomeworkField && (
-                  <div>
-                    <div className="flex items-center justify-between gap-2 mb-1.5">
-                      <label className="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
-                        <Home className="w-4 h-4 text-sky-600 shrink-0" />
-                        <span>Tarefa de Casa</span>
-                      </label>
-                      <div className="flex items-center gap-1.5">
-                        <VoiceDictationButton
-                          onTranscript={(spoken) =>
-                            setFormHomework((prev) => (prev.trim() ? `${prev.trim()} ${spoken}` : spoken))
-                          }
-                        />
-                        {!formHomework.trim() && (
-                          <button
-                            type="button"
-                            onClick={() => setShowHomeworkField(false)}
-                            className="p-1 text-slate-400 hover:text-slate-600 rounded-lg"
-                            title="Ocultar"
-                          >
-                            <X className="w-3.5 h-3.5" />
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                    <input
-                      type="text"
-                      placeholder="Ex: Questões 6 e 7 para a próxima aula"
-                      value={formHomework}
-                      onChange={(e) => setFormHomework(e.target.value)}
-                      className="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none font-normal text-slate-700"
-                    />
-                  </div>
-                )}
-
-                {/* 4. Planejamento para a Próxima Aula (sob demanda) */}
-                {showNextLessonField && (
-                  <div>
-                    <div className="flex items-center justify-between gap-2 mb-1.5">
-                      <label className="text-sm font-extrabold text-indigo-900 flex items-center gap-1.5">
-                        <Compass className="w-4 h-4 text-indigo-600 shrink-0" />
-                        <span>Para a próxima aula</span>
-                      </label>
-                      <div className="flex items-center gap-1.5">
-                        <VoiceDictationButton
-                          onTranscript={(spoken) =>
-                            setFormNextLesson((prev) => (prev.trim() ? `${prev.trim()} ${spoken}` : spoken))
-                          }
-                        />
-                        {!formNextLesson.trim() && (
-                          <button
-                            type="button"
-                            onClick={() => setShowNextLessonField(false)}
-                            className="p-1 text-slate-400 hover:text-slate-600 rounded-lg"
-                            title="Ocultar"
-                          >
-                            <X className="w-3.5 h-3.5" />
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                    <textarea
-                      rows={2}
-                      placeholder="Ex: Corrigir a tarefa de casa e aplicar atividade avaliativa..."
-                      value={formNextLesson}
-                      onChange={(e) => setFormNextLesson(e.target.value)}
-                      className="w-full px-3 py-2 text-xs border border-indigo-200 bg-indigo-50/30 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none resize-none font-normal text-slate-700"
-                    />
-                  </div>
-                )}
-
-                <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 flex-wrap">
-                  <div className="flex items-center gap-1.5 flex-wrap">
+                  {/* Barra de atalhos de preenchimento rápido */}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={openMatrixPicker}
+                      className="px-3 py-1.5 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-extrabold transition flex items-center gap-1.5"
+                      title="Selecionar assunto da Matriz Curricular"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>Puxar da Matriz</span>
+                    </button>
                     <button
                       type="button"
                       onClick={() => {
@@ -2512,28 +2338,205 @@ export const DiarioDeBordoModal: React.FC<DiarioDeBordoModalProps> = ({
                         setImportSearch('');
                         setIsImportFromTurmaOpen(true);
                       }}
-                      className="px-2.5 py-2 text-xs font-extrabold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded-xl transition flex items-center gap-1.5"
+                      className="px-3 py-1.5 rounded-full bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-extrabold transition flex items-center gap-1.5"
                       title="Puxar aula já registrada em outra turma"
                     >
                       <History className="w-3.5 h-3.5" />
                       <span>Clonar de outra turma</span>
                     </button>
-                    <button
-                      type="button"
-                      disabled={
-                        !formActivities.trim() &&
-                        !formClasswork.trim() &&
-                        !formHomework.trim() &&
-                        !formNextLesson.trim()
-                      }
-                      onClick={openCloneModalFromEditor}
-                      className="px-2.5 py-2 text-xs font-extrabold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 disabled:opacity-40 border border-indigo-200 rounded-xl transition flex items-center gap-1.5"
-                      title="Enviar esta aula para outra(s) turma(s)"
-                    >
-                      <Copy className="w-3.5 h-3.5" />
-                      <span>Clonar p/ outra turma</span>
-                    </button>
                   </div>
+
+                  {/* 1. O que foi dado / Conteúdo planejado */}
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-1.5">
+                      <label className="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
+                        <BookOpen className="w-4 h-4 text-emerald-600 shrink-0" />
+                        <span>
+                          {editorState.date > todayStr ? 'Planejamento da aula *' : 'O que foi dado nesta aula *'}
+                        </span>
+                      </label>
+                      <VoiceDictationButton
+                        onTranscript={(spoken) =>
+                          setFormActivities((prev) => (prev.trim() ? `${prev.trim()} ${spoken}` : spoken))
+                        }
+                      />
+                    </div>
+                    <textarea
+                      rows={3}
+                      required
+                      placeholder={
+                        editorState.date > todayStr
+                          ? 'Ex: Introduzir conteúdo novo, leitura e atividade em dupla...'
+                          : 'Ex: Revisão do conteúdo, explicação no quadro e exercícios...'
+                      }
+                      value={formActivities}
+                      onChange={(e) => setFormActivities(e.target.value)}
+                      className="w-full px-3.5 py-2.5 text-sm leading-relaxed border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none resize-none font-normal text-slate-800 bg-white"
+                    />
+                  </div>
+
+                  {/* Botões compactos para adicionar campos opcionais (cores unificadas com Aulas Passadas) */}
+                  {(!showClassworkField || !showHomeworkField || !showNextLessonField) && (
+                    <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                      {!showClassworkField && (
+                        <button
+                          type="button"
+                          onClick={() => setShowClassworkField(true)}
+                          className="px-3 py-1.5 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold transition flex items-center gap-1.5"
+                        >
+                          <ClipboardList className="w-3.5 h-3.5 text-emerald-600" />
+                          <span>+ Tarefa de Sala</span>
+                        </button>
+                      )}
+                      {!showHomeworkField && (
+                        <button
+                          type="button"
+                          onClick={() => setShowHomeworkField(true)}
+                          className="px-3 py-1.5 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition flex items-center gap-1.5"
+                        >
+                          <Home className="w-3.5 h-3.5 text-amber-600" />
+                          <span>+ Tarefa de Casa</span>
+                        </button>
+                      )}
+                      {!showNextLessonField && (
+                        <button
+                          type="button"
+                          onClick={() => setShowNextLessonField(true)}
+                          className="px-3 py-1.5 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-bold transition flex items-center gap-1.5"
+                        >
+                          <Compass className="w-3.5 h-3.5 text-indigo-600" />
+                          <span>+ Próx. aula</span>
+                        </button>
+                      )}
+                    </div>
+                  )}
+
+                  {/* 2. Tarefa de Sala (sob demanda - esmeralda) */}
+                  {showClassworkField && (
+                    <div className="p-3 rounded-2xl bg-emerald-50/50 border border-emerald-200/90">
+                      <div className="flex items-center justify-between gap-2 mb-1.5">
+                        <label className="text-xs font-extrabold text-emerald-900 flex items-center gap-1.5">
+                          <ClipboardList className="w-4 h-4 text-emerald-600 shrink-0" />
+                          <span>Tarefa de Sala</span>
+                        </label>
+                        <div className="flex items-center gap-1.5">
+                          <VoiceDictationButton
+                            onTranscript={(spoken) =>
+                              setFormClasswork((prev) => (prev.trim() ? `${prev.trim()} ${spoken}` : spoken))
+                            }
+                          />
+                          {!formClasswork.trim() && (
+                            <button
+                              type="button"
+                              onClick={() => setShowClassworkField(false)}
+                              className="p-1 text-slate-400 hover:text-slate-600 rounded-lg"
+                              title="Ocultar"
+                            >
+                              <X className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                      <input
+                        type="text"
+                        placeholder="Ex: Exercícios 1 a 5 da página 35"
+                        value={formClasswork}
+                        onChange={(e) => setFormClasswork(e.target.value)}
+                        className="w-full px-3 py-2 text-sm border border-emerald-200 bg-white rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none font-normal text-slate-800"
+                      />
+                    </div>
+                  )}
+
+                  {/* 3. Tarefa de Casa (sob demanda - âmbar) */}
+                  {showHomeworkField && (
+                    <div className="p-3 rounded-2xl bg-amber-50/50 border border-amber-200/90">
+                      <div className="flex items-center justify-between gap-2 mb-1.5">
+                        <label className="text-xs font-extrabold text-amber-900 flex items-center gap-1.5">
+                          <Home className="w-4 h-4 text-amber-600 shrink-0" />
+                          <span>Tarefa de Casa</span>
+                        </label>
+                        <div className="flex items-center gap-1.5">
+                          <VoiceDictationButton
+                            onTranscript={(spoken) =>
+                              setFormHomework((prev) => (prev.trim() ? `${prev.trim()} ${spoken}` : spoken))
+                            }
+                          />
+                          {!formHomework.trim() && (
+                            <button
+                              type="button"
+                              onClick={() => setShowHomeworkField(false)}
+                              className="p-1 text-slate-400 hover:text-slate-600 rounded-lg"
+                              title="Ocultar"
+                            >
+                              <X className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                      <input
+                        type="text"
+                        placeholder="Ex: Questões 6 e 7 para a próxima aula"
+                        value={formHomework}
+                        onChange={(e) => setFormHomework(e.target.value)}
+                        className="w-full px-3 py-2 text-sm border border-amber-200 bg-white rounded-xl focus:ring-2 focus:ring-amber-500 outline-none font-normal text-slate-800"
+                      />
+                    </div>
+                  )}
+
+                  {/* 4. Planejamento para a Próxima Aula (sob demanda - índigo) */}
+                  {showNextLessonField && (
+                    <div className="p-3 rounded-2xl bg-indigo-50/50 border border-indigo-200/90">
+                      <div className="flex items-center justify-between gap-2 mb-1.5">
+                        <label className="text-xs font-extrabold text-indigo-900 flex items-center gap-1.5">
+                          <Compass className="w-4 h-4 text-indigo-600 shrink-0" />
+                          <span>Para a próxima aula</span>
+                        </label>
+                        <div className="flex items-center gap-1.5">
+                          <VoiceDictationButton
+                            onTranscript={(spoken) =>
+                              setFormNextLesson((prev) => (prev.trim() ? `${prev.trim()} ${spoken}` : spoken))
+                            }
+                          />
+                          {!formNextLesson.trim() && (
+                            <button
+                              type="button"
+                              onClick={() => setShowNextLessonField(false)}
+                              className="p-1 text-slate-400 hover:text-slate-600 rounded-lg"
+                              title="Ocultar"
+                            >
+                              <X className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                      <textarea
+                        rows={2}
+                        placeholder="Ex: Corrigir a tarefa de casa e aplicar atividade avaliativa..."
+                        value={formNextLesson}
+                        onChange={(e) => setFormNextLesson(e.target.value)}
+                        className="w-full px-3 py-2 text-sm leading-relaxed border border-indigo-200 bg-white rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none resize-none font-normal text-slate-800"
+                      />
+                    </div>
+                  )}
+                </div>
+
+                {/* Rodapé fixo e limpo */}
+                <div className="px-4 sm:px-5 py-3 bg-white border-t border-slate-100 flex items-center justify-between gap-2 shrink-0">
+                  <button
+                    type="button"
+                    disabled={
+                      !formActivities.trim() &&
+                      !formClasswork.trim() &&
+                      !formHomework.trim() &&
+                      !formNextLesson.trim()
+                    }
+                    onClick={openCloneModalFromEditor}
+                    className="px-2.5 py-2 text-xs font-extrabold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 disabled:opacity-40 border border-indigo-200 rounded-xl transition flex items-center gap-1.5 shrink-0"
+                    title="Enviar esta aula para outra(s) turma(s)"
+                  >
+                    <Copy className="w-3.5 h-3.5" />
+                    <span>Clonar p/ outra</span>
+                  </button>
 
                   <div className="flex items-center gap-2 ml-auto">
                     <button
@@ -2552,7 +2555,7 @@ export const DiarioDeBordoModal: React.FC<DiarioDeBordoModalProps> = ({
                       }`}
                     >
                       <CheckCircle2 className="w-4 h-4" />
-                      <span>{editorState.date > todayStr ? 'Salvar Planejamento' : 'Salvar'}</span>
+                      <span>{editorState.date > todayStr ? 'Salvar Planejamento' : 'Salvar Aula'}</span>
                     </button>
                   </div>
                 </div>
