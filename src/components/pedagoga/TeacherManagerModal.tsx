@@ -638,10 +638,10 @@ export const TeacherManagerModal: React.FC<TeacherManagerModalProps> = ({
           {activeTab === 'schedules' && (
             <div className="space-y-3.5">
               
-              {/* Barra Única: Busca + Turno + Seleção do Professor */}
+              {/* Barra Única: Busca + Turno + Seleção do Professor + Editar Cadastro */}
               <div className="bg-white p-3 rounded-2xl border border-slate-200 shadow-2xs space-y-2">
-                <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
-                  <div className="relative sm:col-span-5">
+                <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+                  <div className="relative sm:col-span-3">
                     <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
                       type="text"
@@ -654,7 +654,7 @@ export const TeacherManagerModal: React.FC<TeacherManagerModalProps> = ({
                   <select
                     value={searchShift}
                     onChange={(e) => setSearchShift(e.target.value)}
-                    className="sm:col-span-3 w-full px-3 py-2 text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition"
+                    className="sm:col-span-2 w-full px-3 py-2 text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition"
                   >
                     <option value="all">Todos os Turnos</option>
                     <option value="Manhã">Manhã</option>
@@ -684,6 +684,20 @@ export const TeacherManagerModal: React.FC<TeacherManagerModalProps> = ({
                       </div>
                     )}
                   </div>
+                  {selectedTeacher && (
+                    <button
+                      type="button"
+                      onClick={() => setShowEditProfileCard((prev) => !prev)}
+                      className={`sm:col-span-3 w-full px-3 py-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 shrink-0 ${
+                        showEditProfileCard
+                          ? 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-xs'
+                          : 'bg-white text-slate-700 hover:bg-slate-50 border border-slate-300 shadow-2xs'
+                      }`}
+                    >
+                      <UserPlus className={`w-3.5 h-3.5 ${showEditProfileCard ? 'text-white' : 'text-indigo-600'}`} />
+                      <span>{showEditProfileCard ? 'Ocultar Cadastro' : 'Editar Cadastro'}</span>
+                    </button>
+                  )}
                 </div>
                 {(searchQuery || searchShift !== 'all') && (
                   <div className="flex items-center justify-between text-[11px] px-1">
@@ -703,70 +717,6 @@ export const TeacherManagerModal: React.FC<TeacherManagerModalProps> = ({
                   </div>
                 )}
               </div>
-
-              {/* Card Compacto de Resumo do Professor Selecionado */}
-              {selectedTeacher && (
-                <div className="bg-white px-4 py-3 rounded-2xl border border-slate-200 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-10 h-10 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-extrabold text-xs shrink-0">
-                      {selectedTeacher.full_name
-                        .split(' ')
-                        .filter(Boolean)
-                        .slice(0, 2)
-                        .map((n) => n[0]?.toUpperCase())
-                        .join('')}
-                    </div>
-                    <div className="min-w-0">
-                      <h4 className="font-extrabold text-slate-900 text-sm truncate">
-                        {selectedTeacher.full_name}
-                      </h4>
-                      <div className="flex items-center gap-1.5 flex-wrap mt-1">
-                        <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[11px] font-semibold">
-                          {selectedTeacher.discipline || 'Disciplina Geral'}
-                        </span>
-                        <span className="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-semibold">
-                          Turno {selectedTeacher.shift || 'Geral'}
-                        </span>
-                        {selectedTeacherRegentTurmas.length > 0 ? (
-                          selectedTeacherRegentTurmas.map((turmaName) => (
-                            <button
-                              key={turmaName}
-                              type="button"
-                              onClick={() => setSelectedTurmaForGrid(turmaName)}
-                              className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-bold hover:bg-emerald-100 transition"
-                              title="Clique para selecionar esta turma"
-                            >
-                              Regente: {turmaName}
-                            </button>
-                          ))
-                        ) : (
-                          <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[11px] font-medium">
-                            Sem turma regente
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2.5 shrink-0 sm:ml-auto">
-                    <span className="text-[11px] font-bold text-slate-500 bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-full">
-                      {schedules.length} {schedules.length === 1 ? 'aula/sem' : 'aulas/sem'}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setShowEditProfileCard((prev) => !prev)}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 shrink-0 ${
-                        showEditProfileCard
-                          ? 'bg-slate-200 text-slate-700 hover:bg-slate-300'
-                          : 'bg-white text-slate-700 hover:bg-slate-50 border border-slate-300 shadow-2xs'
-                      }`}
-                    >
-                      <UserPlus className="w-3.5 h-3.5 text-indigo-600" />
-                      <span>{showEditProfileCard ? 'Ocultar cadastro' : 'Editar Cadastro'}</span>
-                    </button>
-                  </div>
-                </div>
-              )}
 
               {selectedTeacher && (
                 <div
