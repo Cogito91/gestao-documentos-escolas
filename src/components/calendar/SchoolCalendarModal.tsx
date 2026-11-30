@@ -119,8 +119,13 @@ export const SchoolCalendarModal: React.FC<SchoolCalendarModalProps> = ({
     originRect: { left: number; top: number; width: number; height: number };
   } | null>(null);
   const [popupAnimPhase, setPopupAnimPhase] = useState<'from' | 'open' | 'closing'>('from');
+  const touchDragRef = useRef({ x: 0, y: 0, moved: false });
+  const lastScrollAtRef = useRef(0);
 
   const openDayPopup = (dateStr: string, targetEl: HTMLElement) => {
+    if (touchDragRef.current.moved || Date.now() - lastScrollAtRef.current < 320) {
+      return;
+    }
     const rect = targetEl.getBoundingClientRect();
     setSelectedDayStr(dateStr);
     setDayPopup({
@@ -440,7 +445,29 @@ export const SchoolCalendarModal: React.FC<SchoolCalendarModalProps> = ({
         </div>
 
         {/* Conteúdo */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
+        <div
+          className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4"
+          onScroll={() => {
+            lastScrollAtRef.current = Date.now();
+            touchDragRef.current.moved = true;
+          }}
+          onTouchStart={(e) => {
+            const t = e.touches[0];
+            if (t) {
+              touchDragRef.current = { x: t.clientX, y: t.clientY, moved: false };
+            }
+          }}
+          onTouchMove={(e) => {
+            const t = e.touches[0];
+            if (
+              t &&
+              (Math.abs(t.clientX - touchDragRef.current.x) > 8 ||
+                Math.abs(t.clientY - touchDragRef.current.y) > 8)
+            ) {
+              touchDragRef.current.moved = true;
+            }
+          }}
+        >
 
           {/* MODO 1: CALENDÁRIO ANUAL (12 MESES ESTILO SEMED) */}
           {viewMode === 'annual' && (
