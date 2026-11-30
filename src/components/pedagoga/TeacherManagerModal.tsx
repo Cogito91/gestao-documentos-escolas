@@ -1045,8 +1045,8 @@ export const TeacherManagerModal: React.FC<TeacherManagerModalProps> = ({
                                 >
                                   {matchSchedule ? (
                                     <div className={`py-1.5 px-0.5 rounded-lg font-extrabold shadow-2xs transition ${colorStyle?.bg}`}>
-                                      <span className="block text-[10px] sm:text-xs font-extrabold leading-tight truncate">
-                                        {matchSchedule.class_name}
+                                      <span className="block text-[11px] sm:text-xs font-extrabold leading-tight">
+                                        {matchSchedule.class_name.replace(/\s+ano\s+/i, ' ')}
                                       </span>
                                     </div>
                                   ) : (
