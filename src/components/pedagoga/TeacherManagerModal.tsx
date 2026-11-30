@@ -83,6 +83,7 @@ export const TeacherManagerModal: React.FC<TeacherManagerModalProps> = ({
   };
 
   const selectedTeacherRegentTurmas = getTeacherRegentTurmas(selectedTeacher);
+  const [isRegentPickerOpen, setIsRegentPickerOpen] = useState(false);
 
   useEffect(() => {
     if (!selectedTeacher) return;
@@ -905,98 +906,27 @@ export const TeacherManagerModal: React.FC<TeacherManagerModalProps> = ({
                       </select>
                     </div>
 
-                    {/* SELETOR DE PROFESSOR REGENTE E TURMA */}
-                    <div className="flex items-center gap-1.5 min-w-0">
+                    {/* BOTÃO QUE ABRE POPUP PARA ESCOLHER TURMA REGENTE */}
+                    <div className="flex items-center gap-2 min-w-0">
                       <span className="text-[11px] font-bold text-slate-600 shrink-0">Regente:</span>
-                      <select
-                        value={selectedTurmaForGrid}
-                        onChange={(e) => setSelectedTurmaForGrid(e.target.value)}
-                        className={`flex-1 min-w-0 px-2 py-1.5 text-xs font-bold border rounded-lg focus:outline-none transition-colors truncate ${getClassColorStyle(selectedTurmaForGrid).pill}`}
+                      <button
+                        type="button"
+                        onClick={() => setIsRegentPickerOpen(true)}
+                        className={`flex-1 min-w-0 px-3 py-1.5 rounded-lg text-xs font-bold border transition flex items-center justify-between gap-2 truncate ${
+                          selectedTeacherRegentTurmas.length > 0
+                            ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-300'
+                            : 'bg-white hover:bg-indigo-50 text-indigo-700 border-indigo-200'
+                        }`}
                       >
-                        {activeShiftTab === 'Noite' ? (
-                          <>
-                            <optgroup label="EJA 2º Segmento (Noturno)">
-                              <option value="EJA 1ª Etapa A">EJA 1ª Etapa A</option>
-                              <option value="EJA 1ª Etapa B">EJA 1ª Etapa B</option>
-                              <option value="EJA 2ª Etapa A">EJA 2ª Etapa A</option>
-                              <option value="EJA 2ª Etapa B">EJA 2ª Etapa B</option>
-                              <option value="EJA 3ª Etapa A">EJA 3ª Etapa A</option>
-                              <option value="EJA 3ª Etapa B">EJA 3ª Etapa B</option>
-                              <option value="EJA 4ª Etapa A">EJA 4ª Etapa A</option>
-                              <option value="EJA 4ª Etapa B">EJA 4ª Etapa B</option>
-                            </optgroup>
-                            <optgroup label="EJA 1º Segmento">
-                              <option value="EJA Módulo 1">EJA Módulo 1</option>
-                              <option value="EJA Módulo 2">EJA Módulo 2</option>
-                              <option value="EJA Módulo 3">EJA Módulo 3</option>
-                            </optgroup>
-                            <optgroup label="Outras Turmas Regular">
-                              {Object.entries(CLASS_COLORS_MAP)
-                                .filter(([name]) => !name.startsWith('EJA'))
-                                .map(([name, info]) => (
-                                  <option key={name} value={name}>{info.label}</option>
-                                ))}
-                            </optgroup>
-                          </>
-                        ) : (
-                          <>
-                            <optgroup label="Ensino Regular (Diurno)">
-                              {Object.entries(CLASS_COLORS_MAP)
-                                .filter(([name]) => !name.startsWith('EJA'))
-                                .map(([name, info]) => (
-                                  <option key={name} value={name}>{info.label}</option>
-                                ))}
-                            </optgroup>
-                            <optgroup label="Opções EJA Semed Manaus">
-                              {Object.entries(CLASS_COLORS_MAP)
-                                .filter(([name]) => name.startsWith('EJA'))
-                                .map(([name, info]) => (
-                                  <option key={name} value={name}>{info.label}</option>
-                                ))}
-                            </optgroup>
-                          </>
-                        )}
-                      </select>
-
-                      {selectedTeacher && (() => {
-                        const currentRegent = regentsMap[selectedTurmaForGrid];
-                        const isThisTeacherRegent = currentRegent?.teacherId === selectedTeacher.id;
-                        return (
-                          <button
-                            type="button"
-                            disabled={savingRegent}
-                            onClick={async () => {
-                              setSavingRegent(true);
-                              try {
-                                const updated = isThisTeacherRegent
-                                  ? await classroomService.removeRegent(selectedTurmaForGrid)
-                                  : await classroomService.setRegent(
-                                      selectedTurmaForGrid,
-                                      selectedTeacher.id,
-                                      selectedTeacher.full_name
-                                    );
-                                setRegentsMap(updated.regents || {});
-                              } catch (err) {
-                                console.warn('Erro ao atualizar regente:', err);
-                              } finally {
-                                setSavingRegent(false);
-                              }
-                            }}
-                            className={`px-2 py-1.5 rounded-lg text-[11px] font-extrabold border transition shrink-0 ${
-                              isThisTeacherRegent
-                                ? 'bg-emerald-600 text-white border-emerald-600 hover:bg-emerald-700'
-                                : 'bg-white text-indigo-700 border-indigo-300 hover:bg-indigo-50'
-                            }`}
-                            title={
-                              isThisTeacherRegent
-                                ? `Remover ${selectedTeacher.full_name} como regente de ${selectedTurmaForGrid}`
-                                : `Definir ${selectedTeacher.full_name} como regente de ${selectedTurmaForGrid}`
-                            }
-                          >
-                            {savingRegent ? '...' : isThisTeacherRegent ? '✓' : 'Definir'}
-                          </button>
-                        );
-                      })()}
+                        <span className="truncate">
+                          {selectedTeacherRegentTurmas.length > 0
+                            ? selectedTeacherRegentTurmas.join(', ')
+                            : 'Escolher Turma Regente'}
+                        </span>
+                        <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-white/80 border border-current/20 shrink-0">
+                          Alterar
+                        </span>
+                      </button>
                     </div>
                   </div>
 
@@ -1137,6 +1067,89 @@ export const TeacherManagerModal: React.FC<TeacherManagerModalProps> = ({
                     </button>
                   </div>
                 )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* POPUP MODAL DE ESCOLHA DA TURMA REGENTE */}
+        {isRegentPickerOpen && selectedTeacher && (
+          <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs animate-fadeIn">
+            <div className="bg-white rounded-2xl shadow-2xl max-w-sm w-full overflow-hidden border border-slate-200 animate-scaleIn">
+              <div className="px-4 py-3 bg-emerald-600 text-white flex items-center justify-between">
+                <div className="min-w-0 pr-2">
+                  <h4 className="font-extrabold text-sm">Escolher Turma Regente</h4>
+                  <p className="text-[11px] text-emerald-100 truncate">
+                    {selectedTeacher.full_name} • Clique para definir ou remover
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsRegentPickerOpen(false)}
+                  className="p-1 hover:bg-white/20 rounded-lg transition shrink-0"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="p-4 space-y-3 max-h-[65vh] overflow-y-auto">
+                <div className="flex flex-wrap gap-1.5">
+                  {Object.entries(CLASS_COLORS_MAP)
+                    .filter(([cName]) =>
+                      activeShiftTab === 'Noite' ? cName.startsWith('EJA') : !cName.startsWith('EJA')
+                    )
+                    .map(([cName, info]) => {
+                      const currentRegent = regentsMap[cName];
+                      const isThisTeacherRegent = currentRegent?.teacherId === selectedTeacher.id;
+                      return (
+                        <button
+                          key={cName}
+                          type="button"
+                          disabled={savingRegent}
+                          onClick={async () => {
+                            setSavingRegent(true);
+                            try {
+                              const updated = isThisTeacherRegent
+                                ? await classroomService.removeRegent(cName)
+                                : await classroomService.setRegent(
+                                    cName,
+                                    selectedTeacher.id,
+                                    selectedTeacher.full_name
+                                  );
+                              setRegentsMap(updated.regents || {});
+                              setSelectedTurmaForGrid(cName);
+                            } catch (err) {
+                              console.warn('Erro ao atualizar regente:', err);
+                            } finally {
+                              setSavingRegent(false);
+                            }
+                          }}
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-extrabold transition hover:scale-105 disabled:opacity-50 ${
+                            isThisTeacherRegent ? 'ring-2 ring-emerald-500 shadow-sm' : ''
+                          } ${info.pill}`}
+                        >
+                          <span className={`w-2.5 h-2.5 rounded-full ${info.dot}`}></span>
+                          <span>{cName}</span>
+                          {isThisTeacherRegent && <span className="text-emerald-700 font-black">✓</span>}
+                        </button>
+                      );
+                    })}
+                </div>
+
+                <div className="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+                  <span className="text-[11px] text-slate-500 truncate">
+                    {selectedTeacherRegentTurmas.length > 0
+                      ? `Regente: ${selectedTeacherRegentTurmas.join(', ')}`
+                      : 'Nenhuma turma regente'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setIsRegentPickerOpen(false)}
+                    className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition shrink-0"
+                  >
+                    Concluir
+                  </button>
+                </div>
               </div>
             </div>
           </div>
