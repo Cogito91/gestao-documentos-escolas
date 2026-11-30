@@ -55,6 +55,7 @@ export const TeacherCalendarModal: React.FC<TeacherCalendarModalProps> = ({
 
   // Modal rápido de agendamento por duplo clique / clique e segura
   const [quickAddModalDate, setQuickAddModalDate] = useState<string | null>(null);
+  const [dayModalTab, setDayModalTab] = useState<'view' | 'add'>('view');
   const [quickAddType, setQuickAddType] = useState<'activity' | 'assessment'>('activity');
   const [quickAddTitle, setQuickAddTitle] = useState('');
   const [quickAddTurma, setQuickAddTurma] = useState('');
@@ -468,8 +469,10 @@ export const TeacherCalendarModal: React.FC<TeacherCalendarModalProps> = ({
   };
 
   // Handlers de Duplo Clique, Duplo Toque e Clique & Segura (Long Press)
-  const handleDayDoubleClick = (dateStr: string) => {
+  const handleDayDoubleClick = (dateStr: string, forceTab?: 'view' | 'add') => {
     setIsDrawMode(false);
+    const hasItems = (itemsByDate[dateStr] || []).length > 0;
+    setDayModalTab(forceTab || (hasItems ? 'view' : 'add'));
     setQuickAddModalDate(dateStr);
     setQuickAddType('activity');
     setQuickAddTitle('');
@@ -1440,8 +1443,9 @@ export const TeacherCalendarModal: React.FC<TeacherCalendarModalProps> = ({
                     }}
                     onClick={() => {
                       if (isZoomOrDrawBlocked() || dayTouchStartPosRef.current?.moved) return;
+                      setSelectedDayEvents(day.dateStr);
                       if (dayItems.length > 0) {
-                        setSelectedDayEvents(day.dateStr === selectedDayEvents ? null : day.dateStr);
+                        handleDayDoubleClick(day.dateStr, 'view');
                       }
                     }}
                     title="Clique para ver detalhes • Segure ou dê duplo clique para agendar Atividade ou Avaliação"
@@ -1658,134 +1662,262 @@ export const TeacherCalendarModal: React.FC<TeacherCalendarModalProps> = ({
       </div>
     </div>
 
-    {/* MODAL RÁPIDO PARA ADICIONAR ATIVIDADE / AVALIAÇÃO POR DUPLO CLIQUE */}
-    {quickAddModalDate && (
-      <div
-        style={{ zIndex: 99999 }}
-        className="fixed inset-0 z-[99999] flex items-center justify-center p-3 sm:p-4 bg-slate-950/75 backdrop-blur-sm animate-fadeIn"
-      >
-        <div className="relative z-10 bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden border border-slate-200 animate-scaleIn">
-            <div className="px-5 py-4 bg-gradient-to-r from-sky-600 via-indigo-600 to-teal-600 text-white flex items-center justify-between">
+    {/* MODAL DO DIA: VISUALIZAR EVENTOS DA ESCOLA / SALVOS OU AGENDAR ATIVIDADE */}
+    {quickAddModalDate && (() => {
+      const dayModalItems = itemsByDate[quickAddModalDate] || [];
+      const formattedDate = quickAddModalDate.split('-').reverse().join('/');
+      return (
+        <div
+          style={{ zIndex: 99999 }}
+          className="fixed inset-0 z-[99999] flex items-center justify-center p-3 sm:p-4 bg-slate-950/75 backdrop-blur-sm animate-fadeIn"
+        >
+          <div className="relative z-10 bg-white rounded-3xl shadow-2xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden border border-slate-200 animate-scaleIn">
+            <div className="px-5 py-3.5 bg-gradient-to-r from-sky-600 via-indigo-600 to-teal-600 text-white flex items-center justify-between shrink-0">
               <div className="flex items-center gap-2.5">
                 <div className="p-2 bg-white/20 rounded-xl">
                   <CalendarIcon className="w-5 h-5 text-white" />
                 </div>
                 <div>
                   <h4 className="font-extrabold text-sm text-white">
-                    Novo Agendamento
+                    Dia {formattedDate}
                   </h4>
                   <p className="text-[11px] text-sky-100">
-                    Adicionar atividade ou avaliação para {quickAddModalDate.split('-').reverse().join('/')}
+                    {dayModalItems.length > 0
+                      ? `${dayModalItems.length} registro(s) salvo(s) nesta data`
+                      : 'Nenhum evento registrado nesta data'}
                   </p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setQuickAddModalDate(null)}
-                className="p-1 hover:bg-white/20 rounded-lg text-white transition"
+                className="p-1 hover:bg-white/20 rounded-lg text-white transition cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <form onSubmit={handleSaveQuickItem} className="p-5 space-y-4">
-              <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1.5">
-                  Tipo de Agendamento *
-                </label>
-                <div className="grid grid-cols-2 gap-2">
-                  {/* 1. ATIVIDADE */}
-                  <button
-                    type="button"
-                    onClick={() => setQuickAddType('activity')}
-                    className={`py-2 px-2 text-xs font-bold rounded-xl border flex flex-col items-center gap-1 transition cursor-pointer ${
-                      quickAddType === 'activity'
-                        ? 'bg-teal-50 border-teal-500 text-teal-800 ring-2 ring-teal-300'
-                        : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
-                    }`}
-                  >
-                    <span className="w-2.5 h-2.5 rounded-full bg-teal-500" />
-                    <span>Atividade</span>
-                  </button>
+            {/* Abas: Ver Eventos Salvos vs Escrever Nova Atividade */}
+            <div className="px-4 pt-3 pb-2 bg-slate-50 border-b border-slate-200 grid grid-cols-2 gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => setDayModalTab('view')}
+                className={`py-2 px-3 rounded-xl text-xs font-extrabold transition cursor-pointer flex items-center justify-center gap-1.5 ${
+                  dayModalTab === 'view'
+                    ? 'bg-slate-800 text-white shadow-xs'
+                    : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
+                }`}
+              >
+                <CalendarIcon className="w-3.5 h-3.5" />
+                <span>Eventos ({dayModalItems.length})</span>
+              </button>
 
-                  {/* 2. AVALIAÇÃO */}
+              <button
+                type="button"
+                onClick={() => setDayModalTab('add')}
+                className={`py-2 px-3 rounded-xl text-xs font-extrabold transition cursor-pointer flex items-center justify-center gap-1.5 ${
+                  dayModalTab === 'add'
+                    ? 'bg-indigo-600 text-white shadow-xs'
+                    : 'bg-white text-indigo-700 border border-indigo-200 hover:bg-indigo-50'
+                }`}
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Nova Atividade</span>
+              </button>
+            </div>
+
+            {dayModalTab === 'view' ? (
+              <div className="flex-1 flex flex-col overflow-hidden">
+                <div className="p-4 space-y-2.5 overflow-y-auto flex-1">
+                  {dayModalItems.length === 0 ? (
+                    <div className="py-8 text-center space-y-2">
+                      <CalendarIcon className="w-9 h-9 text-slate-300 mx-auto" />
+                      <p className="text-xs font-bold text-slate-600">
+                        Nenhum evento da escola ou atividade para este dia.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setDayModalTab('add')}
+                        className="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition cursor-pointer inline-flex items-center gap-1.5"
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                        <span>Escrever Atividade / Avaliação</span>
+                      </button>
+                    </div>
+                  ) : (
+                    dayModalItems.map((item) => {
+                      const isCustom =
+                        item.type === 'assessment' ||
+                        item.type === 'activity' ||
+                        (item.type === 'event' && String(item.id).startsWith('custom-'));
+
+                      let badgeLabel = 'Evento da Escola';
+                      let badgeClass = 'bg-amber-100 text-amber-800 border-amber-200';
+                      let cardBorder = 'border-amber-200 bg-amber-50/40';
+                      if (item.type === 'document') {
+                        badgeLabel = 'Documento Pendente';
+                        badgeClass = 'bg-rose-100 text-rose-800 border-rose-200';
+                        cardBorder = 'border-rose-200 bg-rose-50/40';
+                      } else if (item.type === 'assessment') {
+                        badgeLabel = 'Avaliação';
+                        badgeClass = 'bg-indigo-100 text-indigo-800 border-indigo-200';
+                        cardBorder = 'border-indigo-200 bg-indigo-50/40';
+                      } else if (item.type === 'activity') {
+                        badgeLabel = 'Atividade';
+                        badgeClass = 'bg-teal-100 text-teal-800 border-teal-200';
+                        cardBorder = 'border-teal-200 bg-teal-50/40';
+                      }
+
+                      return (
+                        <div key={item.id} className={`p-3 rounded-2xl border ${cardBorder} space-y-1.5`}>
+                          <div className="flex items-start justify-between gap-2">
+                            <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full border ${badgeClass}`}>
+                              {badgeLabel}
+                            </span>
+                            {isCustom && (
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteItem(item)}
+                                className="p-1 text-slate-400 hover:text-rose-600 rounded-lg transition cursor-pointer"
+                                title="Excluir item"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                          </div>
+                          <h5 className="text-xs font-extrabold text-slate-800 leading-snug">
+                            {item.title}
+                          </h5>
+                          {item.details && (
+                            <p className="text-[11px] text-slate-600 leading-relaxed">
+                              {item.details}
+                            </p>
+                          )}
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+
+                <div className="px-4 py-3 border-t border-slate-100 bg-slate-50 flex items-center justify-between gap-2 shrink-0">
                   <button
                     type="button"
-                    onClick={() => setQuickAddType('assessment')}
-                    className={`py-2 px-2 text-xs font-bold rounded-xl border flex flex-col items-center gap-1 transition cursor-pointer ${
-                      quickAddType === 'assessment'
-                        ? 'bg-indigo-50 border-indigo-500 text-indigo-800 ring-2 ring-indigo-300'
-                        : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
-                    }`}
+                    onClick={() => setQuickAddModalDate(null)}
+                    className="px-3.5 py-2 text-xs font-bold text-slate-600 hover:bg-slate-200/70 rounded-xl transition cursor-pointer"
                   >
-                    <span className="w-2.5 h-2.5 rounded-full bg-indigo-500" />
-                    <span>Avaliação</span>
+                    Fechar
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDayModalTab('add')}
+                    className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-sm transition flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Plus className="w-4 h-4" />
+                    <span>Escrever Atividade</span>
                   </button>
                 </div>
               </div>
+            ) : (
+              <form onSubmit={handleSaveQuickItem} className="p-5 space-y-4 overflow-y-auto">
+                <div>
+                  <label className="text-xs font-bold text-slate-700 block mb-1.5">
+                    Tipo de Agendamento *
+                  </label>
+                  <div className="grid grid-cols-2 gap-2">
+                    {/* 1. ATIVIDADE */}
+                    <button
+                      type="button"
+                      onClick={() => setQuickAddType('activity')}
+                      className={`py-2 px-2 text-xs font-bold rounded-xl border flex flex-col items-center gap-1 transition cursor-pointer ${
+                        quickAddType === 'activity'
+                          ? 'bg-teal-50 border-teal-500 text-teal-800 ring-2 ring-teal-300'
+                          : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
+                      }`}
+                    >
+                      <span className="w-2.5 h-2.5 rounded-full bg-teal-500" />
+                      <span>Atividade</span>
+                    </button>
 
-              <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">
-                  Título *
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder={quickAddType === 'activity' ? "Ex: Trabalho de Ciências em Grupo" : "Ex: Prova Bimestral de Matemática"}
-                  value={quickAddTitle}
-                  onChange={(e) => setQuickAddTitle(e.target.value)}
-                  className="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none font-medium"
-                  autoFocus
-                />
-              </div>
+                    {/* 2. AVALIAÇÃO */}
+                    <button
+                      type="button"
+                      onClick={() => setQuickAddType('assessment')}
+                      className={`py-2 px-2 text-xs font-bold rounded-xl border flex flex-col items-center gap-1 transition cursor-pointer ${
+                        quickAddType === 'assessment'
+                          ? 'bg-indigo-50 border-indigo-500 text-indigo-800 ring-2 ring-indigo-300'
+                          : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
+                      }`}
+                    >
+                      <span className="w-2.5 h-2.5 rounded-full bg-indigo-500" />
+                      <span>Avaliação</span>
+                    </button>
+                  </div>
+                </div>
 
-              <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">
-                  Turma (Opcional)
-                </label>
-                <input
-                  type="text"
-                  placeholder="Ex: 9º Ano A (ou deixe vazio para todas)"
-                  value={quickAddTurma}
-                  onChange={(e) => setQuickAddTurma(e.target.value)}
-                  className="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none"
-                />
-              </div>
+                <div>
+                  <label className="text-xs font-bold text-slate-700 block mb-1">
+                    Título *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder={quickAddType === 'activity' ? "Ex: Trabalho de Ciências em Grupo" : "Ex: Prova Bimestral de Matemática"}
+                    value={quickAddTitle}
+                    onChange={(e) => setQuickAddTitle(e.target.value)}
+                    className="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none font-medium"
+                    autoFocus
+                  />
+                </div>
 
-              <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">
-                  Detalhes / Orientações (Opcional)
-                </label>
-                <textarea
-                  rows={2}
-                  placeholder="Ex: Trazer material para elaboração dos cartazes..."
-                  value={quickAddDetails}
-                  onChange={(e) => setQuickAddDetails(e.target.value)}
-                  className="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none resize-none"
-                />
-              </div>
+                <div>
+                  <label className="text-xs font-bold text-slate-700 block mb-1">
+                    Turma (Opcional)
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="Ex: 9º Ano A (ou deixe vazio para todas)"
+                    value={quickAddTurma}
+                    onChange={(e) => setQuickAddTurma(e.target.value)}
+                    className="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none"
+                  />
+                </div>
 
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
-                <button
-                  type="button"
-                  onClick={() => setQuickAddModalDate(null)}
-                  className="px-3.5 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer"
-                >
-                  Cancelar
-                </button>
-                <button
-                  type="submit"
-                  disabled={!quickAddTitle.trim()}
-                  className="px-4 py-2 text-white text-xs font-bold rounded-xl shadow-md transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50 bg-indigo-600 hover:bg-indigo-700"
-                >
-                  <Plus className="w-4 h-4" />
-                  <span>Salvar no Calendário</span>
-                </button>
-              </div>
-            </form>
+                <div>
+                  <label className="text-xs font-bold text-slate-700 block mb-1">
+                    Detalhes / Orientações (Opcional)
+                  </label>
+                  <textarea
+                    rows={2}
+                    placeholder="Ex: Trazer material para elaboração dos cartazes..."
+                    value={quickAddDetails}
+                    onChange={(e) => setQuickAddDetails(e.target.value)}
+                    className="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none resize-none"
+                  />
+                </div>
+
+                <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                  <button
+                    type="button"
+                    onClick={() => setQuickAddModalDate(null)}
+                    className="px-3.5 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer"
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={!quickAddTitle.trim()}
+                    className="px-4 py-2 text-white text-xs font-bold rounded-xl shadow-md transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50 bg-indigo-600 hover:bg-indigo-700"
+                  >
+                    <Plus className="w-4 h-4" />
+                    <span>Salvar no Calendário</span>
+                  </button>
+                </div>
+              </form>
+            )}
           </div>
         </div>
-      )}
+      );
+    })()}
     </>
   );
 };
