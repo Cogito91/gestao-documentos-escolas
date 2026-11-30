@@ -1832,7 +1832,7 @@ export const TeacherCalendarModal: React.FC<TeacherCalendarModalProps> = ({
                     onChange={(e) => setQuickAddTurma(e.target.value)}
                     className="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none bg-white font-medium"
                   >
-                    <option value="">Todas as turmas / Geral (Opcional)</option>
+                    <option value="">Geral</option>
                     {teacherTurmas.map((t) => (
                       <option key={t} value={t}>
                         {t}
