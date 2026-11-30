@@ -1203,7 +1203,9 @@ export const TeacherCalendarModal: React.FC<TeacherCalendarModalProps> = ({
             {/* VIEWPORT DE ZOOM DO CALENDÁRIO */}
             <div
               ref={zoomViewportRef}
-              className="relative flex-1 flex flex-col overflow-hidden rounded-xl"
+              className={`relative flex-1 flex flex-col rounded-xl ${
+                zoomState.scale > 1 || isZoomSelectMode ? 'overflow-hidden' : 'overflow-x-auto overflow-y-hidden'
+              }`}
             >
               {isZoomSelectMode && (
                 <div
@@ -1237,7 +1239,7 @@ export const TeacherCalendarModal: React.FC<TeacherCalendarModalProps> = ({
                   transformOrigin: '0 0',
                   transition: zoomBox || isGestureActive ? 'none' : 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
                 }}
-                className="relative flex-1 flex flex-col"
+                className="relative flex-1 flex flex-col min-w-[680px] sm:min-w-0"
               >
                 {/* CANVAS TRANSPARENTE FIXADO EXATAMENTE NA ÁREA DAS CÉLULAS DO CALENDÁRIO */}
                 <canvas
@@ -1260,7 +1262,7 @@ export const TeacherCalendarModal: React.FC<TeacherCalendarModalProps> = ({
               />
 
               {/* Dias da Semana */}
-              <div className="grid grid-cols-7 gap-1 text-center font-extrabold text-[11px] text-slate-400 uppercase tracking-wider mb-2">
+              <div className="grid grid-cols-7 gap-2 sm:gap-2.5 text-center font-extrabold text-[11px] text-slate-400 uppercase tracking-wider mb-2">
                 <span>Dom</span>
                 <span>Seg</span>
                 <span>Ter</span>
@@ -1271,7 +1273,7 @@ export const TeacherCalendarModal: React.FC<TeacherCalendarModalProps> = ({
               </div>
 
               {/* Células dos Dias */}
-              <div className="grid grid-cols-7 gap-1 flex-1">
+              <div className="grid grid-cols-7 gap-2 sm:gap-2.5 flex-1">
               {calendarGrid.map((day, idx) => {
                 const dayItems = itemsByDate[day.dateStr] || [];
                 const isSelected = selectedDayEvents === day.dateStr;
@@ -1292,7 +1294,7 @@ export const TeacherCalendarModal: React.FC<TeacherCalendarModalProps> = ({
                       }
                     }}
                     title="Clique para ver detalhes • Segure ou dê duplo clique para agendar Atividade ou Avaliação"
-                    className={`min-h-[82px] p-1.5 rounded-xl border transition-all duration-150 flex flex-col justify-between cursor-pointer select-none ${
+                    className={`aspect-square min-h-[88px] sm:min-h-[96px] p-2 rounded-2xl border transition-all duration-150 flex flex-col justify-between cursor-pointer select-none ${
                       !day.isCurrentMonth
                         ? 'bg-slate-50/50 border-slate-100 text-slate-300'
                         : day.isToday
