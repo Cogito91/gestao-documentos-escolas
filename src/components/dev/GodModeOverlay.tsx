@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { domToCanvas } from 'modern-screenshot';
 import html2canvas from 'html2canvas';
 import { Zap, X, Undo2, Trash2, Send, Pencil, Square, Loader2, CheckCircle2 } from 'lucide-react';
 
@@ -21,6 +22,8 @@ const COLORS = [
   { hex: '#10b981', label: 'Verde' },
 ];
 
+const getCaptureScale = () => Math.min(Math.max(window.devicePixelRatio || 1, 2), 3);
+
 export const GodModeOverlay: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [tool, setTool] = useState<'rect' | 'pen'>('rect');
@@ -39,8 +42,11 @@ export const GodModeOverlay: React.FC = () => {
     const syncSize = () => {
       const c = canvasRef.current;
       if (!c) return;
-      c.width = window.innerWidth;
-      c.height = window.innerHeight;
+      const dpr = getCaptureScale();
+      c.width = Math.round(window.innerWidth * dpr);
+      c.height = Math.round(window.innerHeight * dpr);
+      c.style.width = `${window.innerWidth}px`;
+      c.style.height = `${window.innerHeight}px`;
       redraw();
     };
     syncSize();
@@ -61,6 +67,23 @@ export const GodModeOverlay: React.FC = () => {
     ctx.restore();
   };
 
+  const wrapTextLines = (ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] => {
+    const words = text.split(/\s+/);
+    const lines: string[] = [];
+    let current = '';
+    for (const word of words) {
+      const test = current ? `${current} ${word}` : word;
+      if (ctx.measureText(test).width <= maxWidth) {
+        current = test;
+      } else {
+        if (current) lines.push(current);
+        current = word;
+      }
+    }
+    if (current) lines.push(current);
+    return lines.length > 0 ? lines : [text];
+  };
+
   const drawRect = (
     ctx: CanvasRenderingContext2D,
     x: number,
@@ -68,6 +91,8 @@ export const GodModeOverlay: React.FC = () => {
     w: number,
     h: number,
     c: string,
+    viewW: number,
+    viewH: number,
     num?: number,
     comment?: string
   ) => {
@@ -94,18 +119,48 @@ export const GodModeOverlay: React.FC = () => {
       if (comment && comment.trim()) {
         const label = `#${num}: ${comment.trim()}`;
         ctx.font = 'bold 12px sans-serif';
-        const textW = Math.min(280, ctx.measureText(label).width);
-        const boxX = Math.min(Math.max(8, rx + 16), ctx.canvas.width - textW - 24);
-        const boxY = Math.max(8, ry - 12);
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
-        ctx.fillRect(boxX, boxY, textW + 14, 24);
+        const maxBoxW = Math.min(340, viewW - 24);
+        const lines = wrapTextLines(ctx, label, maxBoxW - 16);
+        const measuredW = Math.max(...lines.map((ln) => ctx.measureText(ln).width));
+        const boxW = Math.min(maxBoxW, measuredW + 16);
+        const lineH = 16;
+        const boxH = lines.length * lineH + 10;
+        const boxX = Math.min(Math.max(8, rx + 16), viewW - boxW - 8);
+        const boxY = Math.min(Math.max(8, ry - 12), viewH - boxH - 8);
+
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
+        ctx.beginPath();
+        ctx.roundRect(boxX, boxY, boxW, boxH, 6);
+        ctx.fill();
+
+        ctx.strokeStyle = c;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
         ctx.fillStyle = '#ffffff';
         ctx.textAlign = 'left';
         ctx.textBaseline = 'top';
-        ctx.fillText(label, boxX + 7, boxY + 5, textW);
+        lines.forEach((ln, i) => {
+          ctx.fillText(ln, boxX + 8, boxY + 5 + i * lineH);
+        });
       }
     }
     ctx.restore();
+  };
+
+  const renderAnnotationsOnContext = (
+    ctx: CanvasRenderingContext2D,
+    list: AnnotationItem[],
+    viewW: number,
+    viewH: number
+  ) => {
+    list.forEach((it, idx) => {
+      if (it.type === 'pen' && it.points) {
+        drawStroke(ctx, it.points, it.color);
+      } else if (it.type === 'rect' && it.x !== undefined && it.y !== undefined && it.w !== undefined && it.h !== undefined) {
+        drawRect(ctx, it.x, it.y, it.w, it.h, it.color, viewW, viewH, idx + 1, it.comment);
+      }
+    });
   };
 
   const redraw = (overrideItems?: AnnotationItem[]) => {
@@ -113,15 +168,12 @@ export const GodModeOverlay: React.FC = () => {
     if (!c) return;
     const ctx = c.getContext('2d');
     if (!ctx) return;
-    ctx.clearRect(0, 0, c.width, c.height);
-    const list = overrideItems || items;
-    list.forEach((it, idx) => {
-      if (it.type === 'pen' && it.points) {
-        drawStroke(ctx, it.points, it.color);
-      } else if (it.type === 'rect' && it.x !== undefined && it.y !== undefined && it.w !== undefined && it.h !== undefined) {
-        drawRect(ctx, it.x, it.y, it.w, it.h, it.color, idx + 1, it.comment);
-      }
-    });
+    const dpr = getCaptureScale();
+    const viewW = window.innerWidth;
+    const viewH = window.innerHeight;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, viewW, viewH);
+    renderAnnotationsOnContext(ctx, overrideItems || items, viewW, viewH);
   };
 
   useEffect(() => {
@@ -150,7 +202,16 @@ export const GodModeOverlay: React.FC = () => {
       drawStroke(ctx, currentPointsRef.current, color);
     } else {
       redraw();
-      drawRect(ctx, startPosRef.current.x, startPosRef.current.y, x - startPosRef.current.x, y - startPosRef.current.y, color);
+      drawRect(
+        ctx,
+        startPosRef.current.x,
+        startPosRef.current.y,
+        x - startPosRef.current.x,
+        y - startPosRef.current.y,
+        color,
+        window.innerWidth,
+        window.innerHeight
+      );
     }
   };
 
@@ -185,27 +246,52 @@ export const GodModeOverlay: React.FC = () => {
     setSending(true);
     setStatusMsg(null);
     try {
-      const baseCanvas = await html2canvas(document.body, {
-        useCORS: true,
-        logging: false,
-        windowWidth: window.innerWidth,
-        windowHeight: window.innerHeight,
-        width: window.innerWidth,
-        height: window.innerHeight,
-        x: window.scrollX,
-        y: window.scrollY,
-        ignoreElements: (el) => el.getAttribute?.('data-godmode-ui') === 'true',
-      });
+      const viewW = window.innerWidth;
+      const viewH = window.innerHeight;
+      const scale = getCaptureScale();
+
+      let baseCanvas: HTMLCanvasElement;
+      try {
+        baseCanvas = await domToCanvas(document.body, {
+          scale,
+          width: viewW,
+          height: viewH,
+          backgroundColor: '#f8fafc',
+          features: {
+            restoreScrollPosition: true,
+          },
+          filter: (node) => {
+            if (node instanceof HTMLElement && node.getAttribute('data-godmode-ui') === 'true') {
+              return false;
+            }
+            return true;
+          },
+        });
+      } catch {
+        baseCanvas = await html2canvas(document.documentElement, {
+          scale,
+          useCORS: true,
+          logging: false,
+          windowWidth: viewW,
+          windowHeight: viewH,
+          width: viewW,
+          height: viewH,
+          x: window.scrollX,
+          y: window.scrollY,
+          ignoreElements: (el) => el.getAttribute?.('data-godmode-ui') === 'true',
+        });
+      }
 
       const merged = document.createElement('canvas');
-      merged.width = baseCanvas.width;
-      merged.height = baseCanvas.height;
+      merged.width = Math.round(viewW * scale);
+      merged.height = Math.round(viewH * scale);
       const mCtx = merged.getContext('2d');
       if (mCtx) {
-        mCtx.drawImage(baseCanvas, 0, 0);
-        if (canvasRef.current) {
-          mCtx.drawImage(canvasRef.current, 0, 0, merged.width, merged.height);
-        }
+        mCtx.imageSmoothingEnabled = true;
+        mCtx.imageSmoothingQuality = 'high';
+        mCtx.drawImage(baseCanvas, 0, 0, merged.width, merged.height);
+        mCtx.setTransform(scale, 0, 0, scale, 0, 0);
+        renderAnnotationsOnContext(mCtx, items, viewW, viewH);
       }
 
       const imageDataUrl = merged.toDataURL('image/png');
@@ -232,7 +318,7 @@ export const GodModeOverlay: React.FC = () => {
         savedLocally = false;
       }
 
-      // 2) Copia imagem anotada para área de transferência (Ctrl+V direto no chat)
+      // 2) Copia imagem anotada em alta resolução para área de transferência (Ctrl+V direto no chat)
       let copiedImage = false;
       try {
         const blob = await new Promise<Blob | null>((resolve) => merged.toBlob(resolve, 'image/png'));
@@ -247,11 +333,11 @@ export const GodModeOverlay: React.FC = () => {
       if (savedLocally) {
         setStatusMsg(
           copiedImage
-            ? 'Ordem salva para a IA e imagem copiada! Pode dar Ctrl+V no chat.'
+            ? 'Ordem salva para a IA e imagem HD copiada! Pode dar Ctrl+V no chat.'
             : 'Ordem salva na pasta .godmode_orders para a IA processar!'
         );
       } else if (copiedImage) {
-        setStatusMsg('Imagem anotada copiada! Agora aperte Ctrl+V no chat para enviar à IA.');
+        setStatusMsg('Imagem HD copiada! Agora aperte Ctrl+V no chat para enviar à IA.');
       } else {
         setStatusMsg('Anotação pronta! Tire um print ou copie os comentários.');
       }
