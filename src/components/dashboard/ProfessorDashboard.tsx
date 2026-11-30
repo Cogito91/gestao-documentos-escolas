@@ -1976,6 +1976,8 @@ export const ProfessorDashboard: React.FC<ProfessorDashboardProps> = ({
         onClose={() => setIsTeacherCalendarOpen(false)}
         pendingCategories={pendingCategories}
         schoolEvents={events || []}
+        schedules={schedules}
+        teacherDiscipline={profile?.discipline || undefined}
         onOpenUploadForCategory={(cat) => openUploadFor(cat)}
       />
 

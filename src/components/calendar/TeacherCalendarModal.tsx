@@ -25,7 +25,7 @@ import {
   ZoomOut,
   Hand,
 } from 'lucide-react';
-import { DocumentCategory, SchoolEvent } from '../../types/database.types';
+import { DocumentCategory, SchoolEvent, TeacherSchedule } from '../../types/database.types';
 import { teacherCalendarService } from '../../services/teacherCalendarService';
 
 interface TeacherCalendarModalProps {
@@ -33,6 +33,8 @@ interface TeacherCalendarModalProps {
   onClose: () => void;
   pendingCategories: DocumentCategory[];
   schoolEvents: SchoolEvent[];
+  schedules?: TeacherSchedule[];
+  teacherDiscipline?: string;
   onOpenUploadForCategory?: (category: DocumentCategory) => void;
 }
 
@@ -41,6 +43,8 @@ export const TeacherCalendarModal: React.FC<TeacherCalendarModalProps> = ({
   onClose,
   pendingCategories,
   schoolEvents,
+  schedules = [],
+  teacherDiscipline,
   onOpenUploadForCategory,
 }) => {
   const [currentDate, setCurrentDate] = useState(() => new Date());
@@ -553,13 +557,17 @@ export const TeacherCalendarModal: React.FC<TeacherCalendarModalProps> = ({
     e.preventDefault();
     if (!quickAddModalDate || !quickAddTitle.trim()) return;
 
+    const selectedTurma = quickAddTurma.trim();
+    const cleanTitle = quickAddTitle.trim();
+    const cleanDetails = quickAddDetails.trim();
+
     if (quickAddType === 'activity') {
       const list = JSON.parse(localStorage.getItem('teacher_scheduled_activities') || '[]');
       list.push({
         id: 'custom-' + Date.now().toString(),
-        title: quickAddTitle.trim(),
-        turma: quickAddTurma.trim() || undefined,
-        details: quickAddDetails.trim() || undefined,
+        title: cleanTitle,
+        turma: selectedTurma || undefined,
+        details: cleanDetails || undefined,
         dueDate: quickAddModalDate,
       });
       localStorage.setItem('teacher_scheduled_activities', JSON.stringify(list));
@@ -567,12 +575,73 @@ export const TeacherCalendarModal: React.FC<TeacherCalendarModalProps> = ({
       const list = JSON.parse(localStorage.getItem('teacher_scheduled_assessments') || '[]');
       list.push({
         id: 'custom-' + Date.now().toString(),
-        title: quickAddTitle.trim(),
-        turma: quickAddTurma.trim() || undefined,
-        details: quickAddDetails.trim() || undefined,
+        title: cleanTitle,
+        turma: selectedTurma || undefined,
+        details: cleanDetails || undefined,
         date: quickAddModalDate,
       });
       localStorage.setItem('teacher_scheduled_assessments', JSON.stringify(list));
+    }
+
+    // Se o professor escolheu uma turma específica, replica automaticamente no Diário de Bordo daquele dia e turma
+    if (selectedTurma) {
+      const [y, m, d] = quickAddModalDate.split('-').map(Number);
+      const dow = new Date(y, m - 1, d).getDay();
+      const matchedSlot =
+        schedules.find(
+          (s) =>
+            s.class_name?.trim().toLowerCase() === selectedTurma.toLowerCase() &&
+            s.day_of_week === dow
+        ) ||
+        schedules.find(
+          (s) => s.class_name?.trim().toLowerCase() === selectedTurma.toLowerCase()
+        );
+
+      const localData = teacherCalendarService.getLocalData();
+      const existingLogs = localData.dailyLogs || [];
+      const tipoLabel = quickAddType === 'assessment' ? 'Avaliação' : 'Atividade';
+      const formattedText = `[${tipoLabel}] ${cleanTitle}${cleanDetails ? ` — ${cleanDetails}` : ''}`;
+      const targetPeriod = matchedSlot?.period ?? 1;
+
+      const existingIdx = existingLogs.findIndex(
+        (l) =>
+          l.date === quickAddModalDate &&
+          (l.turma || '').trim().toLowerCase() === selectedTurma.toLowerCase() &&
+          (l.period ?? 1) === targetPeriod
+      );
+
+      const updatedLogs = [...existingLogs];
+      if (existingIdx >= 0) {
+        const prevLog = updatedLogs[existingIdx];
+        const prevActivities = prevLog.activitiesToday?.trim() || '';
+        const prevClasswork = prevLog.classwork?.trim() || '';
+        updatedLogs[existingIdx] = {
+          ...prevLog,
+          activitiesToday: prevActivities ? `${prevActivities}\n• ${formattedText}` : formattedText,
+          classwork:
+            quickAddType === 'activity'
+              ? prevClasswork
+                ? `${prevClasswork}\n• ${cleanTitle}`
+                : cleanTitle
+              : prevLog.classwork,
+          updatedAt: new Date().toISOString(),
+        };
+      } else {
+        updatedLogs.push({
+          id: `cal-diary-${Date.now()}`,
+          date: quickAddModalDate,
+          turma: selectedTurma,
+          period: targetPeriod,
+          subject: matchedSlot?.subject || teacherDiscipline || 'Geral',
+          activitiesToday: formattedText,
+          classwork: quickAddType === 'activity' ? cleanTitle : '',
+          homework: '',
+          nextLessonPlan: '',
+          updatedAt: new Date().toISOString(),
+        });
+      }
+
+      teacherCalendarService.saveLocalData({ dailyLogs: updatedLogs });
     }
 
     // Persiste e sincroniza com o Supabase na nuvem
@@ -721,6 +790,15 @@ export const TeacherCalendarModal: React.FC<TeacherCalendarModalProps> = ({
     ['9º Ano A', '9º Ano B', '8º Ano A', '8º Ano B', '7º Ano A', '6º Ano A'].forEach((t) => set.add(t));
     return Array.from(set).sort((a, b) => a.localeCompare(b, 'pt-BR'));
   }, [allCalendarItems]);
+
+  // Turmas exclusivas que o professor leciona (a partir do seu horário)
+  const teacherTurmas = useMemo(() => {
+    const set = new Set<string>();
+    schedules.forEach((s) => {
+      if (s.class_name?.trim()) set.add(s.class_name.trim());
+    });
+    return Array.from(set).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  }, [schedules]);
 
   // Turmas com aula/agendamento no dia de hoje
   const todaysTurmas = useMemo(() => {
@@ -1749,13 +1827,23 @@ export const TeacherCalendarModal: React.FC<TeacherCalendarModalProps> = ({
                   <label className="text-xs font-bold text-slate-700 block mb-1">
                     Turma (Opcional)
                   </label>
-                  <input
-                    type="text"
-                    placeholder="Ex: 9º Ano A (ou deixe vazio para todas)"
+                  <select
                     value={quickAddTurma}
                     onChange={(e) => setQuickAddTurma(e.target.value)}
-                    className="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none"
-                  />
+                    className="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none bg-white font-medium"
+                  >
+                    <option value="">Todas as turmas / Geral (Opcional)</option>
+                    {teacherTurmas.map((t) => (
+                      <option key={t} value={t}>
+                        {t}
+                      </option>
+                    ))}
+                  </select>
+                  {teacherTurmas.length === 0 && (
+                    <p className="text-[10px] text-amber-600 mt-1">
+                      Nenhuma turma vinculada ao seu horário ainda.
+                    </p>
+                  )}
                 </div>
 
                 <div>
