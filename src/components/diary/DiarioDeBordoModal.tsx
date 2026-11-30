@@ -1364,29 +1364,14 @@ export const DiarioDeBordoModal: React.FC<DiarioDeBordoModalProps> = ({
 
               {activeTab === 'calendar' && (
                 <div className="flex items-center justify-between gap-2">
-                  {/* Alternador Mês / Semana */}
+                  {/* Indicador de visualização Mês */}
                   <div className="inline-flex items-center bg-white rounded-xl border border-slate-200 p-0.5 shadow-2xs">
                     <button
                       type="button"
                       onClick={() => setCalendarView('month')}
-                      className={`px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition ${
-                        calendarView === 'month'
-                          ? 'bg-emerald-600 text-white'
-                          : 'text-slate-600 hover:bg-slate-100'
-                      }`}
+                      className="px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition bg-emerald-600 text-white"
                     >
                       Mês
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setCalendarView('week')}
-                      className={`px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition ${
-                        calendarView === 'week'
-                          ? 'bg-emerald-600 text-white'
-                          : 'text-slate-600 hover:bg-slate-100'
-                      }`}
-                    >
-                      Semana
                     </button>
                   </div>
 
