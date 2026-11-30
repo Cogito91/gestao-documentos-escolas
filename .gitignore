@@ -17,3 +17,6 @@ pnpm-debug.log*
 # Temporários
 scratch_book
 .vscode
+
+# GOD MODE local orders
+.godmode_orders/

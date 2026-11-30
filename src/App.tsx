@@ -30,6 +30,7 @@ import { messageService } from './services/messageService';
 import { pedagogicalService } from './services/pedagogicalService';
 import { CurriculumViewModal } from './components/curriculum/CurriculumViewModal';
 import { PwaStatusBar } from './components/common/PwaStatusBar';
+import { GodModeOverlay } from './components/dev/GodModeOverlay';
 import {
   SIMULATED_CATEGORIES,
   SIMULATED_TEACHERS,
@@ -599,6 +600,7 @@ export const App: React.FC = () => {
   return (
     <AuthProvider>
       <MainApp />
+      <GodModeOverlay />
     </AuthProvider>
   );
 };
