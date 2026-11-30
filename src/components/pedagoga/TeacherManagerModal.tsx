@@ -137,21 +137,19 @@ export const TeacherManagerModal: React.FC<TeacherManagerModalProps> = ({
   ];
 
   // Filtros de busca na aba Horário do Professor
-  const [searchName, setSearchName] = useState('');
-  const [searchSubject, setSearchSubject] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
   const [searchShift, setSearchShift] = useState<string>('all');
 
   const filteredTeachers = teachers.filter((t) => {
-    const matchesName =
-      !searchName.trim() ||
-      (t.full_name || '').toLowerCase().includes(searchName.trim().toLowerCase());
-    const matchesSubject =
-      !searchSubject.trim() ||
-      (t.discipline || '').toLowerCase().includes(searchSubject.trim().toLowerCase());
+    const q = searchQuery.trim().toLowerCase();
+    const matchesQuery =
+      !q ||
+      (t.full_name || '').toLowerCase().includes(q) ||
+      (t.discipline || '').toLowerCase().includes(q);
     const matchesShift =
       searchShift === 'all' ||
       (t.shift || '').toLowerCase().includes(searchShift.toLowerCase());
-    return matchesName && matchesSubject && matchesShift;
+    return matchesQuery && matchesShift;
   });
 
   // Garante seleção do professor quando a lista é carregada ou filtrada
@@ -615,86 +613,47 @@ export const TeacherManagerModal: React.FC<TeacherManagerModalProps> = ({
       <div className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden border border-slate-100">
         
         {/* Topo */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-slate-50">
-          <div className="flex items-center space-x-2.5">
-            <div className="p-2 bg-indigo-100 text-indigo-700 rounded-xl">
+        <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-200 bg-white shrink-0">
+          <div className="flex items-center space-x-2.5 min-w-0">
+            <div className="p-2 bg-indigo-50 text-indigo-700 rounded-xl shrink-0">
               <UserPlus className="w-5 h-5" />
             </div>
-            <div>
-              <h3 className="font-bold text-slate-800 text-base">Gestão de Professores & Quadro de Aulas</h3>
-              <p className="text-xs text-slate-500">Cadastre docentes e envie o horário de aula de cada professor</p>
+            <div className="min-w-0">
+              <h3 className="font-extrabold text-slate-900 text-sm sm:text-base leading-tight">Gestão de Professores & Quadro de Aulas</h3>
+              <p className="text-xs text-slate-500 mt-0.5 truncate">Gerencie docentes, regência e quadro semanal</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-200/60 transition"
+            className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 transition shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Abas */}
-        <div className="flex border-b border-slate-200 px-6 bg-white">
-          <button
-            onClick={() => setActiveTab('schedules')}
-            className={`py-3 text-xs sm:text-sm font-bold border-b-2 transition ${
-              activeTab === 'schedules' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-500 hover:text-slate-800'
-            }`}
-          >
-            📅 Horário & Gestão do Professor
-          </button>
-        </div>
-
         {/* Conteúdo */}
-        <div className="flex-1 overflow-y-auto p-6">
+        <div className="flex-1 overflow-y-auto p-3.5 sm:p-6 bg-slate-50/60">
           
-          {/* ABA 1: HORARIO DO PROFESSOR (COM BOTÃO DE UPLOAD DE JPG OU PDF SEMPRE VISÍVEL) */}
           {activeTab === 'schedules' && (
-            <div className="space-y-6">
+            <div className="space-y-4">
               
-              {/* Barra de Busca por Nome, Matéria e Turno */}
-              <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2.5">
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider flex items-center space-x-1.5">
-                    <Search className="w-3.5 h-3.5 text-indigo-600" />
-                    <span>Buscar Professor</span>
-                  </span>
-                  {(searchName || searchSubject || searchShift !== 'all') && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSearchName('');
-                        setSearchSubject('');
-                        setSearchShift('all');
-                      }}
-                      className="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800"
-                    >
-                      Limpar filtros ({filteredTeachers.length} encontrado{filteredTeachers.length === 1 ? '' : 's'})
-                    </button>
-                  )}
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                  <div className="relative">
-                    <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+              {/* Barra de Busca Compacta */}
+              <div className="bg-white p-3 rounded-2xl border border-slate-200 shadow-2xs space-y-2">
+                <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                  <div className="relative sm:col-span-8">
+                    <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
                       type="text"
-                      value={searchName}
-                      onChange={(e) => setSearchName(e.target.value)}
-                      placeholder="Nome do professor..."
-                      className="w-full pl-8 pr-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="Buscar por nome ou matéria..."
+                      className="w-full pl-8 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition"
                     />
                   </div>
-                  <input
-                    type="text"
-                    value={searchSubject}
-                    onChange={(e) => setSearchSubject(e.target.value)}
-                    placeholder="Matéria / Especialidade..."
-                    className="w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                  />
                   <select
                     value={searchShift}
                     onChange={(e) => setSearchShift(e.target.value)}
-                    className="w-full px-3 py-1.5 text-xs font-medium bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="sm:col-span-4 w-full px-3 py-2 text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition"
                   >
                     <option value="all">Todos os Turnos</option>
                     <option value="Manhã">Manhã</option>
@@ -703,12 +662,28 @@ export const TeacherManagerModal: React.FC<TeacherManagerModalProps> = ({
                     <option value="Integral">Integral</option>
                   </select>
                 </div>
+                {(searchQuery || searchShift !== 'all') && (
+                  <div className="flex items-center justify-between text-[11px] px-1">
+                    <span className="text-slate-500">
+                      {filteredTeachers.length} docente{filteredTeachers.length === 1 ? '' : 's'} encontrado{filteredTeachers.length === 1 ? '' : 's'}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearchQuery('');
+                        setSearchShift('all');
+                      }}
+                      className="font-semibold text-indigo-600 hover:text-indigo-800"
+                    >
+                      Limpar filtros
+                    </button>
+                  </div>
+                )}
               </div>
 
-              {/* Barra de Seleção do Professor */}
-              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
-                <div className="flex items-center space-x-2">
-                  <span className="text-xs font-bold text-slate-700">Professor Selecionado:</span>
+              {/* Card Unificado do Professor Selecionado */}
+              <div className="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-2xs space-y-3">
+                <div className="w-full min-w-0">
                   {filteredTeachers.length > 0 ? (
                     <select
                       value={selectedTeacher?.id || ''}
@@ -716,70 +691,61 @@ export const TeacherManagerModal: React.FC<TeacherManagerModalProps> = ({
                         const t = filteredTeachers.find(item => item.id === e.target.value);
                         if (t) setSelectedTeacher(t);
                       }}
-                      className="px-3 py-1.5 text-xs font-bold border border-indigo-300 rounded-lg bg-white text-indigo-900 shadow-2xs"
+                      className="w-full min-w-0 px-3 py-2 text-xs font-bold border border-indigo-200 rounded-xl bg-slate-50 text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition truncate"
                     >
                       {filteredTeachers.map(t => (
-                        <option key={t.id} value={t.id}>{t.full_name} ({t.discipline || 'Geral'})</option>
+                        <option key={t.id} value={t.id}>
+                          {t.full_name} — {t.discipline || 'Geral'} ({t.shift || 'Turno Geral'})
+                        </option>
                       ))}
                     </select>
                   ) : (
-                    <span className="text-xs text-rose-600 font-semibold">
+                    <span className="text-xs text-rose-600 font-semibold block py-1">
                       Nenhum professor encontrado para os filtros informados.
                     </span>
                   )}
                 </div>
 
-                <div className="flex items-center space-x-2">
-                  <span className="text-xs bg-indigo-50 text-indigo-700 font-bold px-2.5 py-0.5 rounded-full border border-indigo-200">
-                    {selectedTeacher?.shift || 'Turno Geral'}
-                  </span>
-                </div>
-              </div>
-
-              {/* BOTÃO COMPACTO PARA ALTERAR CADASTRO DO PROFESSOR (OCULTA OS CAMPOS ATÉ CLICAR) */}
-              {selectedTeacher && (
-                <div className="space-y-2.5">
-                  <div className="bg-white px-3.5 py-2.5 rounded-2xl border border-indigo-200 shadow-2xs flex items-center justify-between gap-2 flex-wrap">
-                    <div className="min-w-0 space-y-1">
-                      <span className="text-xs font-extrabold text-slate-900 block truncate">
-                        {selectedTeacher.full_name}
-                      </span>
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="text-[11px] font-semibold text-indigo-700">
-                          {selectedTeacher.discipline || 'Sem disciplina'} • {selectedTeacher.shift || 'Turno Geral'}
+                {selectedTeacher && (
+                  <div className="pt-2.5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      {selectedTeacherRegentTurmas.length > 0 ? (
+                        selectedTeacherRegentTurmas.map((turmaName) => (
+                          <button
+                            key={turmaName}
+                            type="button"
+                            onClick={() => setSelectedTurmaForGrid(turmaName)}
+                            className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-bold hover:bg-emerald-100 transition"
+                            title="Clique para selecionar esta turma"
+                          >
+                            Regente: {turmaName}
+                          </button>
+                        ))
+                      ) : (
+                        <span className="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[11px] font-medium">
+                          Sem turma regente
                         </span>
-                        {selectedTeacherRegentTurmas.length > 0 ? (
-                          selectedTeacherRegentTurmas.map((turmaName) => (
-                            <button
-                              key={turmaName}
-                              type="button"
-                              onClick={() => setSelectedTurmaForGrid(turmaName)}
-                              className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 text-[10px] font-extrabold hover:bg-emerald-200 transition"
-                              title="Clique para selecionar esta turma"
-                            >
-                              Regente: {turmaName}
-                            </button>
-                          ))
-                        ) : (
-                          <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[10px] font-semibold">
-                            Sem turma regente
-                          </span>
-                        )}
-                      </div>
+                      )}
                     </div>
+
                     <button
                       type="button"
                       onClick={() => setShowEditProfileCard((prev) => !prev)}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 shrink-0 ${
+                      className={`w-full sm:w-auto px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 shrink-0 ${
                         showEditProfileCard
                           ? 'bg-slate-200 text-slate-700 hover:bg-slate-300'
-                          : 'bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200'
+                          : 'bg-white text-slate-700 hover:bg-slate-50 border border-slate-300 shadow-2xs'
                       }`}
                     >
-                      <UserPlus className="w-3.5 h-3.5" />
+                      <UserPlus className="w-3.5 h-3.5 text-indigo-600" />
                       <span>{showEditProfileCard ? 'Ocultar cadastro' : 'Alterar cadastro do professor'}</span>
                     </button>
                   </div>
+                )}
+              </div>
+
+              {selectedTeacher && (
+                <div className="space-y-3">
 
                   {showEditProfileCard && (
                     <form onSubmit={handleUpdateSelectedTeacher} className="bg-white p-4 rounded-2xl border border-indigo-200 shadow-sm space-y-3">
@@ -882,64 +848,60 @@ export const TeacherManagerModal: React.FC<TeacherManagerModalProps> = ({
 
               {/* TABELA DE HORÁRIO INTERATIVA: 5 TEMPOS DE SEGUNDA A SEXTA */}
               {selectedTeacher && (
-                <div className={`bg-white p-4 rounded-2xl border shadow-sm space-y-3 transition ${
-                  isScheduleEditUnlocked ? 'border-amber-400 ring-2 ring-amber-100' : 'border-blue-200'
+                <div className={`bg-white p-3.5 sm:p-4 rounded-2xl border shadow-2xs space-y-3 transition ${
+                  isScheduleEditUnlocked ? 'border-amber-400 ring-2 ring-amber-100' : 'border-slate-200'
                 }`}>
-                  <div className="border-b border-slate-100 pb-2 flex items-start justify-between gap-2 flex-wrap">
-                    <div>
-                      <h4 className="text-xs sm:text-sm font-extrabold text-slate-800 flex items-center gap-1.5">
-                        <Clock className="w-4 h-4 text-indigo-600" />
-                        <span>Tabela de Horário Semanal</span>
+                  <div className="border-b border-slate-100 pb-2.5 flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <h4 className="text-xs sm:text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
+                        <Clock className="w-4 h-4 text-indigo-600 shrink-0" />
+                        <span className="truncate">Tabela de Horário Semanal</span>
                       </h4>
-                      <p className="text-[11px] text-slate-500 mt-0.5">
+                      <p className="text-[11px] text-slate-500 mt-0.5 truncate">
                         {isScheduleEditUnlocked
-                          ? 'Edição liberada: toque em uma célula para lançar ou remover a turma.'
-                          : 'Quadro travado para evitar alterações acidentais. Libere o cadeado para editar.'}
+                          ? 'Toque em uma célula para lançar ou remover a turma.'
+                          : 'Libere o cadeado para editar o quadro.'}
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={() => setIsScheduleEditUnlocked((prev) => !prev)}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border transition flex items-center gap-1.5 shrink-0 ${
+                      className={`px-2.5 py-1.5 rounded-full text-[11px] font-bold border transition flex items-center gap-1 shrink-0 ${
                         isScheduleEditUnlocked
                           ? 'bg-amber-500 hover:bg-amber-600 text-white border-amber-500 shadow-xs'
-                          : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-300'
+                          : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-200'
                       }`}
                     >
                       {isScheduleEditUnlocked ? (
                         <>
                           <Unlock className="w-3.5 h-3.5" />
-                          <span>Edição Liberada • Travar</span>
+                          <span>Liberado</span>
                         </>
                       ) : (
                         <>
                           <Lock className="w-3.5 h-3.5" />
-                          <span>Travado • Liberar edição</span>
+                          <span>Travado</span>
                         </>
                       )}
                     </button>
                   </div>
 
-                  {/* SELEÇÃO DO TURNO E DA TURMA (SELETOR COMPLETO REGULAR E EJA) */}
-                  <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                        <Calendar className="w-4 h-4 text-indigo-600" />
-                        <span>Turno do Quadro:</span>
-                      </span>
+                  {/* SELEÇÃO DO TURNO E DA TURMA REGENTE */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="text-[11px] font-bold text-slate-600 shrink-0">Turno:</span>
                       <select
                         value={activeShiftTab}
                         onChange={(e) => {
                           const newShift = e.target.value;
                           setActiveShiftTab(newShift);
-                          // Se mudar para a Noite e a turma atual for diurna, sugere a 1ª Etapa da EJA
                           if (newShift === 'Noite' && !selectedTurmaForGrid.startsWith('EJA')) {
                             setSelectedTurmaForGrid('EJA 1ª Etapa A');
                           } else if (newShift !== 'Noite' && selectedTurmaForGrid.startsWith('EJA')) {
                             setSelectedTurmaForGrid('6º Ano A');
                           }
                         }}
-                        className="px-3 py-1.5 text-xs font-black border-2 border-indigo-400 rounded-lg bg-white text-indigo-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-xs cursor-pointer"
+                        className="w-full min-w-0 px-2.5 py-1.5 text-xs font-bold border border-indigo-200 rounded-lg bg-white text-indigo-950 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer truncate"
                       >
                         {(() => {
                           const baseShifts = ['Manhã', 'Tarde', 'Noite', 'Integral'];
@@ -947,7 +909,7 @@ export const TeacherManagerModal: React.FC<TeacherManagerModalProps> = ({
                           const displayShifts = Array.from(new Set([...teacherShifts, ...baseShifts]));
                           return displayShifts.map(sh => (
                             <option key={sh} value={sh}>
-                              {sh === 'Manhã' ? '☀️ Manhã (07:30 - 11:30)' : sh === 'Tarde' ? '🌤️ Tarde (13:00 - 17:00)' : sh === 'Noite' ? '🌙 Noite (EJA 18:30 - 22:20)' : '⚡ Integral'}
+                              {sh === 'Manhã' ? '☀️ Manhã (07:30)' : sh === 'Tarde' ? '🌤️ Tarde (13:00)' : sh === 'Noite' ? '🌙 Noite (EJA)' : '⚡ Integral'}
                             </option>
                           ));
                         })()}
@@ -955,12 +917,12 @@ export const TeacherManagerModal: React.FC<TeacherManagerModalProps> = ({
                     </div>
 
                     {/* SELETOR DE PROFESSOR REGENTE E TURMA */}
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-xs font-bold text-slate-700">Professor Regente:</span>
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <span className="text-[11px] font-bold text-slate-600 shrink-0">Regente:</span>
                       <select
                         value={selectedTurmaForGrid}
                         onChange={(e) => setSelectedTurmaForGrid(e.target.value)}
-                        className={`px-3 py-1.5 text-xs font-black border rounded-lg focus:outline-none transition-colors ${getClassColorStyle(selectedTurmaForGrid).pill}`}
+                        className={`flex-1 min-w-0 px-2 py-1.5 text-xs font-bold border rounded-lg focus:outline-none transition-colors truncate ${getClassColorStyle(selectedTurmaForGrid).pill}`}
                       >
                         {activeShiftTab === 'Noite' ? (
                           <>
@@ -1011,7 +973,6 @@ export const TeacherManagerModal: React.FC<TeacherManagerModalProps> = ({
                         const currentRegent = regentsMap[selectedTurmaForGrid];
                         const isThisTeacherRegent = currentRegent?.teacherId === selectedTeacher.id;
                         return (
-                          <>
                           <button
                             type="button"
                             disabled={savingRegent}
@@ -1032,7 +993,7 @@ export const TeacherManagerModal: React.FC<TeacherManagerModalProps> = ({
                                 setSavingRegent(false);
                               }
                             }}
-                            className={`px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold border transition shrink-0 ${
+                            className={`px-2 py-1.5 rounded-lg text-[11px] font-extrabold border transition shrink-0 ${
                               isThisTeacherRegent
                                 ? 'bg-emerald-600 text-white border-emerald-600 hover:bg-emerald-700'
                                 : 'bg-white text-indigo-700 border-indigo-300 hover:bg-indigo-50'
@@ -1043,66 +1004,53 @@ export const TeacherManagerModal: React.FC<TeacherManagerModalProps> = ({
                                 : `Definir ${selectedTeacher.full_name} como regente de ${selectedTurmaForGrid}`
                             }
                           >
-                            {savingRegent
-                              ? 'Salvando...'
-                              : isThisTeacherRegent
-                              ? '✓ Regente'
-                              : 'Definir Regente'}
+                            {savingRegent ? '...' : isThisTeacherRegent ? '✓' : 'Definir'}
                           </button>
-                          {!isThisTeacherRegent && currentRegent && (
-                            <span className="text-[10px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md">
-                              Atual: {currentRegent.teacherName}
-                            </span>
-                          )}
-                          </>
                         );
                       })()}
                     </div>
                   </div>
 
-                  {/* Grade Interativa dos 5 Tempos do Turno Atual */}
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-xs text-center border-collapse">
+                  {/* Grade Interativa dos 5 Tempos do Turno Atual (cabe 100% no mobile sem corte lateral) */}
+                  <div className="w-full rounded-xl border border-slate-200 overflow-hidden">
+                    <table className="w-full table-fixed text-center border-collapse">
                       <thead>
-                        <tr className="bg-slate-100 text-slate-700">
-                          <th className="p-2 border border-slate-200 font-bold w-24">Horário ({activeShiftTab})</th>
+                        <tr className="bg-slate-100 text-slate-700 text-[11px] sm:text-xs">
+                          <th className="py-2 px-1 border-b border-r border-slate-200 font-bold w-[60px] sm:w-24">Horário</th>
                           {days.map(d => (
-                            <th key={d.id} className="p-2 border border-slate-200 font-extrabold">
-                              {d.name.split('-')[0]}
+                            <th key={d.id} className="py-2 px-0.5 border-b border-r last:border-r-0 border-slate-200 font-extrabold">
+                              <span className="sm:hidden">{d.name.slice(0, 3)}</span>
+                              <span className="hidden sm:inline">{d.name.split('-')[0]}</span>
                             </th>
                           ))}
                         </tr>
                       </thead>
                       <tbody>
                         {currentPeriods.map((p, pIndex) => (
-                          <tr key={p.period} className="hover:bg-slate-50/50">
-                            <td className="p-2 border border-slate-200 font-bold bg-slate-50 text-slate-700">
-                              <span className="block text-indigo-700">{pIndex + 1}º Tempo</span>
-                              <span className="text-[10px] text-slate-400 font-normal">{p.start_time}-{p.end_time}</span>
+                          <tr key={p.period} className="border-b last:border-b-0 border-slate-200">
+                            <td className="py-1.5 px-1 border-r border-slate-200 font-bold bg-slate-50 text-slate-700">
+                              <span className="block text-[10px] sm:text-xs text-indigo-700 leading-tight">{pIndex + 1}º T</span>
+                              <span className="text-[9px] sm:text-[10px] text-slate-400 font-normal block">{p.start_time}</span>
                             </td>
                             {days.map(d => {
                               const matchSchedule = schedules.find(s => s.day_of_week === d.id && s.period === p.period);
-                              const discAbbr = selectedTeacher.discipline?.slice(0, 3).toUpperCase() || 'MAT';
                               const colorStyle = matchSchedule ? getClassColorStyle(matchSchedule.class_name) : null;
 
                               return (
                                 <td
                                   key={d.id}
                                   onClick={() => handleToggleCellSchedule(d.id, p.period)}
-                                  className={`p-2 border border-slate-200 cursor-pointer transition-all duration-150 select-none ${
-                                    matchSchedule
-                                      ? `${colorStyle?.bg} font-extrabold shadow-sm`
-                                      : 'bg-white hover:bg-indigo-50/60 text-slate-300 hover:text-indigo-400'
-                                  }`}
+                                  className="p-1 border-r last:border-r-0 border-slate-200 cursor-pointer select-none align-middle"
                                   title={matchSchedule ? `Clique para remover (${matchSchedule.class_name} • ${matchSchedule.subject})` : `Clique para lançar ${selectedTurmaForGrid} no turno ${activeShiftTab}`}
                                 >
                                   {matchSchedule ? (
-                                    <div>
-                                      <span className="block text-xs sm:text-sm font-black tracking-wide">{matchSchedule.class_name}</span>
-                                      <span className="text-[10px] font-bold opacity-90 block px-1 py-0.5 rounded bg-black/20 mt-0.5 uppercase tracking-wider">{discAbbr}</span>
+                                    <div className={`py-1.5 px-0.5 rounded-lg font-extrabold shadow-2xs transition ${colorStyle?.bg}`}>
+                                      <span className="block text-[10px] sm:text-xs font-extrabold leading-tight truncate">
+                                        {matchSchedule.class_name}
+                                      </span>
                                     </div>
                                   ) : (
-                                    <span className="text-[11px] font-bold opacity-40">+</span>
+                                    <span className="text-[11px] font-bold text-slate-300 hover:text-indigo-400">+</span>
                                   )}
                                 </td>
                               );
