@@ -563,40 +563,56 @@ export const ProfessorDashboard: React.FC<ProfessorDashboardProps> = ({
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 w-full lg:max-w-2xl">
             <button
               onClick={() => setIsDiarioDeBordoOpen(true)}
-              className="px-3 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs leading-tight rounded-xl transition flex items-center justify-center gap-2 shadow-sm active:scale-[0.98]"
+              className="px-3.5 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs leading-tight rounded-xl transition flex items-center justify-start gap-2.5 shadow-sm active:scale-[0.98]"
               title="Diário de Bordo: registre o que foi dado em cada turma e planeje as próximas aulas"
             >
-              <NotebookPen className="w-4 h-4 text-white shrink-0" />
-              <span className="truncate">Diário de Bordo</span>
+              <NotebookPen className="w-5 h-5 text-white shrink-0" />
+              <span className="text-left">Diário de Bordo</span>
             </button>
 
             <button
               onClick={() => setIsClassroomMappingOpen(true)}
-              className="px-3 py-3 bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs leading-tight rounded-xl transition flex items-center justify-center gap-2 shadow-sm active:scale-[0.98]"
+              className="px-3.5 py-3 bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs leading-tight rounded-xl transition flex items-center justify-start gap-2.5 shadow-sm active:scale-[0.98]"
               title="Mapeamento de Sala de Aula e Carteiras dos Alunos"
             >
-              <Grid className="w-4 h-4 text-white shrink-0" />
-              <span className="truncate">Mapa de Sala</span>
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                className="w-5 h-5 text-white shrink-0"
+                aria-hidden="true"
+              >
+                <rect x="8" y="4" width="12" height="8" rx="1.2" stroke="currentColor" strokeWidth="1.8" />
+                <circle cx="5.5" cy="7.5" r="1.6" fill="currentColor" />
+                <path d="M3 13.5c0-1.5 1.1-2.5 2.5-2.5s2.5 1 2.5 2.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                <path d="M7.5 10.5l3-1.8" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+                <circle cx="8" cy="17" r="1.3" fill="currentColor" />
+                <path d="M6 21c0-1.1.9-2 2-2s2 .9 2 2" fill="currentColor" />
+                <circle cx="13" cy="17" r="1.3" fill="currentColor" />
+                <path d="M11 21c0-1.1.9-2 2-2s2 .9 2 2" fill="currentColor" />
+                <circle cx="18" cy="17" r="1.3" fill="currentColor" />
+                <path d="M16 21c0-1.1.9-2 2-2s2 .9 2 2" fill="currentColor" />
+              </svg>
+              <span className="text-left">Mapa de Sala</span>
             </button>
 
             <button
               onClick={() => setIsCurriculumModalOpen(true)}
-              className="px-3 py-3 bg-blue-500 hover:bg-blue-600 text-white font-bold text-xs leading-tight rounded-xl transition flex items-center justify-center gap-2 shadow-sm active:scale-[0.98]"
+              className="px-3.5 py-3 bg-blue-500 hover:bg-blue-600 text-white font-bold text-xs leading-tight rounded-xl transition flex items-center justify-start gap-2.5 shadow-sm active:scale-[0.98]"
               title="Consultar Matriz Curricular SEMED da sua disciplina"
             >
-              <BookOpen className="w-4 h-4 text-white shrink-0" />
-              <span className="truncate">Matriz SEMED</span>
+              <BookOpen className="w-5 h-5 text-white shrink-0" />
+              <span className="text-left">Matriz SEMED</span>
             </button>
 
             <button
               onClick={() => setIsTeacherCalendarOpen(true)}
-              className="px-3 py-3 bg-sky-500 hover:bg-sky-600 text-white font-bold text-xs leading-tight rounded-xl transition flex items-center justify-center gap-2 shadow-sm active:scale-[0.98]"
+              className="px-3.5 py-3 bg-sky-500 hover:bg-sky-600 text-white font-bold text-xs leading-tight rounded-xl transition flex items-center justify-start gap-2.5 shadow-sm active:scale-[0.98]"
               title="Visualizar Meu Calendário: datas de entrega pendentes e suas avaliações/atividades"
             >
-              <Calendar className="w-4 h-4 text-white shrink-0" />
-              <span className="truncate">Calendário</span>
+              <Calendar className="w-5 h-5 text-white shrink-0" />
+              <span className="text-left">Calendário</span>
               {pendingCategories.length > 0 && (
-                <span className="px-1.5 py-0.2 rounded-full text-[10px] font-black bg-rose-500 text-white shadow-2xs shrink-0">
+                <span className="ml-auto px-1.5 py-0.2 rounded-full text-[10px] font-black bg-rose-500 text-white shadow-2xs shrink-0">
                   {pendingCategories.length}
                 </span>
               )}
@@ -604,18 +620,25 @@ export const ProfessorDashboard: React.FC<ProfessorDashboardProps> = ({
 
             <button
               onClick={() => setShowScheduleModal(true)}
-              className="px-3 py-3 bg-slate-600 hover:bg-slate-700 text-white font-bold text-xs leading-tight rounded-xl transition flex items-center justify-center gap-2 shadow-sm active:scale-[0.98]"
+              className="px-3.5 py-3 bg-slate-600 hover:bg-slate-700 text-white font-bold text-xs leading-tight rounded-xl transition flex items-center justify-start gap-2.5 shadow-sm active:scale-[0.98]"
             >
-              <Clock className="w-4 h-4 text-white shrink-0" />
-              <span className="truncate">Meus Horários</span>
+              <Clock className="w-5 h-5 text-white shrink-0" />
+              <span className="text-left">Meus Horários</span>
             </button>
 
             <button
               onClick={() => openUploadFor(null)}
-              className="px-3 py-3 bg-blue-700 hover:bg-blue-800 text-white font-bold text-xs leading-tight rounded-xl shadow-sm transition flex items-center justify-center gap-2 active:scale-[0.98]"
+              className="px-3.5 py-3 bg-blue-700 hover:bg-blue-800 text-white font-bold text-xs leading-tight rounded-xl shadow-sm transition flex items-center justify-start gap-2.5 active:scale-[0.98]"
             >
-              <UploadCloud className="w-4 h-4 text-white shrink-0" />
-              <span className="truncate">Enviar Documento</span>
+              <svg
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                className="w-5 h-5 text-white shrink-0"
+                aria-hidden="true"
+              >
+                <path d="M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96ZM14 13v4h-4v-4H7l5-5 5 5h-3Z" />
+              </svg>
+              <span className="text-left">Enviar Documento</span>
             </button>
           </div>
         </div>
