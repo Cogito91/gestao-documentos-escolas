@@ -67,6 +67,9 @@ export const TeacherCalendarModal: React.FC<TeacherCalendarModalProps> = ({
   const [isEraser, setIsEraser] = useState(false);
   const [hasDoodle, setHasDoodle] = useState(false);
   const [isZoomSelectMode, setIsZoomSelectMode] = useState(false);
+  const [isFitMonthView, setIsFitMonthView] = useState(false);
+  const [fitScale, setFitScale] = useState(1);
+  const [fitHeight, setFitHeight] = useState<number | null>(null);
   const [isPanMode, setIsPanMode] = useState(false);
   const [isGestureActive, setIsGestureActive] = useState(false);
   const [zoomState, setZoomState] = useState<{ scale: number; tx: number; ty: number }>({
@@ -168,6 +171,28 @@ export const TeacherCalendarModal: React.FC<TeacherCalendarModalProps> = ({
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
   }, [isOpen, year, month]);
+
+  useEffect(() => {
+    if (!isFitMonthView || !zoomViewportRef.current || !gridContainerRef.current) {
+      setFitScale(1);
+      setFitHeight(null);
+      return;
+    }
+    const updateFit = () => {
+      if (!zoomViewportRef.current || !gridContainerRef.current) return;
+      const vpW = zoomViewportRef.current.clientWidth;
+      const gridW = gridContainerRef.current.scrollWidth;
+      const gridH = gridContainerRef.current.scrollHeight;
+      if (vpW > 0 && gridW > 0) {
+        const nextScale = Math.min(1, vpW / gridW);
+        setFitScale(nextScale);
+        setFitHeight(nextScale < 1 ? Math.ceil(gridH * nextScale) : null);
+      }
+    };
+    updateFit();
+    window.addEventListener('resize', updateFit);
+    return () => window.removeEventListener('resize', updateFit);
+  }, [isFitMonthView, isOpen, year, month]);
 
   const clampZoom = (scale: number, rawTx: number, rawTy: number) => {
     if (!zoomViewportRef.current || scale <= 1) {
@@ -1014,6 +1039,7 @@ export const TeacherCalendarModal: React.FC<TeacherCalendarModalProps> = ({
                 <button
                   type="button"
                   onClick={() => {
+                    setIsFitMonthView(false);
                     setIsPanMode(false);
                     setIsZoomSelectMode((prev) => !prev);
                   }}
@@ -1027,6 +1053,26 @@ export const TeacherCalendarModal: React.FC<TeacherCalendarModalProps> = ({
                   <ZoomIn className="w-3.5 h-3.5" />
                   <span>{isZoomSelectMode ? 'Selecione a área...' : 'Zoom Área'}</span>
                 </button>
+
+                {zoomState.scale <= 1 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsZoomSelectMode(false);
+                      setIsPanMode(false);
+                      setIsFitMonthView((prev) => !prev);
+                    }}
+                    className={`flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold transition cursor-pointer ${
+                      isFitMonthView
+                        ? 'bg-sky-600 text-white font-black'
+                        : 'bg-slate-800 text-slate-200 hover:text-white'
+                    }`}
+                    title="Zoom out: visualizar todo o mês de uma vez na tela"
+                  >
+                    <ZoomOut className="w-3.5 h-3.5" />
+                    <span>{isFitMonthView ? 'Ampliar' : 'Mês Inteiro'}</span>
+                  </button>
+                )}
 
                 {zoomState.scale > 1 && (
                   <div className="flex items-center gap-1 bg-slate-800 px-1.5 py-0.5 rounded-lg border border-slate-700">
@@ -1096,6 +1142,27 @@ export const TeacherCalendarModal: React.FC<TeacherCalendarModalProps> = ({
               </div>
             ) : (
               <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    resetCalendarZoom();
+                    setIsFitMonthView((prev) => !prev);
+                  }}
+                  className={`px-2.5 py-1 text-xs font-bold rounded-xl border transition flex items-center gap-1.5 shadow-2xs cursor-pointer ${
+                    isFitMonthView
+                      ? 'bg-sky-600 text-white border-sky-700 hover:bg-sky-700'
+                      : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                  }`}
+                  title={
+                    isFitMonthView
+                      ? 'Voltar aos blocos grandes com rolagem'
+                      : 'Zoom out: visualizar todo o calendário do mês de uma vez só'
+                  }
+                >
+                  {isFitMonthView ? <ZoomIn className="w-3.5 h-3.5" /> : <ZoomOut className="w-3.5 h-3.5 text-sky-600" />}
+                  <span>{isFitMonthView ? 'Ampliar Dias' : 'Mês Inteiro'}</span>
+                </button>
+
                 <button
                   type="button"
                   onClick={() => setIsDrawMode(true)}
@@ -1223,8 +1290,11 @@ export const TeacherCalendarModal: React.FC<TeacherCalendarModalProps> = ({
             {/* VIEWPORT DE ZOOM DO CALENDÁRIO */}
             <div
               ref={zoomViewportRef}
+              style={isFitMonthView && zoomState.scale === 1 && fitHeight ? { height: `${fitHeight}px` } : undefined}
               className={`relative flex-1 flex flex-col rounded-xl ${
-                zoomState.scale > 1 || isZoomSelectMode ? 'overflow-hidden' : 'overflow-x-auto overflow-y-hidden'
+                isFitMonthView || zoomState.scale > 1 || isZoomSelectMode
+                  ? 'overflow-hidden'
+                  : 'overflow-x-auto overflow-y-hidden'
               }`}
             >
               {isZoomSelectMode && (
@@ -1255,7 +1325,10 @@ export const TeacherCalendarModal: React.FC<TeacherCalendarModalProps> = ({
               <div
                 ref={gridContainerRef}
                 style={{
-                  transform: `translate(${zoomState.tx}px, ${zoomState.ty}px) scale(${zoomState.scale})`,
+                  transform:
+                    isFitMonthView && zoomState.scale === 1
+                      ? `translate(0px, 0px) scale(${fitScale})`
+                      : `translate(${zoomState.tx}px, ${zoomState.ty}px) scale(${zoomState.scale})`,
                   transformOrigin: '0 0',
                   transition: zoomBox || isGestureActive ? 'none' : 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
                 }}
