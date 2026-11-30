@@ -107,12 +107,41 @@ export const authService = {
   },
 
   async updateTeacherProfile(teacherId: string, updates: Partial<Profile>): Promise<void> {
-    const { error } = await supabase
-      .from('profiles')
-      .update(updates)
-      .eq('id', teacherId);
+    const OVERRIDES_KEY = 'teacher_profile_overrides_v1';
+    try {
+      const current = JSON.parse(localStorage.getItem(OVERRIDES_KEY) || '{}');
+      current[teacherId] = { ...(current[teacherId] || {}), ...updates };
+      localStorage.setItem(OVERRIDES_KEY, JSON.stringify(current));
+    } catch {
+      // ignore localStorage errors
+    }
 
-    if (error) {
+    if (teacherId.startsWith('sim-')) {
+      return;
+    }
+
+    const remaining: Record<string, any> = { ...updates };
+    for (let attempt = 0; attempt < 4; attempt++) {
+      if (Object.keys(remaining).length === 0) return;
+
+      const { error } = await supabase
+        .from('profiles')
+        .update(remaining)
+        .eq('id', teacherId);
+
+      if (!error) return;
+
+      const msg = error.message || '';
+      const schemaCacheMatch = msg.match(/Could not find the '([^']+)' column/i);
+      const pgMissingColMatch = msg.match(/column "([^"]+)" of relation "profiles" does not exist/i);
+      const missingCol = schemaCacheMatch?.[1] || pgMissingColMatch?.[1];
+
+      if (missingCol && missingCol in remaining) {
+        console.warn(`Coluna "${missingCol}" ausente em profiles; salvando localmente e tentando novamente.`);
+        delete remaining[missingCol];
+        continue;
+      }
+
       console.warn('Erro ao atualizar perfil do professor:', error.message);
       throw error;
     }
@@ -197,7 +226,15 @@ export const authService = {
       .order('full_name', { ascending: true });
 
     if (error) throw error;
-    return (data || []) as Profile[];
+    let overrides: Record<string, Partial<Profile>> = {};
+    try {
+      overrides = JSON.parse(localStorage.getItem('teacher_profile_overrides_v1') || '{}');
+    } catch {
+      overrides = {};
+    }
+    return ((data || []) as Profile[]).map((t) =>
+      overrides[t.id] ? { ...t, ...overrides[t.id] } : t
+    );
   },
 
   async getPedagogas(): Promise<Profile[]> {
