@@ -77,26 +77,39 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({
     }
   };
 
+  const fileUrlLower = (document.file_url || '').toLowerCase();
+  const fileNameLower = (document.file_name || '').toLowerCase();
+  const isImageFile =
+    document.file_type?.startsWith('image/') ||
+    fileUrlLower.startsWith('data:image/') ||
+    /\.(png|jpe?g|gif|webp|bmp|svg)(\?|$)/i.test(fileUrlLower) ||
+    /\.(png|jpe?g|gif|webp|bmp|svg)$/i.test(fileNameLower);
+  const isPdfFile =
+    document.file_type === 'application/pdf' ||
+    fileUrlLower.startsWith('data:application/pdf') ||
+    /\.pdf(\?|$)/i.test(fileUrlLower) ||
+    /\.pdf$/i.test(fileNameLower);
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fadeIn">
-      <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-100 animate-scaleIn">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-sm animate-fadeIn">
+      <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[92vh] flex flex-col overflow-hidden border border-slate-100 animate-scaleIn">
         
         {/* Cabeçalho */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-purple-50/50">
-          <div>
-            <span className="text-xs font-bold text-purple-700 uppercase tracking-wider">Parecer da Coordenação</span>
-            <h3 className="font-bold text-slate-800 text-base">{document.title}</h3>
+        <div className="flex items-center justify-between px-5 sm:px-6 py-4 border-b border-slate-100 bg-purple-50/50 shrink-0">
+          <div className="min-w-0 pr-2">
+            <span className="text-[11px] font-bold text-purple-700 uppercase tracking-wider">Parecer da Coordenação</span>
+            <h3 className="font-bold text-slate-800 text-sm sm:text-base truncate">{document.title}</h3>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-200/60 transition"
+            className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-200/60 transition shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Informações da Entrega */}
-        <div className="p-6 space-y-4">
+        {/* Informações da Entrega + Visualização do Documento */}
+        <div className="p-5 sm:p-6 space-y-4 overflow-y-auto flex-1">
           {error && (
             <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-xl flex items-center space-x-2">
               <AlertTriangle className="w-4 h-4 flex-shrink-0" />
@@ -125,21 +138,54 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({
                 {new Date(document.submitted_at).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
               </span>
             </div>
+            {document.description && (
+              <div className="pt-2 border-t border-slate-200/80 text-xs text-slate-600">
+                <span className="font-semibold text-slate-700">Observação do professor: </span>
+                {document.description}
+              </div>
+            )}
 
-            {/* Link para o arquivo */}
-            <div className="pt-2 border-t border-slate-200/80 flex items-center justify-between">
-              <span className="text-xs text-slate-600 font-medium truncate max-w-[200px]">
-                📎 {document.file_name}
-              </span>
-              <a
-                href={document.file_url}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center space-x-1 text-xs font-semibold text-blue-600 hover:text-blue-800 hover:underline"
-              >
-                <span>Abrir / Baixar</span>
-                <ExternalLink className="w-3.5 h-3.5" />
-              </a>
+            {/* Pré-visualização direta do documento enviado */}
+            <div className="pt-2.5 border-t border-slate-200/80 space-y-2">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <span className="text-xs text-slate-700 font-bold truncate max-w-[260px]">
+                  📎 {document.file_name}
+                </span>
+                {document.file_url && (
+                  <a
+                    href={document.file_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition shadow-2xs shrink-0"
+                  >
+                    <span>Abrir / Baixar</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                )}
+              </div>
+
+              {document.file_url ? (
+                isImageFile ? (
+                  <div className="rounded-xl border border-slate-200 bg-white p-2 flex justify-center">
+                    <img
+                      src={document.file_url}
+                      alt={document.file_name}
+                      className="max-h-72 w-auto rounded-lg object-contain"
+                    />
+                  </div>
+                ) : isPdfFile ? (
+                  <iframe
+                    src={document.file_url}
+                    title={document.file_name}
+                    className="w-full h-64 sm:h-72 rounded-xl border border-slate-200 bg-white"
+                  />
+                ) : (
+                  <div className="rounded-xl border border-dashed border-slate-300 bg-white p-4 text-center text-xs text-slate-500">
+                    <FileText className="w-6 h-6 text-slate-400 mx-auto mb-1" />
+                    Pré-visualização não disponível para este formato. Clique em <strong>Abrir / Baixar</strong> acima para visualizar.
+                  </div>
+                )
+              ) : null}
             </div>
 
             {/* Evidências Anexadas pelo Professor */}
@@ -177,7 +223,7 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({
               Parecer Pedagógico / Observações (Obrigatório em caso de Devolução):
             </label>
             <textarea
-              rows={4}
+              rows={3}
               placeholder="Ex: Favor ajustar os objetivos específicos da aula 3 e incluir os critérios da avaliação diagnóstica..."
               value={feedback}
               onChange={(e) => setFeedback(e.target.value)}
