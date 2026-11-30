@@ -4,6 +4,10 @@ import { AppNotification, NotificationType } from '../types/database.types';
 export const notificationService = {
   // Buscar notificações do usuário autenticado
   async getNotifications(userId: string): Promise<AppNotification[]> {
+    if (!userId || userId.startsWith('sim-')) {
+      return [];
+    }
+
     const { data, error } = await supabase
       .from('notifications')
       .select('*')
@@ -23,6 +27,19 @@ export const notificationService = {
     type: NotificationType = 'system',
     linkUrl?: string
   ): Promise<AppNotification> {
+    if (!userId || userId.startsWith('sim-')) {
+      return {
+        id: `sim-notif-${Date.now()}`,
+        user_id: userId,
+        title,
+        message,
+        type,
+        link_url: linkUrl || null,
+        read: false,
+        created_at: new Date().toISOString(),
+      };
+    }
+
     const { data, error } = await supabase
       .from('notifications')
       .insert({
@@ -42,6 +59,8 @@ export const notificationService = {
 
   // Marcar como lida
   async markAsRead(notificationId: string): Promise<void> {
+    if (!notificationId || notificationId.startsWith('sim-')) return;
+
     const { error } = await supabase
       .from('notifications')
       .update({ read: true })
@@ -52,6 +71,8 @@ export const notificationService = {
 
   // Marcar todas como lidas
   async markAllAsRead(userId: string): Promise<void> {
+    if (!userId || userId.startsWith('sim-')) return;
+
     const { error } = await supabase
       .from('notifications')
       .update({ read: true })

@@ -48,12 +48,16 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({
         ? `Seu documento "${document.title}" foi aprovado com sucesso.`
         : `O documento "${document.title}" foi devolvido com apontamentos da coordenação: "${feedback.slice(0, 100)}..."`;
 
-      await notificationService.createNotification(
-        document.teacher_id,
-        notifTitle,
-        notifMsg,
-        'document_status'
-      );
+      try {
+        await notificationService.createNotification(
+          document.teacher_id,
+          notifTitle,
+          notifMsg,
+          'document_status'
+        );
+      } catch (notifErr) {
+        console.warn('Falha ao enviar notificação (revisão salva):', notifErr);
+      }
 
       onSuccess();
       onClose();
@@ -67,7 +71,7 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fadeIn">
-      <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-100">
+      <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-100 animate-scaleIn">
         
         {/* Cabeçalho */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-purple-50/50">
