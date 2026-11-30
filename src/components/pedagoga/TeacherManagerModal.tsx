@@ -362,59 +362,59 @@ export const TeacherManagerModal: React.FC<TeacherManagerModalProps> = ({
 
     // --- EJA 2º Segmento (Noturno - Semed Manaus) ---
     'EJA 1ª Etapa A': {
-      bg: 'bg-indigo-600 hover:bg-indigo-700 text-white',
-      badge: 'bg-indigo-100 text-indigo-950 font-bold',
-      pill: 'bg-indigo-50 text-indigo-900 border-indigo-400',
-      dot: 'bg-indigo-500',
+      bg: 'bg-emerald-600 hover:bg-emerald-700 text-white',
+      badge: 'bg-emerald-100 text-emerald-950 font-bold',
+      pill: 'bg-emerald-50 text-emerald-900 border-emerald-400',
+      dot: 'bg-emerald-500',
       label: '🌙 EJA 1ª Etapa A'
     },
     'EJA 1ª Etapa B': {
-      bg: 'bg-indigo-700 hover:bg-indigo-800 text-white',
-      badge: 'bg-indigo-100 text-indigo-950 font-bold',
-      pill: 'bg-indigo-50 text-indigo-900 border-indigo-500',
-      dot: 'bg-indigo-600',
+      bg: 'bg-cyan-600 hover:bg-cyan-700 text-white',
+      badge: 'bg-cyan-100 text-cyan-950 font-bold',
+      pill: 'bg-cyan-50 text-cyan-900 border-cyan-400',
+      dot: 'bg-cyan-500',
       label: '🌙 EJA 1ª Etapa B'
     },
     'EJA 2ª Etapa A': {
-      bg: 'bg-blue-700 hover:bg-blue-800 text-white',
+      bg: 'bg-blue-600 hover:bg-blue-700 text-white',
       badge: 'bg-blue-100 text-blue-950 font-bold',
       pill: 'bg-blue-50 text-blue-900 border-blue-400',
       dot: 'bg-blue-600',
       label: '🌙 EJA 2ª Etapa A'
     },
     'EJA 2ª Etapa B': {
-      bg: 'bg-sky-800 hover:bg-sky-900 text-white',
-      badge: 'bg-sky-100 text-sky-950 font-bold',
-      pill: 'bg-sky-50 text-sky-900 border-sky-500',
-      dot: 'bg-sky-700',
+      bg: 'bg-indigo-600 hover:bg-indigo-700 text-white',
+      badge: 'bg-indigo-100 text-indigo-950 font-bold',
+      pill: 'bg-indigo-50 text-indigo-900 border-indigo-400',
+      dot: 'bg-indigo-600',
       label: '🌙 EJA 2ª Etapa B'
     },
     'EJA 3ª Etapa A': {
-      bg: 'bg-violet-700 hover:bg-violet-800 text-white',
-      badge: 'bg-violet-100 text-violet-950 font-bold',
-      pill: 'bg-violet-50 text-violet-900 border-violet-400',
-      dot: 'bg-violet-600',
+      bg: 'bg-amber-600 hover:bg-amber-700 text-white',
+      badge: 'bg-amber-100 text-amber-950 font-bold',
+      pill: 'bg-amber-50 text-amber-900 border-amber-400',
+      dot: 'bg-amber-500',
       label: '🌙 EJA 3ª Etapa A'
     },
     'EJA 3ª Etapa B': {
-      bg: 'bg-purple-800 hover:bg-purple-900 text-white',
-      badge: 'bg-purple-100 text-purple-950 font-bold',
-      pill: 'bg-purple-50 text-purple-900 border-purple-500',
-      dot: 'bg-purple-700',
+      bg: 'bg-orange-600 hover:bg-orange-700 text-white',
+      badge: 'bg-orange-100 text-orange-950 font-bold',
+      pill: 'bg-orange-50 text-orange-900 border-orange-400',
+      dot: 'bg-orange-500',
       label: '🌙 EJA 3ª Etapa B'
     },
     'EJA 4ª Etapa A': {
-      bg: 'bg-emerald-800 hover:bg-emerald-900 text-white',
-      badge: 'bg-emerald-100 text-emerald-950 font-bold',
-      pill: 'bg-emerald-50 text-emerald-900 border-emerald-500',
-      dot: 'bg-emerald-700',
+      bg: 'bg-purple-600 hover:bg-purple-700 text-white',
+      badge: 'bg-purple-100 text-purple-950 font-bold',
+      pill: 'bg-purple-50 text-purple-900 border-purple-400',
+      dot: 'bg-purple-600',
       label: '🌙 EJA 4ª Etapa A'
     },
     'EJA 4ª Etapa B': {
-      bg: 'bg-teal-800 hover:bg-teal-900 text-white',
-      badge: 'bg-teal-100 text-teal-950 font-bold',
-      pill: 'bg-teal-50 text-teal-900 border-teal-500',
-      dot: 'bg-teal-700',
+      bg: 'bg-rose-600 hover:bg-rose-700 text-white',
+      badge: 'bg-rose-100 text-rose-950 font-bold',
+      pill: 'bg-rose-50 text-rose-900 border-rose-400',
+      dot: 'bg-rose-500',
       label: '🌙 EJA 4ª Etapa B'
     },
   };
