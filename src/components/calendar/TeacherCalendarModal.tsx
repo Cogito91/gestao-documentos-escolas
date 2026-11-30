@@ -21,6 +21,8 @@ import {
   Palette,
   Users,
   BookOpen,
+  ZoomIn,
+  ZoomOut,
 } from 'lucide-react';
 import { DocumentCategory, SchoolEvent } from '../../types/database.types';
 import { teacherCalendarService } from '../../services/teacherCalendarService';
@@ -63,7 +65,16 @@ export const TeacherCalendarModal: React.FC<TeacherCalendarModalProps> = ({
   const [drawSize, setDrawSize] = useState(3);
   const [isEraser, setIsEraser] = useState(false);
   const [hasDoodle, setHasDoodle] = useState(false);
+  const [isZoomSelectMode, setIsZoomSelectMode] = useState(false);
+  const [zoomState, setZoomState] = useState<{ scale: number; tx: number; ty: number }>({
+    scale: 1,
+    tx: 0,
+    ty: 0,
+  });
+  const [zoomBox, setZoomBox] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
 
+  const zoomViewportRef = useRef<HTMLDivElement>(null);
+  const zoomDragStartRef = useRef<{ x: number; y: number } | null>(null);
   const gridContainerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const isDrawingRef = useRef(false);
@@ -98,15 +109,16 @@ export const TeacherCalendarModal: React.FC<TeacherCalendarModalProps> = ({
   const year = currentDate.getFullYear();
   const month = currentDate.getMonth();
 
-  // Carrega / redimensiona o desenho do canvas para o mês atual
+  // Carrega / redimensiona o desenho do canvas para o mês atual (2x para nitidez no zoom)
   const loadDoodleForMonth = () => {
     if (!canvasRef.current || !gridContainerRef.current) return;
     const canvas = canvasRef.current;
-    const rect = gridContainerRef.current.getBoundingClientRect();
-    if (rect.width === 0 || rect.height === 0) return;
+    const baseW = gridContainerRef.current.offsetWidth;
+    const baseH = gridContainerRef.current.offsetHeight;
+    if (baseW === 0 || baseH === 0) return;
 
-    canvas.width = Math.round(rect.width);
-    canvas.height = Math.round(rect.height);
+    canvas.width = Math.round(baseW * 2);
+    canvas.height = Math.round(baseH * 2);
 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
@@ -143,30 +155,110 @@ export const TeacherCalendarModal: React.FC<TeacherCalendarModalProps> = ({
     return () => window.removeEventListener('resize', handleResize);
   }, [isOpen, year, month]);
 
-  // Handlers da Canetinha
+  const resetCalendarZoom = () => {
+    setZoomState({ scale: 1, tx: 0, ty: 0 });
+    setIsZoomSelectMode(false);
+    setZoomBox(null);
+  };
+
+  // Handlers de Seleção de Área para Zoom
+  const getZoomViewportCoords = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!zoomViewportRef.current) return { x: 0, y: 0 };
+    const rect = zoomViewportRef.current.getBoundingClientRect();
+    return {
+      x: Math.max(0, Math.min(rect.width, e.clientX - rect.left)),
+      y: Math.max(0, Math.min(rect.height, e.clientY - rect.top)),
+    };
+  };
+
+  const handleZoomPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isZoomSelectMode) return;
+    e.preventDefault();
+    const pos = getZoomViewportCoords(e);
+    zoomDragStartRef.current = pos;
+    setZoomBox({ x: pos.x, y: pos.y, w: 0, h: 0 });
+  };
+
+  const handleZoomPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isZoomSelectMode || !zoomDragStartRef.current) return;
+    const pos = getZoomViewportCoords(e);
+    setZoomBox({
+      x: zoomDragStartRef.current.x,
+      y: zoomDragStartRef.current.y,
+      w: pos.x - zoomDragStartRef.current.x,
+      h: pos.y - zoomDragStartRef.current.y,
+    });
+  };
+
+  const handleZoomPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isZoomSelectMode || !zoomDragStartRef.current || !zoomViewportRef.current) return;
+    const vpRect = zoomViewportRef.current.getBoundingClientRect();
+    const vpW = vpRect.width;
+    const vpH = vpRect.height;
+    const pos = getZoomViewportCoords(e);
+    const start = zoomDragStartRef.current;
+    zoomDragStartRef.current = null;
+
+    const rawX = Math.min(start.x, pos.x);
+    const rawY = Math.min(start.y, pos.y);
+    const rawW = Math.abs(pos.x - start.x);
+    const rawH = Math.abs(pos.y - start.y);
+
+    // Converte o ponto central selecionado para coordenadas não-escaladas da grade
+    const isTap = rawW < 16 && rawH < 16;
+    const selCenterX = isTap ? pos.x : rawX + rawW / 2;
+    const selCenterY = isTap ? pos.y : rawY + rawH / 2;
+
+    const unscaledCenterX = (selCenterX - zoomState.tx) / zoomState.scale;
+    const unscaledCenterY = (selCenterY - zoomState.ty) / zoomState.scale;
+
+    let nextScale = 2.8;
+    if (!isTap) {
+      const unscaledW = rawW / zoomState.scale;
+      const unscaledH = rawH / zoomState.scale;
+      nextScale = Math.min(4, Math.max(1.8, Math.min(vpW / Math.max(40, unscaledW), vpH / Math.max(40, unscaledH))));
+    }
+
+    const rawTx = vpW / 2 - unscaledCenterX * nextScale;
+    const rawTy = vpH / 2 - unscaledCenterY * nextScale;
+    const minTx = vpW - vpW * nextScale;
+    const minTy = vpH - vpH * nextScale;
+
+    setZoomState({
+      scale: nextScale,
+      tx: Math.max(minTx, Math.min(0, rawTx)),
+      ty: Math.max(minTy, Math.min(0, rawTy)),
+    });
+    setZoomBox(null);
+    setIsZoomSelectMode(false);
+  };
+
+  // Handlers da Canetinha (com mapeamento exato em qualquer nível de zoom)
   const getCanvasCoords = (e: React.MouseEvent | React.TouchEvent) => {
     if (!canvasRef.current) return { x: 0, y: 0 };
     const rect = canvasRef.current.getBoundingClientRect();
+    const scaleX = canvasRef.current.width / rect.width;
+    const scaleY = canvasRef.current.height / rect.height;
     if ('touches' in e && e.touches.length > 0) {
       return {
-        x: e.touches[0].clientX - rect.left,
-        y: e.touches[0].clientY - rect.top,
+        x: (e.touches[0].clientX - rect.left) * scaleX,
+        y: (e.touches[0].clientY - rect.top) * scaleY,
       };
     } else if ('changedTouches' in e && e.changedTouches.length > 0) {
       return {
-        x: e.changedTouches[0].clientX - rect.left,
-        y: e.changedTouches[0].clientY - rect.top,
+        x: (e.changedTouches[0].clientX - rect.left) * scaleX,
+        y: (e.changedTouches[0].clientY - rect.top) * scaleY,
       };
     }
     const mouseEvt = e as React.MouseEvent;
     return {
-      x: mouseEvt.clientX - rect.left,
-      y: mouseEvt.clientY - rect.top,
+      x: (mouseEvt.clientX - rect.left) * scaleX,
+      y: (mouseEvt.clientY - rect.top) * scaleY,
     };
   };
 
   const startDrawing = (e: React.MouseEvent | React.TouchEvent) => {
-    if (!isDrawMode || !canvasRef.current) return;
+    if (!isDrawMode || isZoomSelectMode || !canvasRef.current) return;
     if ('touches' in e && e.cancelable) e.preventDefault();
     isDrawingRef.current = true;
     const { x, y } = getCanvasCoords(e);
@@ -178,11 +270,11 @@ export const TeacherCalendarModal: React.FC<TeacherCalendarModalProps> = ({
     ctx.lineJoin = 'round';
     if (isEraser) {
       ctx.globalCompositeOperation = 'destination-out';
-      ctx.lineWidth = drawSize * 5;
+      ctx.lineWidth = drawSize * 10;
     } else {
       ctx.globalCompositeOperation = 'source-over';
       ctx.strokeStyle = drawColor;
-      ctx.lineWidth = drawSize;
+      ctx.lineWidth = (drawSize * 2) / Math.sqrt(zoomState.scale);
     }
     ctx.beginPath();
     ctx.moveTo(x, y);
@@ -192,7 +284,7 @@ export const TeacherCalendarModal: React.FC<TeacherCalendarModalProps> = ({
   };
 
   const draw = (e: React.MouseEvent | React.TouchEvent) => {
-    if (!isDrawingRef.current || !isDrawMode || !canvasRef.current) return;
+    if (!isDrawingRef.current || !isDrawMode || isZoomSelectMode || !canvasRef.current) return;
     if ('touches' in e && e.cancelable) e.preventDefault();
     const { x, y } = getCanvasCoords(e);
     const ctx = canvasRef.current.getContext('2d');
@@ -780,10 +872,40 @@ export const TeacherCalendarModal: React.FC<TeacherCalendarModalProps> = ({
                   <span className="hidden sm:inline">Borracha</span>
                 </button>
 
+                {/* Zoom Área para escrever com o dedo */}
+                <button
+                  type="button"
+                  onClick={() => setIsZoomSelectMode((prev) => !prev)}
+                  className={`flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold transition cursor-pointer ${
+                    isZoomSelectMode
+                      ? 'bg-indigo-600 text-white font-black ring-2 ring-indigo-300'
+                      : 'bg-slate-800 text-slate-200 hover:text-white'
+                  }`}
+                  title="Selecionar uma área do calendário para dar zoom e escrever com mais espaço"
+                >
+                  <ZoomIn className="w-3.5 h-3.5" />
+                  <span>{isZoomSelectMode ? 'Selecione a área...' : 'Zoom Área'}</span>
+                </button>
+
+                {zoomState.scale > 1 && (
+                  <button
+                    type="button"
+                    onClick={resetCalendarZoom}
+                    className="flex items-center gap-1 px-2 py-0.5 rounded bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-black transition cursor-pointer"
+                    title="Voltar ao tamanho normal (1x)"
+                  >
+                    <ZoomOut className="w-3.5 h-3.5" />
+                    <span>1x</span>
+                  </button>
+                )}
+
                 {/* Concluir */}
                 <button
                   type="button"
-                  onClick={() => setIsDrawMode(false)}
+                  onClick={() => {
+                    resetCalendarZoom();
+                    setIsDrawMode(false);
+                  }}
                   className="px-2.5 py-0.5 bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-black rounded-lg shadow transition flex items-center gap-1 cursor-pointer"
                 >
                   <Check className="w-3.5 h-3.5" />
@@ -916,15 +1038,52 @@ export const TeacherCalendarModal: React.FC<TeacherCalendarModalProps> = ({
               )}
             </div>
 
-            {/* ÁREA DA GRADE COM O CANVAS ACOPLADO DIRETAMENTE (SEM DESLOCAMENTO) */}
-            <div ref={gridContainerRef} className="relative flex-1 flex flex-col">
-              {/* CANVAS TRANSPARENTE FIXADO EXATAMENTE NA ÁREA DAS CÉLULAS DO CALENDÁRIO */}
-              <canvas
-                ref={canvasRef}
-                className={`absolute inset-0 z-10 rounded-xl ${
-                  isDrawMode ? 'cursor-crosshair pointer-events-auto touch-none' : 'pointer-events-none'
-                }`}
-                style={{ touchAction: isDrawMode ? 'none' : 'auto' }}
+            {/* VIEWPORT DE ZOOM DO CALENDÁRIO */}
+            <div
+              ref={zoomViewportRef}
+              className="relative flex-1 flex flex-col overflow-hidden rounded-xl"
+            >
+              {isZoomSelectMode && (
+                <div
+                  onPointerDown={handleZoomPointerDown}
+                  onPointerMove={handleZoomPointerMove}
+                  onPointerUp={handleZoomPointerUp}
+                  className="absolute inset-0 z-20 bg-indigo-950/15 cursor-crosshair touch-none select-none"
+                >
+                  <div className="absolute top-2 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-indigo-600 text-white text-[11px] font-extrabold shadow-lg whitespace-nowrap pointer-events-none">
+                    Arraste ou toque no dia para dar zoom
+                  </div>
+                  {zoomBox && (
+                    <div
+                      style={{
+                        left: Math.min(zoomBox.x, zoomBox.x + zoomBox.w),
+                        top: Math.min(zoomBox.y, zoomBox.y + zoomBox.h),
+                        width: Math.abs(zoomBox.w),
+                        height: Math.abs(zoomBox.h),
+                      }}
+                      className="absolute border-2 border-dashed border-indigo-600 bg-indigo-500/20 rounded-lg pointer-events-none"
+                    />
+                  )}
+                </div>
+              )}
+
+              {/* ÁREA DA GRADE COM O CANVAS ACOPLADO DIRETAMENTE (SEM DESLOCAMENTO) */}
+              <div
+                ref={gridContainerRef}
+                style={{
+                  transform: `translate(${zoomState.tx}px, ${zoomState.ty}px) scale(${zoomState.scale})`,
+                  transformOrigin: '0 0',
+                  transition: zoomBox ? 'none' : 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
+                }}
+                className="relative flex-1 flex flex-col"
+              >
+                {/* CANVAS TRANSPARENTE FIXADO EXATAMENTE NA ÁREA DAS CÉLULAS DO CALENDÁRIO */}
+                <canvas
+                  ref={canvasRef}
+                  className={`absolute inset-0 z-10 w-full h-full rounded-xl ${
+                    isDrawMode && !isZoomSelectMode ? 'cursor-crosshair pointer-events-auto touch-none' : 'pointer-events-none'
+                  }`}
+                  style={{ touchAction: isDrawMode && !isZoomSelectMode ? 'none' : 'auto' }}
                 onMouseDown={startDrawing}
                 onMouseMove={draw}
                 onMouseUp={stopDrawing}
@@ -1027,6 +1186,7 @@ export const TeacherCalendarModal: React.FC<TeacherCalendarModalProps> = ({
                 );
               })}
             </div>
+          </div>
           </div>
         </div>
 
