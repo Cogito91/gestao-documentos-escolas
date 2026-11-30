@@ -45,6 +45,29 @@ function godModeDevBridge(): Plugin {
           }
         });
       });
+
+      server.middlewares.use('/__godmode/video', (req, res) => {
+        if (req.method !== 'POST') {
+          res.statusCode = 405;
+          res.end('Method Not Allowed');
+          return;
+        }
+        const chunks: Buffer[] = [];
+        req.on('data', (c) => chunks.push(c));
+        req.on('end', () => {
+          try {
+            const dir = path.resolve(process.cwd(), '.godmode_orders');
+            fs.mkdirSync(dir, { recursive: true });
+            const buf = Buffer.concat(chunks);
+            fs.writeFileSync(path.join(dir, 'latest.webm'), buf);
+            res.setHeader('Content-Type', 'application/json');
+            res.end(JSON.stringify({ ok: true, size: buf.length }));
+          } catch (err: any) {
+            res.statusCode = 500;
+            res.end(JSON.stringify({ ok: false, error: err?.message || 'Error' }));
+          }
+        });
+      });
     },
   };
 }

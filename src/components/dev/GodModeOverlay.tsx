@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { domToCanvas } from 'modern-screenshot';
 import html2canvas from 'html2canvas';
-import { Zap, X, Undo2, Trash2, Send, Pencil, Square, Loader2, CheckCircle2 } from 'lucide-react';
+import { Zap, X, Undo2, Trash2, Send, Pencil, Square, Loader2, CheckCircle2, Video, Mic } from 'lucide-react';
 
 interface AnnotationItem {
   id: number;
@@ -31,11 +31,19 @@ export const GodModeOverlay: React.FC = () => {
   const [items, setItems] = useState<AnnotationItem[]>([]);
   const [sending, setSending] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [isRecording, setIsRecording] = useState(false);
+  const [recordSeconds, setRecordSeconds] = useState(0);
+  const [hasMicAudio, setHasMicAudio] = useState(true);
+  const [videoNotice, setVideoNotice] = useState<string | null>(null);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const isDrawingRef = useRef(false);
   const startPosRef = useRef({ x: 0, y: 0 });
   const currentPointsRef = useRef<Array<{ x: number; y: number }>>([]);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const recordedChunksRef = useRef<Blob[]>([]);
+  const activeStreamsRef = useRef<MediaStream[]>([]);
+  const recordTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -348,20 +356,199 @@ export const GodModeOverlay: React.FC = () => {
     }
   };
 
+  const formatTimer = (secs: number) => {
+    const mm = String(Math.floor(secs / 60)).padStart(2, '0');
+    const ss = String(secs % 60).padStart(2, '0');
+    return `${mm}:${ss}`;
+  };
+
+  const cleanupRecording = () => {
+    if (recordTimerRef.current) {
+      window.clearInterval(recordTimerRef.current);
+      recordTimerRef.current = null;
+    }
+    activeStreamsRef.current.forEach((stream) => {
+      stream.getTracks().forEach((track) => track.stop());
+    });
+    activeStreamsRef.current = [];
+    mediaRecorderRef.current = null;
+    setIsRecording(false);
+  };
+
+  const stopVideoRecording = () => {
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+      mediaRecorderRef.current.stop();
+    } else {
+      cleanupRecording();
+    }
+  };
+
+  const startVideoRecording = async () => {
+    setVideoNotice(null);
+    setStatusMsg(null);
+    try {
+      const displayStream = await navigator.mediaDevices.getDisplayMedia({
+        video: { frameRate: 30 },
+        audio: false,
+      });
+
+      let micStream: MediaStream | null = null;
+      let micActive = false;
+      try {
+        micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        micActive = micStream.getAudioTracks().length > 0;
+      } catch {
+        micActive = false;
+      }
+      setHasMicAudio(micActive);
+
+      const combinedTracks: MediaStreamTrack[] = [
+        ...displayStream.getVideoTracks(),
+        ...(micStream ? micStream.getAudioTracks() : []),
+      ];
+      const combinedStream = new MediaStream(combinedTracks);
+      activeStreamsRef.current = micStream ? [displayStream, micStream] : [displayStream];
+
+      const mimeCandidates = [
+        'video/webm;codecs=vp9,opus',
+        'video/webm;codecs=vp8,opus',
+        'video/webm',
+      ];
+      const mimeType = mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m)) || '';
+
+      recordedChunksRef.current = [];
+      const recorder = mimeType
+        ? new MediaRecorder(combinedStream, { mimeType })
+        : new MediaRecorder(combinedStream);
+
+      recorder.ondataavailable = (ev) => {
+        if (ev.data && ev.data.size > 0) {
+          recordedChunksRef.current.push(ev.data);
+        }
+      };
+
+      recorder.onstop = async () => {
+        const blob = new Blob(recordedChunksRef.current, { type: mimeType || 'video/webm' });
+        cleanupRecording();
+
+        if (blob.size === 0) return;
+
+        let savedLocally = false;
+        try {
+          const res = await fetch('/__godmode/video', {
+            method: 'POST',
+            headers: { 'Content-Type': 'video/webm' },
+            body: blob,
+          });
+          savedLocally = res.ok;
+        } catch {
+          savedLocally = false;
+        }
+
+        if (savedLocally) {
+          setVideoNotice(
+            'Vídeo + voz salvo para a IA analisar! Basta enviar uma mensagem aqui no chat (ex: "analise o vídeo").'
+          );
+        } else {
+          const now = new Date();
+          const stamp = `${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}${String(now.getSeconds()).padStart(2, '0')}`;
+          const fileName = `godmode-video-${stamp}.webm`;
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = fileName;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 10000);
+          setVideoNotice(
+            `Vídeo baixado (${fileName})! Arraste esse arquivo para o chat para eu assistir, ouvir sua voz e alterar o app.`
+          );
+        }
+      };
+
+      // Se o usuário parar o compartilhamento pela barra nativa do navegador
+      const videoTrack = displayStream.getVideoTracks()[0];
+      if (videoTrack) {
+        videoTrack.onended = () => {
+          stopVideoRecording();
+        };
+      }
+
+      mediaRecorderRef.current = recorder;
+      setIsOpen(false); // Libera a tela para o usuário navegar e clicar normalmente enquanto grava
+      setRecordSeconds(0);
+      setIsRecording(true);
+      recorder.start(500);
+      recordTimerRef.current = window.setInterval(() => {
+        setRecordSeconds((s) => s + 1);
+      }, 1000);
+    } catch (err: any) {
+      cleanupRecording();
+      if (err?.name !== 'AbortError' && err?.name !== 'NotAllowedError') {
+        setVideoNotice('Não foi possível iniciar a gravação de vídeo: ' + (err?.message || 'verifique as permissões.'));
+      }
+    }
+  };
+
   return (
     <>
+      {/* Toast de retorno após gravação de vídeo */}
+      {!isOpen && !isRecording && videoNotice && (
+        <div
+          data-godmode-ui="true"
+          className="fixed bottom-16 right-4 z-[200000] max-w-sm bg-slate-900/95 text-white px-3.5 py-2.5 rounded-2xl border border-emerald-500/60 shadow-2xl backdrop-blur-md flex items-start gap-2 text-xs"
+        >
+          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+          <span className="flex-1 leading-relaxed">{videoNotice}</span>
+          <button
+            type="button"
+            onClick={() => setVideoNotice(null)}
+            className="text-slate-400 hover:text-white shrink-0"
+            title="Fechar aviso"
+          >
+            ✕
+          </button>
+        </div>
+      )}
+
+      {/* Indicador Flutuante durante Gravação de Vídeo + Voz */}
+      {isRecording && (
+        <div
+          data-godmode-ui="true"
+          className="fixed bottom-4 right-4 z-[200000] px-3.5 py-2 rounded-full bg-rose-700 text-white border border-rose-400 shadow-2xl flex items-center gap-2.5 text-xs font-extrabold"
+        >
+          <span className="w-2.5 h-2.5 rounded-full bg-white animate-pulse" />
+          <span>
+            Gravando {formatTimer(recordSeconds)}
+          </span>
+          <span className="inline-flex items-center gap-1 text-[10px] bg-black/25 px-2 py-0.5 rounded-full">
+            <Mic className="w-3 h-3" />
+            <span>{hasMicAudio ? 'Voz ON' : 'Sem mic'}</span>
+          </span>
+          <button
+            type="button"
+            onClick={stopVideoRecording}
+            className="px-2.5 py-1 rounded-full bg-white text-rose-700 hover:bg-rose-50 font-black text-[11px] transition"
+          >
+            Parar e Salvar
+          </button>
+        </div>
+      )}
+
       {/* Botão Flutuante Fixo no Canto Inferior Direito */}
-      {!isOpen && (
+      {!isOpen && !isRecording && (
         <button
           type="button"
           data-godmode-ui="true"
           onClick={() => {
             setItems([]);
             setStatusMsg(null);
+            setVideoNotice(null);
             setIsOpen(true);
           }}
           className="fixed bottom-4 right-4 z-[200000] px-3.5 py-2 rounded-full bg-slate-900/90 hover:bg-slate-950 text-white border border-violet-400/60 shadow-2xl backdrop-blur-md flex items-center gap-2 text-xs font-extrabold tracking-wide transition hover:scale-105 active:scale-95"
-          title="Ativar GOD MODE: riscar e comentar direto na tela"
+          title="Ativar GOD MODE: riscar, comentar ou gravar vídeo com voz"
         >
           <Zap className="w-4 h-4 text-violet-400 fill-violet-400" />
           <span>GOD MODE</span>
@@ -444,6 +631,16 @@ export const GodModeOverlay: React.FC = () => {
               title="Limpar tudo"
             >
               <Trash2 className="w-3.5 h-3.5" />
+            </button>
+
+            <button
+              type="button"
+              onClick={startVideoRecording}
+              className="px-2.5 py-1 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold flex items-center gap-1.5 transition shadow-sm"
+              title="Gravar vídeo da tela com áudio da sua voz explicando o que alterar"
+            >
+              <Video className="w-3.5 h-3.5" />
+              <span>Gravar Vídeo + Voz</span>
             </button>
 
             <button
