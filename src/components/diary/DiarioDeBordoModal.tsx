@@ -1217,13 +1217,14 @@ export const DiarioDeBordoModal: React.FC<DiarioDeBordoModalProps> = ({
     }, 1100);
   };
 
-  const handleDeleteLog = async (log: DailyLogEntry) => {
+  const handleDeleteLog = async (log: DailyLogEntry): Promise<boolean> => {
     if (!confirm(`Deseja excluir o registro do Diário de Bordo de ${log.turma || 'aula'} (${formatDateBR(log.date)})?`)) {
-      return;
+      return false;
     }
     const updatedLogs = dailyLogs.filter((l) => l.id !== log.id);
     setDailyLogs(updatedLogs);
     await teacherCalendarService.saveDailyLogs(updatedLogs);
+    return true;
   };
 
   // Dados da aba "Histórico por Turma"
@@ -2566,21 +2567,43 @@ export const DiarioDeBordoModal: React.FC<DiarioDeBordoModalProps> = ({
 
                 {/* Rodapé fixo e limpo */}
                 <div className="px-4 sm:px-5 py-3 bg-white border-t border-slate-100 flex items-center justify-between gap-2 shrink-0">
-                  <button
-                    type="button"
-                    disabled={
-                      !formActivities.trim() &&
-                      !formClasswork.trim() &&
-                      !formHomework.trim() &&
-                      !formNextLesson.trim()
-                    }
-                    onClick={openCloneModalFromEditor}
-                    className="px-2.5 py-2 text-xs font-extrabold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 disabled:opacity-40 border border-indigo-200 rounded-xl transition flex items-center gap-1.5 shrink-0"
-                    title="Enviar esta aula para outra(s) turma(s)"
-                  >
-                    <Copy className="w-3.5 h-3.5" />
-                    <span>Clonar p/ outra</span>
-                  </button>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      disabled={
+                        !formActivities.trim() &&
+                        !formClasswork.trim() &&
+                        !formHomework.trim() &&
+                        !formNextLesson.trim()
+                      }
+                      onClick={openCloneModalFromEditor}
+                      className="px-2.5 py-2 text-xs font-extrabold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 disabled:opacity-40 border border-indigo-200 rounded-xl transition flex items-center gap-1.5 shrink-0"
+                      title="Enviar esta aula para outra(s) turma(s)"
+                    >
+                      <Copy className="w-3.5 h-3.5" />
+                      <span>Clonar p/ outra</span>
+                    </button>
+
+                    {editorState.existingLogId && (
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          const targetLog = dailyLogs.find((l) => l.id === editorState.existingLogId);
+                          if (!targetLog) return;
+                          const deleted = await handleDeleteLog(targetLog);
+                          if (deleted) {
+                            discardCurrentDraft();
+                            setEditorState(null);
+                          }
+                        }}
+                        className="px-2.5 py-2 text-xs font-extrabold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl transition flex items-center gap-1 shrink-0 cursor-pointer"
+                        title="Apagar este lançamento do Diário de Bordo"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>Apagar</span>
+                      </button>
+                    )}
+                  </div>
 
                   <div className="flex items-center gap-2 ml-auto">
                     <button
