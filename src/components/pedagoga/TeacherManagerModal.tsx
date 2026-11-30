@@ -20,7 +20,8 @@ import {
   Search,
   Calendar,
   Lock,
-  Unlock
+  Unlock,
+  ChevronUp
 } from 'lucide-react';
 import { Profile, TeacherSchedule } from '../../types/database.types';
 import { authService } from '../../services/authService';
@@ -768,23 +769,39 @@ export const TeacherManagerModal: React.FC<TeacherManagerModalProps> = ({
               )}
 
               {selectedTeacher && (
-                <div className="space-y-3">
-
-                  {showEditProfileCard && (
+                <div
+                  className={`grid transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                    showEditProfileCard
+                      ? 'grid-rows-[1fr] opacity-100 translate-y-0'
+                      : 'grid-rows-[0fr] opacity-0 -translate-y-2 pointer-events-none'
+                  }`}
+                >
+                  <div className="overflow-hidden">
                     <form onSubmit={handleUpdateSelectedTeacher} className="bg-white p-4 rounded-2xl border border-indigo-200 shadow-sm space-y-3">
-                      <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+                      <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-2 flex-wrap">
                         <span className="text-xs font-bold text-indigo-900 flex items-center gap-1.5">
-                          <UserPlus className="w-4 h-4 text-indigo-600" />
+                          <UserPlus className="w-4 h-4 text-indigo-600 shrink-0" />
                           <span>Editar Cadastro & Matéria de {selectedTeacher.full_name}</span>
                         </span>
-                        <button
-                          type="submit"
-                          disabled={isUpdatingProfile}
-                          className="px-3 py-1 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-bold text-xs rounded-lg shadow-xs transition flex items-center gap-1"
-                        >
-                          {isUpdatingProfile ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CheckSquare className="w-3.5 h-3.5" />}
-                          <span>Salvar Alterações</span>
-                        </button>
+                        <div className="flex items-center gap-2 ml-auto">
+                          <button
+                            type="submit"
+                            disabled={isUpdatingProfile}
+                            className="px-3 py-1 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-bold text-xs rounded-lg shadow-xs transition flex items-center gap-1"
+                          >
+                            {isUpdatingProfile ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CheckSquare className="w-3.5 h-3.5" />}
+                            <span>Salvar Alterações</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setShowEditProfileCard(false)}
+                            className="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-lg transition flex items-center gap-1"
+                            title="Recolher janela de cadastro"
+                          >
+                            <ChevronUp className="w-3.5 h-3.5" />
+                            <span>Recolher</span>
+                          </button>
+                        </div>
                       </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
@@ -865,7 +882,7 @@ export const TeacherManagerModal: React.FC<TeacherManagerModalProps> = ({
                     </div>
                   </div>
                     </form>
-                  )}
+                  </div>
                 </div>
               )}
 
