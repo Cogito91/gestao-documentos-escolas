@@ -825,8 +825,12 @@ export const TeacherCalendarModal: React.FC<TeacherCalendarModalProps> = ({
       <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/70 backdrop-blur-sm animate-fadeIn">
       <div className="bg-white rounded-3xl shadow-2xl w-full max-w-5xl max-h-[95vh] flex flex-col overflow-hidden border border-slate-200">
         
-        {/* Cabeçalho Alegre e Calmo */}
-        <div className="px-6 py-4 bg-gradient-to-r from-sky-600 via-indigo-600 to-teal-600 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+        {/* Cabeçalho Alegre e Calmo (encolhe suavemente no modo desenho) */}
+        <div
+          className={`bg-gradient-to-r from-sky-600 via-indigo-600 to-teal-600 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm transition-all duration-300 ease-in-out overflow-hidden shrink-0 ${
+            isDrawMode ? 'max-h-0 opacity-0 py-0 px-6 pointer-events-none' : 'max-h-[260px] opacity-100 px-6 py-4'
+          }`}
+        >
           <div className="flex items-center space-x-3.5">
             <div className="p-2.5 bg-white/20 rounded-2xl border border-white/30 text-white shadow-inner">
               <CalendarIcon className="w-6 h-6" />
@@ -857,8 +861,16 @@ export const TeacherCalendarModal: React.FC<TeacherCalendarModalProps> = ({
         </div>
 
         {/* Barra de Filtros e Legendas Rápidas */}
-        <div className="px-6 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-1.5">
+        <div
+          className={`px-4 sm:px-6 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between transition-all duration-300 ease-in-out shrink-0 ${
+            isDrawMode ? 'py-2 gap-1.5' : 'py-3 gap-3'
+          }`}
+        >
+          <div
+            className={`flex flex-wrap items-center gap-1.5 transition-all duration-300 ease-in-out overflow-hidden ${
+              isDrawMode ? 'max-h-0 opacity-0 w-full pointer-events-none' : 'max-h-[220px] opacity-100'
+            }`}
+          >
             <button
               onClick={() => setSelectedFilter('all')}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${
@@ -1192,8 +1204,14 @@ export const TeacherCalendarModal: React.FC<TeacherCalendarModalProps> = ({
           </div>
         </div>
 
-        {/* Barra de Filtro de Turma e Aulas do Dia */}
-        <div className="px-6 py-2 bg-indigo-50/50 border-b border-indigo-100/80 flex flex-wrap items-center justify-between gap-3 text-xs">
+        {/* Barra de Filtro de Turma e Aulas do Dia (encolhe suavemente no modo desenho) */}
+        <div
+          className={`bg-indigo-50/50 flex flex-wrap items-center justify-between gap-3 text-xs transition-all duration-300 ease-in-out overflow-hidden shrink-0 ${
+            isDrawMode
+              ? 'max-h-0 opacity-0 py-0 px-6 border-b-0 pointer-events-none'
+              : 'max-h-[240px] opacity-100 px-6 py-2 border-b border-indigo-100/80'
+          }`}
+        >
           <div className="flex flex-wrap items-center gap-2">
             <div className="flex items-center gap-1.5 font-extrabold text-indigo-950">
               <Users className="w-4 h-4 text-indigo-600" />
@@ -1269,13 +1287,17 @@ export const TeacherCalendarModal: React.FC<TeacherCalendarModalProps> = ({
         </div>
 
         {/* Grade do Calendário + Painel Lateral de Detalhes */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div className="flex-1 overflow-y-auto p-3 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5">
           
           {/* Coluna da Grade Mensal com suporte a Rabisco/Caneta e Duplo Clique */}
           <div className="lg:col-span-8 bg-white rounded-2xl border border-slate-200 p-3 shadow-2xs flex flex-col relative select-none">
             
-            {/* Dica amigável com altura fixa */}
-            <div className="flex items-center justify-between text-[11px] text-slate-500 mb-2 px-1 min-h-[20px]">
+            {/* Dica amigável com altura animada */}
+            <div
+              className={`flex items-center justify-between text-[11px] text-slate-500 px-1 transition-all duration-300 ease-in-out overflow-hidden ${
+                isDrawMode ? 'max-h-0 opacity-0 mb-0 min-h-0' : 'max-h-[80px] opacity-100 mb-2 min-h-[20px]'
+              }`}
+            >
               <span className="flex items-center gap-1 text-slate-600">
                 <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
                 <span>Clique e segure (ou dê <strong>duplo clique</strong>) em qualquer dia para agendar <strong>atividades</strong> ou <strong>avaliações</strong>.</span>
