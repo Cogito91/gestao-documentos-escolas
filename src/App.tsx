@@ -136,7 +136,15 @@ const MainApp: React.FC = () => {
       } catch {
         customSimDocs = [];
       }
-      const simDocs = [...customSimDocs, ...buildSimulatedDocuments(simCats)];
+      let simReviewOverrides: Record<string, Partial<SchoolDocument>> = {};
+      try {
+        simReviewOverrides = JSON.parse(localStorage.getItem('sim_reviewed_documents_v1') || '{}');
+      } catch {
+        simReviewOverrides = {};
+      }
+      const simDocs = [...customSimDocs, ...buildSimulatedDocuments(simCats)].map((doc) =>
+        simReviewOverrides[doc.id] ? { ...doc, ...simReviewOverrides[doc.id] } : doc
+      );
       setCategories(simCats);
       try {
         const mergedEvents = await pedagogicalService.getSchoolEvents();

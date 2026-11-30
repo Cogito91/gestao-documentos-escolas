@@ -129,8 +129,19 @@ export const documentService = {
   async reviewDocument(documentId: string, reviewerId: string, status: 'aprovado' | 'devolvido', feedback?: string): Promise<SchoolDocument> {
     if (documentId.startsWith('sim-')) {
       const SIM_DOCS_KEY = 'sim_uploaded_documents_v1';
+      const SIM_REVIEWS_KEY = 'sim_reviewed_documents_v1';
       const nowIso = new Date().toISOString();
       try {
+        const reviewsMap = JSON.parse(localStorage.getItem(SIM_REVIEWS_KEY) || '{}');
+        reviewsMap[documentId] = {
+          status,
+          feedback: feedback || null,
+          reviewed_by: reviewerId,
+          reviewed_at: nowIso,
+          updated_at: nowIso,
+        };
+        localStorage.setItem(SIM_REVIEWS_KEY, JSON.stringify(reviewsMap));
+
         const list: SchoolDocument[] = JSON.parse(localStorage.getItem(SIM_DOCS_KEY) || '[]');
         const idx = list.findIndex((d) => d.id === documentId);
         if (idx >= 0) {
