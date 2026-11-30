@@ -116,6 +116,9 @@ export const GodModeOverlay: React.FC = () => {
           notified = true;
           setHasNewDeploy(true);
           playDeployChime();
+          window.setTimeout(() => {
+            window.location.reload();
+          }, 1200);
         }
       } catch {
         // ignora falha momentânea de rede
@@ -586,7 +589,7 @@ export const GodModeOverlay: React.FC = () => {
           <Volume2 className="w-4 h-4 text-emerald-200 shrink-0" />
           <div className="flex-1">
             <p className="font-extrabold leading-tight">Nova atualização no ar!</p>
-            <p className="text-[10px] text-emerald-100">Clique para carregar as novidades.</p>
+            <p className="text-[10px] text-emerald-100">Atualizando a página automaticamente...</p>
           </div>
           <button
             type="button"
