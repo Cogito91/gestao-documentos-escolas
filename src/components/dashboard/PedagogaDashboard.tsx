@@ -66,15 +66,15 @@ export const PedagogaDashboard: React.FC<PedagogaDashboardProps> = ({
     return new URLSearchParams(window.location.search).get('matriz') === 'true';
   });
   const [isClassroomMappingOpen, setIsClassroomMappingOpen] = useState(false);
-  const [activeTab, setActiveTabState] = useState<'matrix' | 'inadimplentes' | 'teachers' | 'emergency' | 'certificates' | 'occurrences'>(() => {
+  const [activeTab, setActiveTabState] = useState<'matrix' | 'inadimplentes' | 'emergency' | 'certificates' | 'occurrences'>(() => {
     const saved = sessionStorage.getItem('pedagoga_active_tab');
-    if (saved && ['matrix', 'inadimplentes', 'teachers', 'emergency', 'certificates', 'occurrences'].includes(saved)) {
+    if (saved && ['matrix', 'inadimplentes', 'emergency', 'certificates', 'occurrences'].includes(saved)) {
       return saved as any;
     }
     return 'matrix';
   });
 
-  const setActiveTab = (tab: 'matrix' | 'inadimplentes' | 'teachers' | 'emergency' | 'certificates' | 'occurrences') => {
+  const setActiveTab = (tab: 'matrix' | 'inadimplentes' | 'emergency' | 'certificates' | 'occurrences') => {
     setActiveTabState(tab);
     sessionStorage.setItem('pedagoga_active_tab', tab);
   };
@@ -498,18 +498,6 @@ export const PedagogaDashboard: React.FC<PedagogaDashboardProps> = ({
           )}
         </button>
 
-        <button
-          onClick={() => setActiveTab('teachers')}
-          className={`pb-3 text-sm font-bold transition-colors relative flex items-center space-x-2 whitespace-nowrap ${
-            activeTab === 'teachers' ? 'text-purple-700' : 'text-slate-500 hover:text-slate-800'
-          }`}
-        >
-          <User className="w-4 h-4" />
-          <span>Quadro de Professores ({teachers.length})</span>
-          {activeTab === 'teachers' && (
-            <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-purple-700 rounded-t-full" />
-          )}
-        </button>
       </div>
 
       {/* ABA: PROFESSORES INADIMPLENTES */}
@@ -844,187 +832,6 @@ export const PedagogaDashboard: React.FC<PedagogaDashboardProps> = ({
               </tbody>
             </table>
           </div>
-        </div>
-      )}
-
-      {/* ABA 3: QUADRO DE PROFESSORES */}
-      {activeTab === 'teachers' && (
-        <div className="space-y-4">
-          
-          <div className="flex flex-col gap-1 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-            <h3 className="font-bold text-slate-800 text-sm">Professores Registrados na Escola</h3>
-            <p className="text-xs text-slate-500">
-              Os próprios professores realizam o cadastro na tela inicial; aqui você aprova acessos, gerencia turmas e define horários.
-            </p>
-          </div>
-
-          {/* Barra de Busca por Nome, Matéria e Turno */}
-          <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-700 flex items-center space-x-1.5">
-                <Search className="w-3.5 h-3.5 text-indigo-600" />
-                <span>Filtrar Professores e Horários</span>
-              </span>
-              {(teacherSearchName || teacherSearchSubject || teacherSearchShift !== 'all') && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setTeacherSearchName('');
-                    setTeacherSearchSubject('');
-                    setTeacherSearchShift('all');
-                  }}
-                  className="text-xs font-semibold text-indigo-600 hover:text-indigo-800"
-                >
-                  Limpar filtros ({filteredTeachersList.length} encontrado{filteredTeachersList.length === 1 ? '' : 's'})
-                </button>
-              )}
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-              <div className="relative">
-                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  value={teacherSearchName}
-                  onChange={(e) => setTeacherSearchName(e.target.value)}
-                  placeholder="Buscar por nome..."
-                  className="w-full pl-9 pr-3 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                />
-              </div>
-              <input
-                type="text"
-                value={teacherSearchSubject}
-                onChange={(e) => setTeacherSearchSubject(e.target.value)}
-                placeholder="Buscar por matéria / especialidade..."
-                className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              />
-              <select
-                value={teacherSearchShift}
-                onChange={(e) => setTeacherSearchShift(e.target.value)}
-                className="w-full px-3 py-2 text-xs font-medium border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              >
-                <option value="all">Todos os Turnos</option>
-                <option value="Manhã">Manhã</option>
-                <option value="Tarde">Tarde</option>
-                <option value="Noite">Noite</option>
-                <option value="Integral">Integral</option>
-              </select>
-            </div>
-          </div>
-
-          {filteredTeachersList.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-slate-200 p-10 text-center">
-              <p className="text-sm font-bold text-slate-700">Nenhum professor encontrado</p>
-              <p className="text-xs text-slate-500 mt-1">
-                Tente ajustar os filtros de nome, matéria ou turno.
-              </p>
-            </div>
-          ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {filteredTeachersList.map((teacher) => {
-              const teacherDocs = documents.filter(d => d.teacher_id === teacher.id);
-              const teacherPending = teacherDocs.filter(d => d.status === 'pendente').length;
-              const teacherReturned = teacherDocs.filter(d => d.status === 'devolvido').length;
-
-              return (
-                <div key={teacher.id} className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center space-x-3">
-                      <div className="w-10 h-10 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-sm shrink-0">
-                        {teacher.full_name[0]?.toUpperCase()}
-                      </div>
-                      <div>
-                        <h4 className="font-bold text-slate-800 text-sm">{teacher.full_name}</h4>
-                        <p className="text-xs text-slate-500">{teacher.discipline || 'Professor Regente'}</p>
-                        {teacher.email && (
-                          <p className="text-[11px] font-semibold text-indigo-600 mt-0.5 break-all select-all flex items-center gap-1" title="Email de login do professor">
-                            <span>✉ {teacher.email}</span>
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                    {teacher.shift && (
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100 shrink-0">
-                        {teacher.shift}
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="mt-4 pt-3 border-t border-slate-100 grid grid-cols-3 gap-2 text-center">
-                    <div className="bg-slate-50 p-2 rounded-xl">
-                      <span className="text-[10px] text-slate-500 block">Total</span>
-                      <span className="font-bold text-slate-800 text-sm">{teacherDocs.length}</span>
-                    </div>
-                    <div className="bg-amber-50 p-2 rounded-xl">
-                      <span className="text-[10px] text-amber-700 block">Pendentes</span>
-                      <span className="font-bold text-amber-700 text-sm">{teacherPending}</span>
-                    </div>
-                    <div className="bg-rose-50 p-2 rounded-xl">
-                      <span className="text-[10px] text-rose-700 block">Devolvidos</span>
-                      <span className="font-bold text-rose-700 text-sm">{teacherReturned}</span>
-                    </div>
-                  </div>
-
-                  <div className="mt-4 grid grid-cols-3 gap-1.5">
-                    <button
-                      onClick={() => onOpenTeachers(teacher)}
-                      className="py-1.5 px-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-xl text-xs font-semibold flex items-center justify-center space-x-1 transition"
-                      title="Editar Horários de Aula"
-                    >
-                      <Clock className="w-3.5 h-3.5" />
-                      <span>Horários</span>
-                    </button>
-
-                    <button
-                      onClick={() => onOpenMessagesWithTeacher(teacher)}
-                      className="py-1.5 px-2 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-xl text-xs font-semibold flex items-center justify-center space-x-1 transition"
-                    >
-                      <MessageSquare className="w-3.5 h-3.5" />
-                      <span>Mensagem</span>
-                    </button>
-
-                    <button
-                      onClick={() => {
-                        setNotifyingTeacher(teacher);
-                        setPendingNoticeMsg(`Olá, Professor(a) ${teacher.full_name}. Favor verificar os prazos de entrega do Plano de Aula e Avaliações.`);
-                      }}
-                      className="py-1.5 px-2 bg-amber-50 hover:bg-amber-100 text-amber-800 rounded-xl text-xs font-semibold flex items-center justify-center space-x-1 transition"
-                    >
-                      <AlertCircle className="w-3.5 h-3.5" />
-                      <span>Cobrar</span>
-                    </button>
-                  </div>
-
-                  {/* Controle de Segurança / Status de Aprovação */}
-                  <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs">
-                    <span className="flex items-center gap-1.5">
-                      <span className={`w-2 h-2 rounded-full ${teacher.is_active !== false ? 'bg-emerald-500' : 'bg-amber-500 animate-ping'}`} />
-                      <span className="text-[11px] font-medium text-slate-600">
-                        {teacher.is_active !== false ? 'Acesso Liberado' : 'Aguardando Aprovação'}
-                      </span>
-                    </span>
-                    <button
-                      type="button"
-                      disabled={processingTeacherId === teacher.id}
-                      onClick={() => handleToggleTeacherApproval(teacher, teacher.is_active === false)}
-                      className={`text-[11px] font-bold px-2 py-0.5 rounded-lg border transition ${
-                        teacher.is_active === false
-                          ? 'bg-emerald-50 border-emerald-300 text-emerald-800 hover:bg-emerald-100'
-                          : 'bg-slate-50 border-slate-200 text-slate-500 hover:text-rose-700 hover:bg-rose-50 hover:border-rose-200'
-                      }`}
-                    >
-                      {processingTeacherId === teacher.id
-                        ? 'Aguarde...'
-                        : teacher.is_active === false
-                        ? 'Aprovar Acesso'
-                        : 'Bloquear Acesso'}
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-          )}
-
         </div>
       )}
 
