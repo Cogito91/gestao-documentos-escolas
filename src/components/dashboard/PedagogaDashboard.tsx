@@ -79,23 +79,63 @@ export const PedagogaDashboard: React.FC<PedagogaDashboardProps> = ({
     sessionStorage.setItem('pedagoga_active_tab', tab);
   };
 
+  const bimestresList = ['Todos', '1º Bimestre', '2º Bimestre', '3º Bimestre', '4º Bimestre', 'Anual / Geral'];
+  const [selectedBimestre, setSelectedBimestreState] = useState<string>(() => {
+    return sessionStorage.getItem('pedagoga_selected_bimestre') || '1º Bimestre';
+  });
+
+  const setSelectedBimestre = (bim: string) => {
+    setSelectedBimestreState(bim);
+    sessionStorage.setItem('pedagoga_selected_bimestre', bim);
+  };
+
+  const getDocBimestre = (doc: SchoolDocument): string => {
+    const cat = categories.find((c) => c.id === doc.category_id);
+    if (cat?.bimestre) return cat.bimestre;
+    if (doc.description) {
+      const found = ['1º Bimestre', '2º Bimestre', '3º Bimestre', '4º Bimestre', 'Anual / Geral'].find((b) =>
+        doc.description?.includes(`[${b}]`)
+      );
+      if (found) return found;
+    }
+    const refDate = doc.submitted_at;
+    if (refDate) {
+      const m = new Date(refDate).getMonth() + 1;
+      if (m <= 4) return '1º Bimestre';
+      if (m <= 7) return '2º Bimestre';
+      if (m <= 9) return '3º Bimestre';
+      return '4º Bimestre';
+    }
+    return '1º Bimestre';
+  };
+
+  const bimestreCategories =
+    selectedBimestre === 'Todos'
+      ? categories
+      : categories.filter((c) => (c.bimestre || '1º Bimestre') === selectedBimestre);
+
+  const bimestreDocuments =
+    selectedBimestre === 'Todos'
+      ? documents
+      : documents.filter((d) => getDocBimestre(d) === selectedBimestre);
+
   // Entregas do mês atual
   const now = new Date();
   const currentMonthIdx = now.getMonth();
   const currentYear = now.getFullYear();
   const monthNames = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
   const currentMonthLabel = monthNames[currentMonthIdx];
-  const monthlyDocsCount = documents.filter((d) => {
+  const monthlyDocsCount = bimestreDocuments.filter((d) => {
     if (!d.submitted_at) return false;
     const dt = new Date(d.submitted_at);
     return dt.getMonth() === currentMonthIdx && dt.getFullYear() === currentYear;
   }).length;
 
-  // Professores inadimplentes (com documentos obrigatórios faltando)
+  // Professores inadimplentes (com documentos obrigatórios faltando no bimestre selecionado)
   const inadimplentesList = teachers
     .map((t) => {
-      const teacherDocs = documents.filter((d) => d.teacher_id === t.id && (!d.special_kind || d.special_kind === 'regular'));
-      const missingCategories = categories.filter(
+      const teacherDocs = bimestreDocuments.filter((d) => d.teacher_id === t.id && (!d.special_kind || d.special_kind === 'regular'));
+      const missingCategories = bimestreCategories.filter(
         (cat) => !teacherDocs.some((d) => d.category_id === cat.id)
       );
       return {
@@ -141,14 +181,14 @@ export const PedagogaDashboard: React.FC<PedagogaDashboardProps> = ({
   const thisMonthBirthdays = birthdays.filter(b => b.birth_month === currentMonth);
   const todayBirthdays = thisMonthBirthdays.filter(b => b.birth_day === currentDay);
 
-  // Métricas
-  const emergencyDocs = documents.filter(d => d.special_kind === 'emergencial');
-  const certificateDocs = documents.filter(d => d.special_kind === 'atestado');
-  const occurrenceDocs = documents.filter(d => d.special_kind === 'ocorrencia');
-  const totalDocs = documents.length;
-  const pendingDocs = documents.filter(d => d.status === 'pendente').length;
-  const approvedDocs = documents.filter(d => d.status === 'aprovado').length;
-  const returnedDocs = documents.filter(d => d.status === 'devolvido').length;
+  // Métricas (filtradas pelo bimestre selecionado)
+  const emergencyDocs = bimestreDocuments.filter(d => d.special_kind === 'emergencial');
+  const certificateDocs = bimestreDocuments.filter(d => d.special_kind === 'atestado');
+  const occurrenceDocs = bimestreDocuments.filter(d => d.special_kind === 'ocorrencia');
+  const totalDocs = bimestreDocuments.length;
+  const pendingDocs = bimestreDocuments.filter(d => d.status === 'pendente').length;
+  const approvedDocs = bimestreDocuments.filter(d => d.status === 'aprovado').length;
+  const returnedDocs = bimestreDocuments.filter(d => d.status === 'devolvido').length;
 
   // Professores aguardando aprovação
   const pendingTeachers = teachers.filter(t => t.is_active === false);
@@ -431,6 +471,44 @@ export const PedagogaDashboard: React.FC<PedagogaDashboardProps> = ({
         </div>
       </div>
 
+      {/* Filtro por Bimestre */}
+      <div className="bg-white px-4 py-3 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div className="flex items-center gap-2 text-xs font-bold text-slate-700 shrink-0">
+          <Calendar className="w-4 h-4 text-purple-600" />
+          <span>Filtrar por Bimestre:</span>
+        </div>
+        <div className="flex flex-wrap items-center gap-1.5">
+          {bimestresList.map((bim) => {
+            const count =
+              bim === 'Todos'
+                ? documents.length
+                : documents.filter((d) => getDocBimestre(d) === bim).length;
+            const isSelected = selectedBimestre === bim;
+            return (
+              <button
+                key={bim}
+                type="button"
+                onClick={() => setSelectedBimestre(bim)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${
+                  isSelected
+                    ? 'bg-purple-600 text-white shadow-sm'
+                    : 'bg-slate-100 hover:bg-slate-200 text-slate-600'
+                }`}
+              >
+                <span>{bim}</span>
+                <span
+                  className={`px-1.5 py-0.2 rounded-full text-[10px] font-extrabold ${
+                    isSelected ? 'bg-white/20 text-white' : 'bg-white text-slate-500'
+                  }`}
+                >
+                  {count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       {/* Navegação entre Abas Responsiva */}
       <div className="flex flex-wrap sm:flex-nowrap items-center gap-x-5 gap-y-2 border-b border-slate-200 overflow-x-auto">
         <button
@@ -701,7 +779,9 @@ export const PedagogaDashboard: React.FC<PedagogaDashboardProps> = ({
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
-              <h3 className="font-bold text-slate-800 text-base">Mapa Geral de Entregas do Bimestre</h3>
+              <h3 className="font-bold text-slate-800 text-base">
+                Mapa Geral de Entregas — {selectedBimestre === 'Todos' ? 'Todos os Bimestres' : selectedBimestre}
+              </h3>
               <p className="text-xs text-slate-500">
                 Acompanhe exatamente quais documentos cada professor já entregou e quem está em débito
               </p>
@@ -722,116 +802,144 @@ export const PedagogaDashboard: React.FC<PedagogaDashboardProps> = ({
             </div>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-xs text-left">
-              <thead className="bg-slate-50 text-slate-600 font-bold border-b border-slate-200">
-                <tr>
-                  <th className="px-4 py-3">Professor(a)</th>
-                  {categories.map(c => (
-                    <th key={c.id} className="px-3 py-3 text-center min-w-[120px]">
-                      <span className="block truncate">{c.name}</span>
-                      <span className="font-normal text-[10px] text-slate-400 block mt-0.5">
-                        {formatDeadlineLabel(c).replace('Prazo Final: ', '')}
-                      </span>
-                    </th>
-                  ))}
-                  <th className="px-4 py-3 text-right">Situação</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {teachers.length === 0 ? (
+          {bimestreCategories.length === 0 ? (
+            <div className="p-8 text-center border border-dashed border-slate-200 rounded-2xl bg-slate-50/50 space-y-2">
+              <FileText className="w-9 h-9 text-slate-300 mx-auto" />
+              <p className="text-sm font-bold text-slate-700">
+                Nenhum documento configurado para {selectedBimestre}
+              </p>
+              <p className="text-xs text-slate-500">
+                Você pode adicionar documentos em "Prazos & Convite" ou visualizar outro bimestre.
+              </p>
+              <div className="pt-2 flex items-center justify-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setSelectedBimestre('Todos')}
+                  className="px-3 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition"
+                >
+                  Ver Todos
+                </button>
+                <button
+                  type="button"
+                  onClick={onOpenSettings}
+                  className="px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold transition"
+                >
+                  Configurar Prazos
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs text-left">
+                <thead className="bg-slate-50 text-slate-600 font-bold border-b border-slate-200">
                   <tr>
-                    <td colSpan={categories.length + 2} className="p-8 text-center text-slate-400">
-                      Nenhum professor cadastrado ainda.
-                    </td>
+                    <th className="px-4 py-3">Professor(a)</th>
+                    {bimestreCategories.map(c => (
+                      <th key={c.id} className="px-3 py-3 text-center min-w-[120px]">
+                        <span className="block truncate">{c.name}</span>
+                        <span className="font-normal text-[10px] text-slate-400 block mt-0.5">
+                          {formatDeadlineLabel(c).replace('Prazo Final: ', '')}
+                        </span>
+                      </th>
+                    ))}
+                    <th className="px-4 py-3 text-right">Situação</th>
                   </tr>
-                ) : (
-                  teachers.map(teacher => {
-                    const teacherDocs = documents.filter(d => d.teacher_id === teacher.id);
-                    let deliveredCount = 0;
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {teachers.length === 0 ? (
+                    <tr>
+                      <td colSpan={bimestreCategories.length + 2} className="p-8 text-center text-slate-400">
+                        Nenhum professor cadastrado ainda.
+                      </td>
+                    </tr>
+                  ) : (
+                    teachers.map(teacher => {
+                      const teacherDocs = bimestreDocuments.filter(d => d.teacher_id === teacher.id);
+                      let deliveredCount = 0;
 
-                    return (
-                      <tr key={teacher.id} className="hover:bg-slate-50/80">
-                        <td className="px-4 py-3 font-semibold text-slate-800">
-                          <div>{teacher.full_name}</div>
-                          <div className="text-[10px] text-slate-500 font-normal">{teacher.discipline || 'Geral'}</div>
-                        </td>
+                      return (
+                        <tr key={teacher.id} className="hover:bg-slate-50/80">
+                          <td className="px-4 py-3 font-semibold text-slate-800">
+                            <div>{teacher.full_name}</div>
+                            <div className="text-[10px] text-slate-500 font-normal">{teacher.discipline || 'Geral'}</div>
+                          </td>
 
-                        {categories.map(c => {
-                          const doc = teacherDocs.find(d => d.category_id === c.id);
-                          if (doc) deliveredCount++;
+                          {bimestreCategories.map(c => {
+                            const doc = teacherDocs.find(d => d.category_id === c.id);
+                            if (doc) deliveredCount++;
 
-                          return (
-                            <td key={c.id} className="px-3 py-3 text-center">
-                              {doc ? (
-                                doc.status === 'aprovado' ? (
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      setSelectedDocForReview(doc);
-                                      setIsReviewOpen(true);
-                                    }}
-                                    title="Clique para visualizar ou alterar o parecer do documento"
-                                    className="inline-flex items-center space-x-1 px-2.5 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-[10px] rounded-full border border-emerald-200 hover:ring-2 hover:ring-emerald-300 transition cursor-pointer"
-                                  >
-                                    <Check className="w-3 h-3 text-emerald-600" />
-                                    <span>OK</span>
-                                  </button>
-                                ) : doc.status === 'devolvido' ? (
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      setSelectedDocForReview(doc);
-                                      setIsReviewOpen(true);
-                                    }}
-                                    title={doc.feedback ? `Devolvido: ${doc.feedback}` : 'Clique para visualizar ou reavaliar'}
-                                    className="inline-flex items-center space-x-1.5 px-2.5 py-1 bg-rose-600 hover:bg-rose-700 text-white font-bold text-[10px] rounded-full border border-rose-700 shadow-xs hover:ring-2 hover:ring-rose-300 transition cursor-pointer whitespace-nowrap"
-                                  >
-                                    <RotateCcw className="w-3 h-3 text-white shrink-0" />
-                                    <span>Aguardando ajustes do professor</span>
-                                  </button>
+                            return (
+                              <td key={c.id} className="px-3 py-3 text-center">
+                                {doc ? (
+                                  doc.status === 'aprovado' ? (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setSelectedDocForReview(doc);
+                                        setIsReviewOpen(true);
+                                      }}
+                                      title="Clique para visualizar ou alterar o parecer do documento"
+                                      className="inline-flex items-center space-x-1 px-2.5 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-[10px] rounded-full border border-emerald-200 hover:ring-2 hover:ring-emerald-300 transition cursor-pointer"
+                                    >
+                                      <Check className="w-3 h-3 text-emerald-600" />
+                                      <span>OK</span>
+                                    </button>
+                                  ) : doc.status === 'devolvido' ? (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setSelectedDocForReview(doc);
+                                        setIsReviewOpen(true);
+                                      }}
+                                      title={doc.feedback ? `Devolvido: ${doc.feedback}` : 'Clique para visualizar ou reavaliar'}
+                                      className="inline-flex items-center space-x-1.5 px-2.5 py-1 bg-rose-600 hover:bg-rose-700 text-white font-bold text-[10px] rounded-full border border-rose-700 shadow-xs hover:ring-2 hover:ring-rose-300 transition cursor-pointer whitespace-nowrap"
+                                    >
+                                      <RotateCcw className="w-3 h-3 text-white shrink-0" />
+                                      <span>Aguardando ajustes do professor</span>
+                                    </button>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setSelectedDocForReview(doc);
+                                        setIsReviewOpen(true);
+                                      }}
+                                      title="Clique para abrir o documento e aprovar ou devolver"
+                                      className="inline-flex items-center space-x-1 px-2.5 py-1 bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-[10px] rounded-full border border-amber-300 hover:ring-2 hover:ring-amber-300 transition cursor-pointer"
+                                    >
+                                      <Clock className="w-3 h-3 text-amber-600" />
+                                      <span>Enviado</span>
+                                    </button>
+                                  )
                                 ) : (
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      setSelectedDocForReview(doc);
-                                      setIsReviewOpen(true);
-                                    }}
-                                    title="Clique para abrir o documento e aprovar ou devolver"
-                                    className="inline-flex items-center space-x-1 px-2.5 py-1 bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-[10px] rounded-full border border-amber-300 hover:ring-2 hover:ring-amber-300 transition cursor-pointer"
-                                  >
-                                    <Clock className="w-3 h-3 text-amber-600" />
-                                    <span>Enviado</span>
-                                  </button>
-                                )
-                              ) : (
-                                <span className="inline-flex items-center space-x-1 px-2 py-0.5 bg-rose-50 text-rose-700 font-bold text-[10px] rounded-full border border-rose-200">
-                                  <XIcon className="w-3 h-3 text-rose-500" />
-                                  <span>Pendente</span>
-                                </span>
-                              )}
-                            </td>
-                          );
-                        })}
+                                  <span className="inline-flex items-center space-x-1 px-2 py-0.5 bg-rose-50 text-rose-700 font-bold text-[10px] rounded-full border border-rose-200">
+                                    <XIcon className="w-3 h-3 text-rose-500" />
+                                    <span>Pendente</span>
+                                  </span>
+                                )}
+                              </td>
+                            );
+                          })}
 
-                        <td className="px-4 py-3 text-right">
-                          <span className={`px-2.5 py-1 rounded-full font-bold text-[11px] ${
-                            deliveredCount === categories.length && categories.length > 0
-                              ? 'bg-emerald-100 text-emerald-800'
-                              : deliveredCount > 0
-                              ? 'bg-amber-100 text-amber-800'
-                              : 'bg-rose-100 text-rose-800'
-                          }`}>
-                            {deliveredCount}/{categories.length} Entregues
-                          </span>
-                        </td>
-                      </tr>
-                    );
-                  })
-                )}
-              </tbody>
-            </table>
-          </div>
+                          <td className="px-4 py-3 text-right">
+                            <span className={`px-2.5 py-1 rounded-full font-bold text-[11px] ${
+                              deliveredCount === bimestreCategories.length && bimestreCategories.length > 0
+                                ? 'bg-emerald-100 text-emerald-800'
+                                : deliveredCount > 0
+                                ? 'bg-amber-100 text-amber-800'
+                                : 'bg-rose-100 text-rose-800'
+                            }`}>
+                              {deliveredCount}/{bimestreCategories.length} Entregues
+                            </span>
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       )}
 
