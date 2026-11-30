@@ -23,6 +23,7 @@ import {
   BookOpen,
   ZoomIn,
   ZoomOut,
+  Hand,
 } from 'lucide-react';
 import { DocumentCategory, SchoolEvent } from '../../types/database.types';
 import { teacherCalendarService } from '../../services/teacherCalendarService';
@@ -66,6 +67,8 @@ export const TeacherCalendarModal: React.FC<TeacherCalendarModalProps> = ({
   const [isEraser, setIsEraser] = useState(false);
   const [hasDoodle, setHasDoodle] = useState(false);
   const [isZoomSelectMode, setIsZoomSelectMode] = useState(false);
+  const [isPanMode, setIsPanMode] = useState(false);
+  const [isGestureActive, setIsGestureActive] = useState(false);
   const [zoomState, setZoomState] = useState<{ scale: number; tx: number; ty: number }>({
     scale: 1,
     tx: 0,
@@ -75,6 +78,16 @@ export const TeacherCalendarModal: React.FC<TeacherCalendarModalProps> = ({
 
   const zoomViewportRef = useRef<HTMLDivElement>(null);
   const zoomDragStartRef = useRef<{ x: number; y: number } | null>(null);
+  const isPinchingRef = useRef(false);
+  const pinchStartRef = useRef<{
+    dist: number;
+    midX: number;
+    midY: number;
+    scale: number;
+    tx: number;
+    ty: number;
+  } | null>(null);
+  const panDragRef = useRef<{ startX: number; startY: number; tx: number; ty: number } | null>(null);
   const gridContainerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const isDrawingRef = useRef(false);
@@ -155,9 +168,40 @@ export const TeacherCalendarModal: React.FC<TeacherCalendarModalProps> = ({
     return () => window.removeEventListener('resize', handleResize);
   }, [isOpen, year, month]);
 
+  const clampZoom = (scale: number, rawTx: number, rawTy: number) => {
+    if (!zoomViewportRef.current || scale <= 1) {
+      return { scale: 1, tx: 0, ty: 0 };
+    }
+    const vpRect = zoomViewportRef.current.getBoundingClientRect();
+    const minTx = vpRect.width - vpRect.width * scale;
+    const minTy = vpRect.height - vpRect.height * scale;
+    return {
+      scale,
+      tx: Math.max(minTx, Math.min(0, rawTx)),
+      ty: Math.max(minTy, Math.min(0, rawTy)),
+    };
+  };
+
+  const adjustZoomStep = (delta: number) => {
+    if (!zoomViewportRef.current) return;
+    const vpRect = zoomViewportRef.current.getBoundingClientRect();
+    const cx = vpRect.width / 2;
+    const cy = vpRect.height / 2;
+    const nextScale = Math.min(4.5, Math.max(1, Number((zoomState.scale + delta).toFixed(2))));
+    if (nextScale <= 1) {
+      resetCalendarZoom();
+      return;
+    }
+    const ux = (cx - zoomState.tx) / zoomState.scale;
+    const uy = (cy - zoomState.ty) / zoomState.scale;
+    setZoomState(clampZoom(nextScale, cx - ux * nextScale, cy - uy * nextScale));
+  };
+
   const resetCalendarZoom = () => {
     setZoomState({ scale: 1, tx: 0, ty: 0 });
     setIsZoomSelectMode(false);
+    setIsPanMode(false);
+    setIsGestureActive(false);
     setZoomBox(null);
   };
 
@@ -260,6 +304,36 @@ export const TeacherCalendarModal: React.FC<TeacherCalendarModalProps> = ({
   const startDrawing = (e: React.MouseEvent | React.TouchEvent) => {
     if (!isDrawMode || isZoomSelectMode || !canvasRef.current) return;
     if ('touches' in e && e.cancelable) e.preventDefault();
+
+    // Dois dedos: ativa pinça (zoom) + movimentação (pan) a qualquer momento
+    if ('touches' in e && e.touches.length >= 2 && zoomViewportRef.current) {
+      isDrawingRef.current = false;
+      panDragRef.current = null;
+      isPinchingRef.current = true;
+      setIsGestureActive(true);
+      const vpRect = zoomViewportRef.current.getBoundingClientRect();
+      const t0 = e.touches[0];
+      const t1 = e.touches[1];
+      pinchStartRef.current = {
+        dist: Math.max(1, Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY)),
+        midX: (t0.clientX + t1.clientX) / 2 - vpRect.left,
+        midY: (t0.clientY + t1.clientY) / 2 - vpRect.top,
+        scale: zoomState.scale,
+        tx: zoomState.tx,
+        ty: zoomState.ty,
+      };
+      return;
+    }
+
+    // Modo Mover (1 dedo ou mouse quando ampliado)
+    if (isPanMode && zoomState.scale > 1) {
+      const clientX = 'touches' in e ? e.touches[0].clientX : (e as React.MouseEvent).clientX;
+      const clientY = 'touches' in e ? e.touches[0].clientY : (e as React.MouseEvent).clientY;
+      panDragRef.current = { startX: clientX, startY: clientY, tx: zoomState.tx, ty: zoomState.ty };
+      setIsGestureActive(true);
+      return;
+    }
+
     isDrawingRef.current = true;
     const { x, y } = getCanvasCoords(e);
     lastPosRef.current = { x, y };
@@ -284,8 +358,39 @@ export const TeacherCalendarModal: React.FC<TeacherCalendarModalProps> = ({
   };
 
   const draw = (e: React.MouseEvent | React.TouchEvent) => {
-    if (!isDrawingRef.current || !isDrawMode || isZoomSelectMode || !canvasRef.current) return;
+    if (!isDrawMode || isZoomSelectMode || !canvasRef.current) return;
     if ('touches' in e && e.cancelable) e.preventDefault();
+
+    // Movimento de pinça e arraste com 2 dedos
+    if (isPinchingRef.current && 'touches' in e && e.touches.length >= 2 && pinchStartRef.current && zoomViewportRef.current) {
+      const vpRect = zoomViewportRef.current.getBoundingClientRect();
+      const t0 = e.touches[0];
+      const t1 = e.touches[1];
+      const dist = Math.max(1, Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY));
+      const midX = (t0.clientX + t1.clientX) / 2 - vpRect.left;
+      const midY = (t0.clientY + t1.clientY) / 2 - vpRect.top;
+
+      const start = pinchStartRef.current;
+      const nextScale = Math.min(4.5, Math.max(1, start.scale * (dist / start.dist)));
+      const ux = (start.midX - start.tx) / start.scale;
+      const uy = (start.midY - start.ty) / start.scale;
+      const rawTx = midX - ux * nextScale;
+      const rawTy = midY - uy * nextScale;
+      setZoomState(clampZoom(nextScale, rawTx, rawTy));
+      return;
+    }
+
+    // Movimento de arraste no modo Mover
+    if (panDragRef.current) {
+      const clientX = 'touches' in e ? e.touches[0].clientX : (e as React.MouseEvent).clientX;
+      const clientY = 'touches' in e ? e.touches[0].clientY : (e as React.MouseEvent).clientY;
+      const dx = clientX - panDragRef.current.startX;
+      const dy = clientY - panDragRef.current.startY;
+      setZoomState(clampZoom(zoomState.scale, panDragRef.current.tx + dx, panDragRef.current.ty + dy));
+      return;
+    }
+
+    if (!isDrawingRef.current) return;
     const { x, y } = getCanvasCoords(e);
     const ctx = canvasRef.current.getContext('2d');
     if (!ctx) return;
@@ -297,7 +402,20 @@ export const TeacherCalendarModal: React.FC<TeacherCalendarModalProps> = ({
     lastPosRef.current = { x, y };
   };
 
-  const stopDrawing = () => {
+  const stopDrawing = (e?: React.MouseEvent | React.TouchEvent) => {
+    if (isPinchingRef.current) {
+      if (!e || !('touches' in e) || e.touches.length < 2) {
+        isPinchingRef.current = false;
+        pinchStartRef.current = null;
+        setIsGestureActive(false);
+      }
+      return;
+    }
+    if (panDragRef.current) {
+      panDragRef.current = null;
+      setIsGestureActive(false);
+      return;
+    }
     if (!isDrawingRef.current || !canvasRef.current) return;
     isDrawingRef.current = false;
     try {
@@ -875,7 +993,10 @@ export const TeacherCalendarModal: React.FC<TeacherCalendarModalProps> = ({
                 {/* Zoom Área para escrever com o dedo */}
                 <button
                   type="button"
-                  onClick={() => setIsZoomSelectMode((prev) => !prev)}
+                  onClick={() => {
+                    setIsPanMode(false);
+                    setIsZoomSelectMode((prev) => !prev);
+                  }}
                   className={`flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold transition cursor-pointer ${
                     isZoomSelectMode
                       ? 'bg-indigo-600 text-white font-black ring-2 ring-indigo-300'
@@ -888,15 +1009,56 @@ export const TeacherCalendarModal: React.FC<TeacherCalendarModalProps> = ({
                 </button>
 
                 {zoomState.scale > 1 && (
-                  <button
-                    type="button"
-                    onClick={resetCalendarZoom}
-                    className="flex items-center gap-1 px-2 py-0.5 rounded bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-black transition cursor-pointer"
-                    title="Voltar ao tamanho normal (1x)"
-                  >
-                    <ZoomOut className="w-3.5 h-3.5" />
-                    <span>1x</span>
-                  </button>
+                  <div className="flex items-center gap-1 bg-slate-800 px-1.5 py-0.5 rounded-lg border border-slate-700">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsZoomSelectMode(false);
+                        setIsPanMode((prev) => !prev);
+                      }}
+                      className={`flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-bold transition cursor-pointer ${
+                        isPanMode
+                          ? 'bg-amber-500 text-slate-950 font-black'
+                          : 'text-slate-200 hover:bg-slate-700'
+                      }`}
+                      title="Mover / centralizar a área ampliada com 1 dedo ou mouse (ou use 2 dedos direto na tela)"
+                    >
+                      <Hand className="w-3 h-3" />
+                      <span>Mover</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => adjustZoomStep(-0.4)}
+                      className="px-1.5 py-0.5 rounded bg-slate-700 hover:bg-slate-600 text-white text-[11px] font-black cursor-pointer"
+                      title="Diminuir zoom"
+                    >
+                      −
+                    </button>
+
+                    <span className="text-[10px] font-extrabold text-sky-300 px-0.5">
+                      {zoomState.scale.toFixed(1)}x
+                    </span>
+
+                    <button
+                      type="button"
+                      onClick={() => adjustZoomStep(0.4)}
+                      className="px-1.5 py-0.5 rounded bg-slate-700 hover:bg-slate-600 text-white text-[11px] font-black cursor-pointer"
+                      title="Aumentar zoom"
+                    >
+                      +
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={resetCalendarZoom}
+                      className="flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-black transition cursor-pointer"
+                      title="Voltar ao tamanho normal (1x)"
+                    >
+                      <ZoomOut className="w-3 h-3" />
+                      <span>1x</span>
+                    </button>
+                  </div>
                 )}
 
                 {/* Concluir */}
@@ -1073,7 +1235,7 @@ export const TeacherCalendarModal: React.FC<TeacherCalendarModalProps> = ({
                 style={{
                   transform: `translate(${zoomState.tx}px, ${zoomState.ty}px) scale(${zoomState.scale})`,
                   transformOrigin: '0 0',
-                  transition: zoomBox ? 'none' : 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
+                  transition: zoomBox || isGestureActive ? 'none' : 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
                 }}
                 className="relative flex-1 flex flex-col"
               >
@@ -1081,7 +1243,11 @@ export const TeacherCalendarModal: React.FC<TeacherCalendarModalProps> = ({
                 <canvas
                   ref={canvasRef}
                   className={`absolute inset-0 z-10 w-full h-full rounded-xl ${
-                    isDrawMode && !isZoomSelectMode ? 'cursor-crosshair pointer-events-auto touch-none' : 'pointer-events-none'
+                    isDrawMode && !isZoomSelectMode
+                      ? isPanMode && zoomState.scale > 1
+                        ? 'cursor-grab active:cursor-grabbing pointer-events-auto touch-none'
+                        : 'cursor-crosshair pointer-events-auto touch-none'
+                      : 'pointer-events-none'
                   }`}
                   style={{ touchAction: isDrawMode && !isZoomSelectMode ? 'none' : 'auto' }}
                 onMouseDown={startDrawing}
