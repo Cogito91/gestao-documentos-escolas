@@ -94,6 +94,7 @@ export const TeacherCalendarModal: React.FC<TeacherCalendarModalProps> = ({
   const lastPosRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
   const lastTapRef = useRef<{ time: number; dateStr: string } | null>(null);
   const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const dayTouchStartPosRef = useRef<{ x: number; y: number; moved: boolean } | null>(null);
 
   const loadData = async () => {
     // 1. Carrega do cache local imediato
@@ -449,12 +450,31 @@ export const TeacherCalendarModal: React.FC<TeacherCalendarModalProps> = ({
     setQuickAddDetails('');
   };
 
-  const handleDayMouseDownOrTouchStart = (dateStr: string) => {
+  const handleDayMouseDownOrTouchStart = (e: React.MouseEvent | React.TouchEvent, dateStr: string) => {
     if (isDrawMode) return;
+    const x = 'touches' in e && e.touches.length > 0 ? e.touches[0].clientX : (e as React.MouseEvent).clientX;
+    const y = 'touches' in e && e.touches.length > 0 ? e.touches[0].clientY : (e as React.MouseEvent).clientY;
+    dayTouchStartPosRef.current = { x, y, moved: false };
     if (longPressTimerRef.current) clearTimeout(longPressTimerRef.current);
     longPressTimerRef.current = setTimeout(() => {
-      handleDayDoubleClick(dateStr);
+      if (dayTouchStartPosRef.current && !dayTouchStartPosRef.current.moved) {
+        handleDayDoubleClick(dateStr);
+      }
     }, 450); // 450ms = Long Press
+  };
+
+  const handleDayTouchOrMouseMove = (e: React.MouseEvent | React.TouchEvent) => {
+    if (!dayTouchStartPosRef.current || dayTouchStartPosRef.current.moved) return;
+    const x = 'touches' in e && e.touches.length > 0 ? e.touches[0].clientX : (e as React.MouseEvent).clientX;
+    const y = 'touches' in e && e.touches.length > 0 ? e.touches[0].clientY : (e as React.MouseEvent).clientY;
+    if (Math.hypot(x - dayTouchStartPosRef.current.x, y - dayTouchStartPosRef.current.y) > 8) {
+      dayTouchStartPosRef.current.moved = true;
+      if (longPressTimerRef.current) {
+        clearTimeout(longPressTimerRef.current);
+        longPressTimerRef.current = null;
+      }
+      lastTapRef.current = null;
+    }
   };
 
   const handleDayMouseUpOrTouchEnd = (dateStr: string) => {
@@ -462,7 +482,7 @@ export const TeacherCalendarModal: React.FC<TeacherCalendarModalProps> = ({
       clearTimeout(longPressTimerRef.current);
       longPressTimerRef.current = null;
     }
-    if (isDrawMode) return;
+    if (isDrawMode || dayTouchStartPosRef.current?.moved) return;
     const now = Date.now();
     if (lastTapRef.current && now - lastTapRef.current.time < 350 && lastTapRef.current.dateStr === dateStr) {
       handleDayDoubleClick(dateStr);
@@ -1281,14 +1301,28 @@ export const TeacherCalendarModal: React.FC<TeacherCalendarModalProps> = ({
                 return (
                   <div
                     key={`${day.dateStr}-${idx}`}
-                    onMouseDown={() => handleDayMouseDownOrTouchStart(day.dateStr)}
+                    onMouseDown={(e) => handleDayMouseDownOrTouchStart(e, day.dateStr)}
+                    onMouseMove={handleDayTouchOrMouseMove}
                     onMouseUp={() => handleDayMouseUpOrTouchEnd(day.dateStr)}
-                    onMouseLeave={() => handleDayMouseUpOrTouchEnd(day.dateStr)}
-                    onTouchStart={() => handleDayMouseDownOrTouchStart(day.dateStr)}
+                    onMouseLeave={() => {
+                      if (longPressTimerRef.current) {
+                        clearTimeout(longPressTimerRef.current);
+                        longPressTimerRef.current = null;
+                      }
+                    }}
+                    onTouchStart={(e) => handleDayMouseDownOrTouchStart(e, day.dateStr)}
+                    onTouchMove={handleDayTouchOrMouseMove}
                     onTouchEnd={() => handleDayMouseUpOrTouchEnd(day.dateStr)}
+                    onTouchCancel={() => {
+                      if (longPressTimerRef.current) {
+                        clearTimeout(longPressTimerRef.current);
+                        longPressTimerRef.current = null;
+                      }
+                      if (dayTouchStartPosRef.current) dayTouchStartPosRef.current.moved = true;
+                    }}
                     onDoubleClick={() => handleDayDoubleClick(day.dateStr)}
                     onClick={() => {
-                      if (isDrawMode) return;
+                      if (isDrawMode || dayTouchStartPosRef.current?.moved) return;
                       if (dayItems.length > 0) {
                         setSelectedDayEvents(day.dateStr === selectedDayEvents ? null : day.dateStr);
                       }
