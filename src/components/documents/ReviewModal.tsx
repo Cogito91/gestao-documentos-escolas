@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { X, CheckCircle, RotateCcw, FileText, Download, ExternalLink, Loader2, AlertTriangle, Camera } from 'lucide-react';
 import { SchoolDocument } from '../../types/database.types';
 import { documentService } from '../../services/documentService';
@@ -23,6 +23,14 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({
   const [loading, setLoading] = useState(false);
   const [actionType, setActionType] = useState<'aprovado' | 'devolvido' | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (isOpen) {
+      setFeedback(document?.feedback || '');
+      setError(null);
+      setActionType(null);
+    }
+  }, [document?.id, isOpen]);
 
   if (!isOpen || !document) return null;
 

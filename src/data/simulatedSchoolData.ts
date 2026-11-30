@@ -207,8 +207,6 @@ export function buildSimulatedDocuments(categories: DocumentCategory[]): SchoolD
 
       const status = isEnglish
         ? 'aprovado'
-        : (tIdx + cIdx) % 5 === 0
-        ? 'devolvido'
         : (tIdx + cIdx) % 3 === 0
         ? 'em_analise'
         : 'aprovado';
@@ -230,8 +228,6 @@ export function buildSimulatedDocuments(categories: DocumentCategory[]): SchoolD
         feedback:
           status === 'aprovado'
             ? 'Aprovado pela Coordenação Pedagógica. Excelente organização!'
-            : status === 'devolvido'
-            ? 'Ajustar assinatura e detalhar metodologia da 2ª semana.'
             : null,
         reviewed_by: status !== 'em_analise' ? SIMULATED_PEDAGOGA_PROFILE.id : null,
         reviewed_at: status !== 'em_analise' ? '2026-04-20T14:30:00.000Z' : null,

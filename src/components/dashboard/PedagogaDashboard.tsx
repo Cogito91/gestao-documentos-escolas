@@ -797,10 +797,10 @@ export const PedagogaDashboard: React.FC<PedagogaDashboardProps> = ({
                                       setIsReviewOpen(true);
                                     }}
                                     title={doc.feedback ? `Devolvido: ${doc.feedback}` : 'Clique para visualizar ou reavaliar'}
-                                    className="inline-flex items-center space-x-1 px-2.5 py-1 bg-orange-50 hover:bg-orange-100 text-orange-800 font-bold text-[10px] rounded-full border border-orange-300 hover:ring-2 hover:ring-orange-300 transition cursor-pointer whitespace-nowrap"
+                                    className="inline-flex items-center space-x-1.5 px-2.5 py-1 bg-rose-600 hover:bg-rose-700 text-white font-bold text-[10px] rounded-full border border-rose-700 shadow-xs hover:ring-2 hover:ring-rose-300 transition cursor-pointer whitespace-nowrap"
                                   >
-                                    <RotateCcw className="w-3 h-3 text-orange-600 shrink-0" />
-                                    <span>Enviado para ajustes</span>
+                                    <RotateCcw className="w-3 h-3 text-white shrink-0" />
+                                    <span>Aguardando ajustes do professor</span>
                                   </button>
                                 ) : (
                                   <button
