@@ -777,15 +777,31 @@ export const PedagogaDashboard: React.FC<PedagogaDashboardProps> = ({
                             <td key={c.id} className="px-3 py-3 text-center">
                               {doc ? (
                                 doc.status === 'aprovado' ? (
-                                  <span className="inline-flex items-center space-x-1 px-2 py-0.5 bg-emerald-50 text-emerald-700 font-bold text-[10px] rounded-full border border-emerald-200">
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setSelectedDocForReview(doc);
+                                      setIsReviewOpen(true);
+                                    }}
+                                    title="Clique para visualizar ou alterar o parecer do documento"
+                                    className="inline-flex items-center space-x-1 px-2.5 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-[10px] rounded-full border border-emerald-200 hover:ring-2 hover:ring-emerald-300 transition cursor-pointer"
+                                  >
                                     <Check className="w-3 h-3 text-emerald-600" />
                                     <span>OK</span>
-                                  </span>
+                                  </button>
                                 ) : (
-                                  <span className="inline-flex items-center space-x-1 px-2 py-0.5 bg-amber-50 text-amber-700 font-bold text-[10px] rounded-full border border-amber-200">
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setSelectedDocForReview(doc);
+                                      setIsReviewOpen(true);
+                                    }}
+                                    title="Clique para abrir o documento e aprovar ou devolver"
+                                    className="inline-flex items-center space-x-1 px-2.5 py-1 bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-[10px] rounded-full border border-amber-300 hover:ring-2 hover:ring-amber-300 transition cursor-pointer"
+                                  >
                                     <Clock className="w-3 h-3 text-amber-600" />
                                     <span>Enviado</span>
-                                  </span>
+                                  </button>
                                 )
                               ) : (
                                 <span className="inline-flex items-center space-x-1 px-2 py-0.5 bg-rose-50 text-rose-700 font-bold text-[10px] rounded-full border border-rose-200">

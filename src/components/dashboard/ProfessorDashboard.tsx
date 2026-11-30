@@ -826,7 +826,15 @@ export const ProfessorDashboard: React.FC<ProfessorDashboardProps> = ({
               <span>Faltam Enviar ({pendingCategories.length})</span>
             </h2>
 
-            {pendingCategories.length === 0 ? (
+            {totalCategories === 0 ? (
+              <div className="bg-slate-50 border border-slate-200 rounded-2xl p-6 text-center">
+                <FileText className="w-6 h-6 text-slate-400 mx-auto mb-2" />
+                <p className="text-sm font-bold text-slate-700">Nenhuma entrega cadastrada</p>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Ainda não há documentos obrigatórios configurados para o {selectedBimestre}.
+                </p>
+              </div>
+            ) : pendingCategories.length === 0 ? (
               <div className="bg-emerald-50/60 border border-emerald-200 rounded-2xl p-6 text-center">
                 <Sparkles className="w-6 h-6 text-emerald-600 mx-auto mb-2" />
                 <p className="text-sm font-bold text-emerald-900">Tudo em dia!</p>
@@ -897,7 +905,7 @@ export const ProfessorDashboard: React.FC<ProfessorDashboardProps> = ({
                   return (
                     <div
                       key={cat.id}
-                      className="p-4 flex items-center justify-between gap-4"
+                      className="p-4 flex items-center justify-between gap-4 flex-wrap sm:flex-nowrap"
                     >
                       <div className="flex items-center space-x-3.5 min-w-0">
                         {latestDoc ? (
@@ -945,22 +953,24 @@ export const ProfessorDashboard: React.FC<ProfessorDashboardProps> = ({
                           </a>
                         )}
                         {latestDoc && latestDoc.status !== 'aprovado' && (
-                          <>
-                            <button
-                              onClick={() => openEditFor(latestDoc)}
-                              className="p-2 text-slate-400 hover:text-amber-600 hover:bg-amber-50 rounded-lg transition"
-                              title="Editar documento enviado"
-                            >
-                              <Pencil className="w-4 h-4" />
-                            </button>
-                            <button
-                              onClick={() => handleDeleteDocument(latestDoc.id)}
-                              className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition"
-                              title="Deletar documento enviado"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                          </>
+                          <button
+                            onClick={() => openEditFor(latestDoc)}
+                            className="p-2 text-slate-400 hover:text-amber-600 hover:bg-amber-50 rounded-lg transition"
+                            title="Editar documento enviado"
+                          >
+                            <Pencil className="w-4 h-4" />
+                          </button>
+                        )}
+                        {latestDoc && (
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteDocument(latestDoc.id)}
+                            className="px-2.5 py-1.5 text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg transition flex items-center gap-1"
+                            title="Excluir documento enviado"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                            <span className="hidden sm:inline">Excluir</span>
+                          </button>
                         )}
                         <button
                           onClick={() => openUploadFor(cat)}
@@ -1127,23 +1137,23 @@ export const ProfessorDashboard: React.FC<ProfessorDashboardProps> = ({
                       <ExternalLink className="w-4 h-4" />
                     </a>
                     {doc.status !== 'aprovado' && (
-                      <>
-                        <button
-                          onClick={() => openEditFor(doc)}
-                          className="p-2 text-slate-400 hover:text-amber-600 hover:bg-amber-50 rounded-lg transition"
-                          title="Editar Documento"
-                        >
-                          <Pencil className="w-4 h-4" />
-                        </button>
-                        <button
-                          onClick={() => handleDeleteDocument(doc.id)}
-                          className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition"
-                          title="Excluir Documento"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </>
+                      <button
+                        onClick={() => openEditFor(doc)}
+                        className="p-2 text-slate-400 hover:text-amber-600 hover:bg-amber-50 rounded-lg transition"
+                        title="Editar Documento"
+                      >
+                        <Pencil className="w-4 h-4" />
+                      </button>
                     )}
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteDocument(doc.id)}
+                      className="px-2.5 py-1.5 text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg transition flex items-center gap-1"
+                      title="Excluir Documento"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span className="hidden sm:inline">Excluir</span>
+                    </button>
                   </div>
                 </div>
               ))}
