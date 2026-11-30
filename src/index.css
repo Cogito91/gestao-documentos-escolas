@@ -216,3 +216,16 @@ body {
 .animate-shooting-star-delayed {
   animation: shootingStar 1.8s cubic-bezier(0.22, 1, 0.36, 1) 0.45s forwards;
 }
+
+@keyframes progressShimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+.animate-progress-shimmer {
+  animation: progressShimmer 2.4s ease-in-out infinite;
+}
