@@ -98,6 +98,7 @@ export const TeacherCalendarModal: React.FC<TeacherCalendarModalProps> = ({
   const lastTapRef = useRef<{ time: number; dateStr: string } | null>(null);
   const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const dayTouchStartPosRef = useRef<{ x: number; y: number; moved: boolean } | null>(null);
+  const lastZoomGestureTimeRef = useRef<number>(0);
 
   const loadData = async () => {
     // 1. Carrega do cache local imediato
@@ -301,6 +302,7 @@ export const TeacherCalendarModal: React.FC<TeacherCalendarModalProps> = ({
     });
     setZoomBox(null);
     setIsZoomSelectMode(false);
+    lastZoomGestureTimeRef.current = Date.now();
   };
 
   // Handlers da Canetinha (com mapeamento exato em qualquer nível de zoom)
@@ -434,12 +436,14 @@ export const TeacherCalendarModal: React.FC<TeacherCalendarModalProps> = ({
         isPinchingRef.current = false;
         pinchStartRef.current = null;
         setIsGestureActive(false);
+        lastZoomGestureTimeRef.current = Date.now();
       }
       return;
     }
     if (panDragRef.current) {
       panDragRef.current = null;
       setIsGestureActive(false);
+      lastZoomGestureTimeRef.current = Date.now();
       return;
     }
     if (!isDrawingRef.current || !canvasRef.current) return;
@@ -475,20 +479,45 @@ export const TeacherCalendarModal: React.FC<TeacherCalendarModalProps> = ({
     setQuickAddDetails('');
   };
 
+  const isZoomOrDrawBlocked = () =>
+    isDrawMode ||
+    isZoomSelectMode ||
+    zoomState.scale > 1 ||
+    isPinchingRef.current ||
+    Date.now() - lastZoomGestureTimeRef.current < 450;
+
   const handleDayMouseDownOrTouchStart = (e: React.MouseEvent | React.TouchEvent, dateStr: string) => {
-    if (isDrawMode) return;
+    if ('touches' in e && e.touches.length > 1) {
+      dayTouchStartPosRef.current = { x: 0, y: 0, moved: true };
+      if (longPressTimerRef.current) {
+        clearTimeout(longPressTimerRef.current);
+        longPressTimerRef.current = null;
+      }
+      lastTapRef.current = null;
+      return;
+    }
+    if (isZoomOrDrawBlocked()) return;
     const x = 'touches' in e && e.touches.length > 0 ? e.touches[0].clientX : (e as React.MouseEvent).clientX;
     const y = 'touches' in e && e.touches.length > 0 ? e.touches[0].clientY : (e as React.MouseEvent).clientY;
     dayTouchStartPosRef.current = { x, y, moved: false };
     if (longPressTimerRef.current) clearTimeout(longPressTimerRef.current);
     longPressTimerRef.current = setTimeout(() => {
-      if (dayTouchStartPosRef.current && !dayTouchStartPosRef.current.moved) {
+      if (dayTouchStartPosRef.current && !dayTouchStartPosRef.current.moved && !isZoomOrDrawBlocked()) {
         handleDayDoubleClick(dateStr);
       }
     }, 450); // 450ms = Long Press
   };
 
   const handleDayTouchOrMouseMove = (e: React.MouseEvent | React.TouchEvent) => {
+    if ('touches' in e && e.touches.length > 1) {
+      if (dayTouchStartPosRef.current) dayTouchStartPosRef.current.moved = true;
+      if (longPressTimerRef.current) {
+        clearTimeout(longPressTimerRef.current);
+        longPressTimerRef.current = null;
+      }
+      lastTapRef.current = null;
+      return;
+    }
     if (!dayTouchStartPosRef.current || dayTouchStartPosRef.current.moved) return;
     const x = 'touches' in e && e.touches.length > 0 ? e.touches[0].clientX : (e as React.MouseEvent).clientX;
     const y = 'touches' in e && e.touches.length > 0 ? e.touches[0].clientY : (e as React.MouseEvent).clientY;
@@ -507,7 +536,7 @@ export const TeacherCalendarModal: React.FC<TeacherCalendarModalProps> = ({
       clearTimeout(longPressTimerRef.current);
       longPressTimerRef.current = null;
     }
-    if (isDrawMode || dayTouchStartPosRef.current?.moved) return;
+    if (isZoomOrDrawBlocked() || dayTouchStartPosRef.current?.moved) return;
     const now = Date.now();
     if (lastTapRef.current && now - lastTapRef.current.time < 350 && lastTapRef.current.dateStr === dateStr) {
       handleDayDoubleClick(dateStr);
@@ -1405,9 +1434,12 @@ export const TeacherCalendarModal: React.FC<TeacherCalendarModalProps> = ({
                       }
                       if (dayTouchStartPosRef.current) dayTouchStartPosRef.current.moved = true;
                     }}
-                    onDoubleClick={() => handleDayDoubleClick(day.dateStr)}
+                    onDoubleClick={() => {
+                      if (isZoomOrDrawBlocked()) return;
+                      handleDayDoubleClick(day.dateStr);
+                    }}
                     onClick={() => {
-                      if (isDrawMode || dayTouchStartPosRef.current?.moved) return;
+                      if (isZoomOrDrawBlocked() || dayTouchStartPosRef.current?.moved) return;
                       if (dayItems.length > 0) {
                         setSelectedDayEvents(day.dateStr === selectedDayEvents ? null : day.dateStr);
                       }
