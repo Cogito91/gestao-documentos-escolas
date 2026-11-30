@@ -417,29 +417,6 @@ export const TeacherManagerModal: React.FC<TeacherManagerModalProps> = ({
       dot: 'bg-teal-700',
       label: '🌙 EJA 4ª Etapa B'
     },
-
-    // --- EJA 1º Segmento (Semed Manaus) ---
-    'EJA Módulo 1': {
-      bg: 'bg-pink-700 hover:bg-pink-800 text-white',
-      badge: 'bg-pink-100 text-pink-950 font-bold',
-      pill: 'bg-pink-50 text-pink-900 border-pink-400',
-      dot: 'bg-pink-600',
-      label: '📖 EJA Módulo 1'
-    },
-    'EJA Módulo 2': {
-      bg: 'bg-rose-700 hover:bg-rose-800 text-white',
-      badge: 'bg-rose-100 text-rose-950 font-bold',
-      pill: 'bg-rose-50 text-rose-900 border-rose-400',
-      dot: 'bg-rose-600',
-      label: '📖 EJA Módulo 2'
-    },
-    'EJA Módulo 3': {
-      bg: 'bg-amber-700 hover:bg-amber-800 text-white',
-      badge: 'bg-amber-100 text-amber-950 font-bold',
-      pill: 'bg-amber-50 text-amber-900 border-amber-500',
-      dot: 'bg-amber-700',
-      label: '📖 EJA Módulo 3'
-    },
   };
 
   const getClassColorStyle = (className: string) => {
@@ -1035,6 +1012,11 @@ export const TeacherManagerModal: React.FC<TeacherManagerModalProps> = ({
               </div>
 
               <div className="p-4 space-y-3 max-h-[65vh] overflow-y-auto">
+                <p className="text-[11px] font-bold text-slate-500">
+                  {activeShiftTab === 'Noite'
+                    ? '🌙 Turno Noturno — Turmas EJA (1ª a 4ª Etapa)'
+                    : `☀️ Turno ${activeShiftTab} — Anos Finais (6º ao 9º Ano)`}
+                </p>
                 <div className="flex flex-wrap gap-1.5">
                   {Object.entries(CLASS_COLORS_MAP)
                     .filter(([cName]) =>
@@ -1104,6 +1086,11 @@ export const TeacherManagerModal: React.FC<TeacherManagerModalProps> = ({
               </div>
 
               <div className="p-4 space-y-3 max-h-[65vh] overflow-y-auto">
+                <p className="text-[11px] font-bold text-slate-500">
+                  {activeShiftTab === 'Noite'
+                    ? '🌙 Turno Noturno — Turmas EJA (1ª a 4ª Etapa)'
+                    : `☀️ Turno ${activeShiftTab} — Anos Finais (6º ao 9º Ano)`}
+                </p>
                 <div className="flex flex-wrap gap-1.5">
                   {Object.entries(CLASS_COLORS_MAP)
                     .filter(([cName]) =>
