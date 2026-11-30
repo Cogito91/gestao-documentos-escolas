@@ -560,40 +560,40 @@ export const ProfessorDashboard: React.FC<ProfessorDashboardProps> = ({
             </p>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 w-full lg:max-w-2xl">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 w-full lg:max-w-2xl">
             <button
               onClick={() => setIsDiarioDeBordoOpen(true)}
-              className="px-3 py-2.5 bg-gradient-to-r from-emerald-50 to-teal-50 hover:from-emerald-100 hover:to-teal-100 border border-emerald-300 text-emerald-950 font-extrabold text-xs leading-tight rounded-xl transition flex items-center justify-center space-x-1.5 shadow-xs col-span-2 sm:col-span-1"
+              className="px-3 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs leading-tight rounded-xl transition flex items-center justify-center gap-2 shadow-sm active:scale-[0.98]"
               title="Diário de Bordo: registre o que foi dado em cada turma e planeje as próximas aulas"
             >
-              <NotebookPen className="w-4 h-4 text-emerald-700 shrink-0" />
+              <NotebookPen className="w-4 h-4 text-white shrink-0" />
               <span className="truncate">Diário de Bordo</span>
             </button>
 
             <button
               onClick={() => setIsClassroomMappingOpen(true)}
-              className="px-3 py-2.5 bg-gradient-to-r from-purple-50 to-indigo-50 hover:from-purple-100 hover:to-indigo-100 border border-purple-200 text-purple-900 font-bold text-xs leading-tight rounded-xl transition flex items-center justify-center space-x-1.5 shadow-xs col-span-2 sm:col-span-1"
+              className="px-3 py-3 bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs leading-tight rounded-xl transition flex items-center justify-center gap-2 shadow-sm active:scale-[0.98]"
               title="Mapeamento de Sala de Aula e Carteiras dos Alunos"
             >
-              <Grid className="w-4 h-4 text-purple-700 shrink-0" />
+              <Grid className="w-4 h-4 text-white shrink-0" />
               <span className="truncate">Mapa de Sala</span>
             </button>
 
             <button
               onClick={() => setIsCurriculumModalOpen(true)}
-              className="px-3 py-2.5 bg-gradient-to-r from-blue-50 to-indigo-50 hover:from-blue-100 hover:to-indigo-100 border border-blue-200 text-blue-800 font-bold text-xs leading-tight rounded-xl transition flex items-center justify-center space-x-1.5 shadow-xs"
+              className="px-3 py-3 bg-blue-500 hover:bg-blue-600 text-white font-bold text-xs leading-tight rounded-xl transition flex items-center justify-center gap-2 shadow-sm active:scale-[0.98]"
               title="Consultar Matriz Curricular SEMED da sua disciplina"
             >
-              <BookOpen className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+              <BookOpen className="w-4 h-4 text-white shrink-0" />
               <span className="truncate">Matriz SEMED</span>
             </button>
 
             <button
               onClick={() => setIsTeacherCalendarOpen(true)}
-              className="px-3 py-2.5 bg-gradient-to-r from-sky-50 to-teal-50 hover:from-sky-100 hover:to-teal-100 border border-sky-200 text-sky-900 font-bold text-xs leading-tight rounded-xl transition flex items-center justify-center space-x-1.5 shadow-xs"
+              className="px-3 py-3 bg-sky-500 hover:bg-sky-600 text-white font-bold text-xs leading-tight rounded-xl transition flex items-center justify-center gap-2 shadow-sm active:scale-[0.98]"
               title="Visualizar Meu Calendário: datas de entrega pendentes e suas avaliações/atividades"
             >
-              <Calendar className="w-3.5 h-3.5 text-sky-600 shrink-0" />
+              <Calendar className="w-4 h-4 text-white shrink-0" />
               <span className="truncate">Calendário</span>
               {pendingCategories.length > 0 && (
                 <span className="px-1.5 py-0.2 rounded-full text-[10px] font-black bg-rose-500 text-white shadow-2xs shrink-0">
@@ -604,70 +604,70 @@ export const ProfessorDashboard: React.FC<ProfessorDashboardProps> = ({
 
             <button
               onClick={() => setShowScheduleModal(true)}
-              className="px-3 py-2.5 bg-slate-100 hover:bg-slate-200/80 text-slate-700 font-semibold text-xs leading-tight rounded-xl transition flex items-center justify-center space-x-1.5"
+              className="px-3 py-3 bg-slate-600 hover:bg-slate-700 text-white font-bold text-xs leading-tight rounded-xl transition flex items-center justify-center gap-2 shadow-sm active:scale-[0.98]"
             >
-              <Clock className="w-3.5 h-3.5 text-slate-600 shrink-0" />
+              <Clock className="w-4 h-4 text-white shrink-0" />
               <span className="truncate">Meus Horários</span>
             </button>
 
             <button
               onClick={() => openUploadFor(null)}
-              className="px-3 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs leading-tight rounded-xl shadow-sm transition flex items-center justify-center space-x-1.5"
+              className="px-3 py-3 bg-blue-700 hover:bg-blue-800 text-white font-bold text-xs leading-tight rounded-xl shadow-sm transition flex items-center justify-center gap-2 active:scale-[0.98]"
             >
-              <UploadCloud className="w-3.5 h-3.5 shrink-0" />
+              <UploadCloud className="w-4 h-4 text-white shrink-0" />
               <span className="truncate">Enviar Documento</span>
             </button>
           </div>
         </div>
 
         {/* Barra de Progresso Animada do Bimestre */}
-        <div className="mt-4 pt-4 border-t border-slate-100 space-y-2.5">
-          <div className="flex items-center justify-between gap-2 text-xs">
-            <span className="font-semibold text-slate-700">
-              Progresso do {selectedBimestre}:{' '}
-              <strong className="text-slate-900">
+        <div className="mt-4 pt-4 border-t border-slate-100 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <p className="text-xs font-extrabold text-slate-900 leading-tight">
+                Progresso do {selectedBimestre}:
+              </p>
+              <p className="text-[11px] font-medium text-slate-600 mt-0.5">
                 {completedCount} de {totalCategories} entregas enviadas
-              </strong>
-            </span>
+              </p>
+            </div>
             <span
-              className={`px-2 py-0.5 rounded-full text-[11px] font-extrabold border shrink-0 ${
-                isUpToDate
-                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                  : 'bg-blue-50 text-blue-700 border-blue-200'
+              className={`px-3 py-1 rounded-full text-xs font-extrabold text-white shadow-xs shrink-0 ${
+                isUpToDate ? 'bg-emerald-600' : 'bg-blue-600'
               }`}
             >
               {progressPercent}%
             </span>
           </div>
 
-          <div className="relative h-5 w-full rounded-full bg-slate-100 border border-slate-200/90 p-0.5 shadow-inner overflow-hidden">
+          <div className="relative h-6 w-full rounded-full bg-slate-100 border border-slate-200/90 p-0.5 shadow-inner overflow-hidden">
             <div
-              style={{ width: `${Math.max(progressPercent, totalCategories > 0 && completedCount > 0 ? 8 : 0)}%` }}
-              className={`relative h-full rounded-full transition-all duration-700 ease-out overflow-hidden flex items-center justify-end pr-2 ${
+              style={{ width: `${Math.max(progressPercent, totalCategories > 0 && completedCount > 0 ? 10 : 0)}%` }}
+              className={`relative h-full rounded-full transition-all duration-700 ease-out overflow-hidden flex items-center justify-end pr-2.5 ${
                 isUpToDate
-                  ? 'bg-gradient-to-r from-emerald-500 via-teal-400 to-cyan-400 shadow-xs'
-                  : 'bg-gradient-to-r from-blue-600 via-indigo-500 to-cyan-400 shadow-xs'
+                  ? 'bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-400 shadow-sm shadow-emerald-400/30'
+                  : 'bg-gradient-to-r from-blue-600 via-indigo-500 to-cyan-400 shadow-sm shadow-blue-500/25'
               }`}
             >
               {/* Efeito shimmer contínuo */}
-              <div className="absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-white/40 to-transparent skew-x-[-20deg] animate-progress-shimmer pointer-events-none" />
+              <div className="absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-white/45 to-transparent skew-x-[-20deg] animate-progress-shimmer pointer-events-none" />
               {isUpToDate && (
-                <Sparkles className="w-3 h-3 text-white relative z-10 animate-pulse shrink-0" />
+                <Sparkles className="w-3.5 h-3.5 text-white relative z-10 animate-pulse shrink-0" />
               )}
             </div>
           </div>
 
           {/* Pílulas de resumo com ícones distintos */}
           <div className="flex flex-wrap items-center gap-2 pt-0.5">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-bold">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-300 text-amber-900 text-[11px] font-bold">
               <AlertCircle className="w-3.5 h-3.5 text-amber-600 shrink-0" />
               <span>Faltam enviar: {pendingCategories.length}</span>
             </span>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-800 text-[11px] font-bold">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 border border-blue-300 text-blue-900 text-[11px] font-bold">
               <Clock className="w-3.5 h-3.5 text-blue-600 shrink-0" />
               <span>Em análise: {myPendingAnalysisCount}</span>
             </span>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-300 text-emerald-900 text-[11px] font-bold">
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
               <span>Aprovados: {myApprovedCount}</span>
             </span>
