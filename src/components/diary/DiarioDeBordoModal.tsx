@@ -2558,57 +2558,139 @@ export const DiarioDeBordoModal: React.FC<DiarioDeBordoModalProps> = ({
                 </div>
               </form>
             ) : (
-              /* ABA DE AULAS PASSADAS DA TURMA (SCROLL ÚNICO E LIMPO) */
-              <div className="p-4 sm:p-5 space-y-2.5 overflow-y-auto flex-1">
+              /* ABA DE AULAS PASSADAS DA TURMA (TIMELINE RECOLHÍVEL) */
+              <div className="p-3.5 sm:p-5 overflow-y-auto flex-1 bg-slate-50/60">
                 {editorPreviousLogs.length === 0 ? (
-                  <div className="p-8 text-center bg-slate-50 rounded-2xl border border-dashed border-slate-200 text-xs text-slate-400">
+                  <div className="p-8 text-center bg-white rounded-2xl border border-dashed border-slate-200 text-xs text-slate-400">
                     Nenhum assunto lançado anteriormente para esta turma até {formatDateBR(editorState.date)}.
                   </div>
                 ) : (
-                  editorPreviousLogs.map((prev) => (
-                    <div
-                      key={prev.id}
-                      className="p-3.5 rounded-2xl bg-white border border-slate-200 border-l-4 border-l-emerald-500 shadow-2xs space-y-1.5"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-extrabold text-slate-900">
-                          {formatDateBR(prev.date)} ({WEEKDAY_NAMES[parseLocalDate(prev.date).getDay()].split('-')[0]})
-                        </span>
-                        <div className="flex items-center gap-1.5">
-                          {prev.period && (
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
-                              {formatPeriodLabel(prev.period, hasMultipleShifts)}
-                            </span>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => openCloneModalFromLog(prev)}
-                            className="px-2 py-0.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[10px] font-extrabold flex items-center gap-1 transition"
-                            title="Clonar esta aula para outra turma"
+                  <div className="relative pl-4 sm:pl-5 space-y-2 before:content-[''] before:absolute before:left-[7px] sm:before:left-[9px] before:top-3 before:bottom-3 before:w-[2px] before:bg-slate-200">
+                    {editorPreviousLogs.map((prev) => {
+                      const isExpanded = Boolean(expandedHistoryLogIds[`editor-${prev.id}`]);
+                      const hasClasswork = Boolean(prev.classwork?.trim());
+                      const hasHomework = Boolean(prev.homework?.trim());
+                      const hasNextPlan = Boolean(prev.nextLessonPlan?.trim());
+
+                      return (
+                        <div key={prev.id} className="relative">
+                          {/* Bolinha da timeline */}
+                          <span
+                            className={`absolute -left-4 sm:-left-5 top-3.5 w-3.5 h-3.5 rounded-full border-2 bg-white transition ${
+                              isExpanded
+                                ? 'border-emerald-600 ring-2 ring-emerald-200'
+                                : hasClasswork || hasHomework
+                                ? 'border-emerald-500'
+                                : 'border-slate-300'
+                            }`}
+                          />
+
+                          <div
+                            onClick={() => toggleHistoryLogExpanded(`editor-${prev.id}`)}
+                            className={`p-3 rounded-2xl bg-white border transition cursor-pointer select-none ${
+                              isExpanded
+                                ? 'border-emerald-300 shadow-sm'
+                                : 'border-slate-200 hover:border-emerald-300 shadow-2xs'
+                            }`}
                           >
-                            <Copy className="w-3 h-3" />
-                            <span>Clonar</span>
-                          </button>
+                            {/* Linha compacta: Data + Tempo + Ícones Sala/Casa que mudam de cor */}
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="min-w-0">
+                                <span className="text-xs font-extrabold text-slate-900 block truncate">
+                                  {formatDateBR(prev.date)}
+                                  {prev.period ? ` • ${formatPeriodLabel(prev.period, hasMultipleShifts)}` : ''}
+                                </span>
+                              </div>
+
+                              <div className="flex items-center gap-1.5 shrink-0">
+                                <span
+                                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border transition ${
+                                    hasClasswork
+                                      ? 'bg-emerald-100 text-emerald-800 border-emerald-300 shadow-2xs'
+                                      : 'bg-slate-100 text-slate-400 border-slate-200'
+                                  }`}
+                                  title={hasClasswork ? 'Tem exercício de Sala' : 'Sem exercício de Sala'}
+                                >
+                                  <ClipboardList className="w-3 h-3 shrink-0" />
+                                  <span>Sala</span>
+                                </span>
+
+                                <span
+                                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border transition ${
+                                    hasHomework
+                                      ? 'bg-amber-100 text-amber-800 border-amber-300 shadow-2xs'
+                                      : 'bg-slate-100 text-slate-400 border-slate-200'
+                                  }`}
+                                  title={hasHomework ? 'Tem exercício de Casa' : 'Sem exercício de Casa'}
+                                >
+                                  <Home className="w-3 h-3 shrink-0" />
+                                  <span>Casa</span>
+                                </span>
+
+                                <ChevronDown
+                                  className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${
+                                    isExpanded ? 'rotate-180 text-emerald-600' : ''
+                                  }`}
+                                />
+                              </div>
+                            </div>
+
+                            {/* Conteúdo completo expandido ao clicar */}
+                            {isExpanded && (
+                              <div className="mt-2.5 pt-2.5 border-t border-slate-100 space-y-2 animate-fadeIn">
+                                {prev.activitiesToday && (
+                                  <p className="text-xs text-slate-800 whitespace-pre-line leading-relaxed font-medium">
+                                    {prev.activitiesToday}
+                                  </p>
+                                )}
+
+                                {hasClasswork && (
+                                  <div className="flex items-start gap-2 text-xs bg-emerald-50 text-emerald-950 px-2.5 py-2 rounded-xl border border-emerald-200">
+                                    <ClipboardList className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
+                                    <div>
+                                      <span className="font-extrabold text-emerald-800">Tarefa de Sala: </span>
+                                      <span>{prev.classwork}</span>
+                                    </div>
+                                  </div>
+                                )}
+
+                                {hasHomework && (
+                                  <div className="flex items-start gap-2 text-xs bg-amber-50 text-amber-950 px-2.5 py-2 rounded-xl border border-amber-200">
+                                    <Home className="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5" />
+                                    <div>
+                                      <span className="font-extrabold text-amber-800">Tarefa de Casa: </span>
+                                      <span>{prev.homework}</span>
+                                    </div>
+                                  </div>
+                                )}
+
+                                {hasNextPlan && (
+                                  <div className="text-xs text-indigo-900 bg-indigo-50 px-2.5 py-2 rounded-xl border border-indigo-200 font-medium">
+                                    💡 <strong className="text-indigo-800">Próx. aula:</strong> {prev.nextLessonPlan}
+                                  </div>
+                                )}
+
+                                <div className="flex items-center justify-end pt-1">
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      openCloneModalFromLog(prev);
+                                    }}
+                                    className="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[11px] font-extrabold flex items-center gap-1 transition"
+                                    title="Clonar esta aula para outra turma"
+                                  >
+                                    <Copy className="w-3 h-3" />
+                                    <span>Clonar aula</span>
+                                  </button>
+                                </div>
+                              </div>
+                            )}
+                          </div>
                         </div>
-                      </div>
-                      {prev.activitiesToday && (
-                        <p className="text-xs text-slate-800 whitespace-pre-line leading-relaxed font-medium">
-                          {prev.activitiesToday}
-                        </p>
-                      )}
-                      {(prev.classwork || prev.homework) && (
-                        <div className="text-[11px] text-slate-600 space-y-0.5 pt-1 border-t border-slate-100">
-                          {prev.classwork && <p><strong>Sala:</strong> {prev.classwork}</p>}
-                          {prev.homework && <p><strong>Casa:</strong> {prev.homework}</p>}
-                        </div>
-                      )}
-                      {prev.nextLessonPlan && (
-                        <p className="text-[11px] text-indigo-800 bg-indigo-50 px-2.5 py-1.5 rounded-xl font-medium">
-                          💡 <strong>Próx. aula:</strong> {prev.nextLessonPlan}
-                        </p>
-                      )}
-                    </div>
-                  ))
+                      );
+                    })}
+                  </div>
                 )}
               </div>
             )}
