@@ -21,7 +21,8 @@ import {
   Calendar,
   Lock,
   Unlock,
-  ChevronUp
+  ChevronUp,
+  Star
 } from 'lucide-react';
 import { Profile, TeacherSchedule } from '../../types/database.types';
 import { authService } from '../../services/authService';
@@ -954,6 +955,7 @@ export const TeacherManagerModal: React.FC<TeacherManagerModalProps> = ({
                             {days.map(d => {
                               const matchSchedule = schedules.find(s => s.day_of_week === d.id && s.period === p.period);
                               const colorStyle = matchSchedule ? getClassColorStyle(matchSchedule.class_name) : null;
+                              const isRegentCell = Boolean(matchSchedule && selectedTeacherRegentTurmas.includes(matchSchedule.class_name));
 
                               return (
                                 <td
@@ -966,15 +968,24 @@ export const TeacherManagerModal: React.FC<TeacherManagerModalProps> = ({
                                   }`}
                                   title={
                                     !isScheduleEditUnlocked
-                                      ? 'Libere a edição acima para alterar este horário'
+                                      ? isRegentCell
+                                        ? `${matchSchedule?.class_name} (Turma Regente)`
+                                        : 'Libere a edição acima para alterar este horário'
                                       : matchSchedule
-                                      ? `Clique para remover (${matchSchedule.class_name} • ${matchSchedule.subject})`
+                                      ? `Clique para remover (${matchSchedule.class_name}${isRegentCell ? ' • Turma Regente' : ''} • ${matchSchedule.subject})`
                                       : `Clique para lançar ${selectedTurmaForGrid} no turno ${activeShiftTab}`
                                   }
                                 >
                                   {matchSchedule ? (
-                                    <div className={`py-1.5 px-0.5 rounded-lg font-extrabold shadow-2xs transition ${colorStyle?.bg}`}>
-                                      <span className="block text-[11px] sm:text-xs font-extrabold leading-tight">
+                                    <div
+                                      className={`py-1.5 px-1 rounded-lg font-extrabold shadow-2xs transition flex items-center justify-center gap-1 ${colorStyle?.bg} ${
+                                        isRegentCell ? 'ring-2 ring-amber-300/90' : ''
+                                      }`}
+                                    >
+                                      {isRegentCell && (
+                                        <Star className="w-3 h-3 fill-amber-300 text-amber-200 shrink-0 drop-shadow-2xs" />
+                                      )}
+                                      <span className="text-[11px] sm:text-xs font-extrabold leading-tight truncate">
                                         {matchSchedule.class_name.replace(/\s+ano\s+/i, ' ')}
                                       </span>
                                     </div>

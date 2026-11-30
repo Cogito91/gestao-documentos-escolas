@@ -54,6 +54,7 @@ import { DiarioDeBordoModal } from '../diary/DiarioDeBordoModal';
 import { ClassroomMappingModal } from '../classroom/ClassroomMappingModal';
 import { documentService } from '../../services/documentService';
 import { teacherCalendarService } from '../../services/teacherCalendarService';
+import { classroomService } from '../../services/classroomService';
 import {
   diaryAlarmService,
   FiredDiaryAlarm,
@@ -120,7 +121,16 @@ export const ProfessorDashboard: React.FC<ProfessorDashboardProps> = ({
   const [isCreatingFolder, setIsCreatingFolder] = useState(false);
   const [folderLoading, setFolderLoading] = useState(false);
   const [showScheduleModal, setShowScheduleModal] = useState(false);
+  const [regentsMap, setRegentsMap] = useState<Record<string, { teacherId?: string; teacherName: string }>>({});
   const [isClassroomMappingOpen, setIsClassroomMappingOpen] = useState(false);
+
+  useEffect(() => {
+    if (!showScheduleModal) return;
+    classroomService
+      .fetchConfig()
+      .then((cfg) => setRegentsMap(cfg.regents || {}))
+      .catch(() => {});
+  }, [showScheduleModal]);
   const [selectedScheduleShift, setSelectedScheduleShift] = useState<string>('Manhã');
   const [notifPermission, setNotifPermission] = useState<NotificationPermission | 'unsupported'>(() =>
     getNotificationPermission()
@@ -1581,19 +1591,32 @@ export const ProfessorDashboard: React.FC<ProfessorDashboardProps> = ({
                             const matchSchedule = schedules.find(s => s.day_of_week === d.id && s.period === p.period);
                             const discAbbr = (profile?.discipline || 'MAT').slice(0, 3).toUpperCase();
                             const colorClass = matchSchedule ? (CLASS_COLORS_MAP[matchSchedule.class_name]?.bg || 'bg-blue-600 text-white') : '';
+                            const normName = (profile?.full_name || '').trim().toLowerCase();
+                            const regentInfo = matchSchedule ? regentsMap[matchSchedule.class_name] : undefined;
+                            const isRegentCell = Boolean(
+                              regentInfo &&
+                                (regentInfo.teacherId === profile?.id ||
+                                  (normName && (regentInfo.teacherName || '').trim().toLowerCase() === normName))
+                            );
 
                             return (
                               <td
                                 key={d.id}
+                                title={isRegentCell ? `${matchSchedule?.class_name} (Turma Regente)` : undefined}
                                 className={`p-2 border border-slate-200 select-none ${
                                   matchSchedule
-                                    ? `${colorClass} font-extrabold shadow-xs`
+                                    ? `${colorClass} font-extrabold shadow-xs ${isRegentCell ? 'ring-2 ring-inset ring-amber-300' : ''}`
                                     : 'bg-white text-slate-300'
                                 }`}
                               >
                                 {matchSchedule ? (
                                   <div>
-                                    <span className="block text-xs sm:text-sm font-black tracking-wide">{matchSchedule.class_name}</span>
+                                    <span className="flex items-center justify-center gap-1 text-xs sm:text-sm font-black tracking-wide">
+                                      {isRegentCell && (
+                                        <Star className="w-3.5 h-3.5 fill-amber-300 text-amber-200 shrink-0" />
+                                      )}
+                                      <span>{matchSchedule.class_name}</span>
+                                    </span>
                                     <span className="text-[10px] font-bold opacity-90 block px-1 py-0.5 rounded bg-black/20 mt-0.5 uppercase tracking-wider">{discAbbr}</span>
                                   </div>
                                 ) : (
