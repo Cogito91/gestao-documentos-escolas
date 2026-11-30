@@ -5,6 +5,7 @@ import {
   Calendar as CalendarIcon,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
   Clock,
   Plus,
   Pencil,
@@ -217,6 +218,15 @@ export const DiarioDeBordoModal: React.FC<DiarioDeBordoModalProps> = ({
   const [showClassworkField, setShowClassworkField] = useState(false);
   const [showHomeworkField, setShowHomeworkField] = useState(false);
   const [showNextLessonField, setShowNextLessonField] = useState(false);
+  const [expandedHistoryLogIds, setExpandedHistoryLogIds] = useState<Record<string, boolean>>({});
+  const [historySearchQuery, setHistorySearchQuery] = useState('');
+
+  const toggleHistoryLogExpanded = (logId: string) => {
+    setExpandedHistoryLogIds((prev) => ({
+      ...prev,
+      [logId]: !prev[logId],
+    }));
+  };
 
   // Estado do Modal de Clonar / Reaproveitar Aula para outra turma
   const [cloneSource, setCloneSource] = useState<{
@@ -1230,22 +1240,22 @@ export const DiarioDeBordoModal: React.FC<DiarioDeBordoModalProps> = ({
       <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/70 backdrop-blur-sm animate-fadeIn">
         <div className="bg-white rounded-3xl shadow-2xl w-full max-w-5xl max-h-[95vh] flex flex-col overflow-hidden border border-slate-200">
           {/* Cabeçalho dedicado do Diário de Bordo */}
-          <div className="px-4 sm:px-6 py-4 bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-700 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm shrink-0">
-            <div className="flex items-center space-x-3">
-              <div className="p-2.5 bg-white/20 rounded-2xl border border-white/30 text-white shadow-inner shrink-0">
-                <BookOpen className="w-6 h-6" />
+          <div className="px-4 sm:px-6 py-3 sm:py-4 bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-700 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-sm shrink-0">
+            <div className="flex items-center space-x-2.5">
+              <div className="p-2 bg-white/20 rounded-xl border border-white/30 text-white shadow-inner shrink-0">
+                <BookOpen className="w-5 h-5" />
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
                   <h3 className="font-extrabold text-base sm:text-xl tracking-tight text-white">
                     Diário de Bordo
                   </h3>
-                  <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-white/20 text-white border border-white/30 uppercase tracking-wider">
+                  <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-white/20 text-white border border-white/30 uppercase tracking-wider">
                     {teacherDiscipline || 'Aulas & Planejamento'}
                   </span>
                 </div>
-                <p className="text-xs text-emerald-50 font-medium mt-0.5">
-                  Veja o que foi dado na aula passada, registre as turmas de hoje e planeje as próximas aulas.
+                <p className="text-[11px] sm:text-xs text-emerald-50 font-medium mt-0.5 truncate">
+                  Histórico, registros diários e planejamento por turma.
                 </p>
               </div>
             </div>
@@ -1823,81 +1833,179 @@ export const DiarioDeBordoModal: React.FC<DiarioDeBordoModalProps> = ({
                   )}
 
                   {/* Aulas já dadas */}
-                  <div className="space-y-2.5">
-                    <h4 className="text-sm font-black uppercase tracking-wide text-emerald-800 flex items-center gap-1.5 px-0.5">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                      <span>Aulas Dadas ({historyLogsForSelectedTurma.pastAndToday.length})</span>
-                    </h4>
+                  {(() => {
+                    const q = historySearchQuery.trim().toLowerCase();
+                    const filteredPastLogs = historyLogsForSelectedTurma.pastAndToday.filter((log) => {
+                      if (!q) return true;
+                      return (
+                        (log.activitiesToday || '').toLowerCase().includes(q) ||
+                        (log.classwork || '').toLowerCase().includes(q) ||
+                        (log.homework || '').toLowerCase().includes(q) ||
+                        (log.nextLessonPlan || '').toLowerCase().includes(q) ||
+                        formatDateBR(log.date).includes(q)
+                      );
+                    });
 
-                    {historyLogsForSelectedTurma.pastAndToday.length === 0 ? (
-                      <div className="p-6 bg-slate-50 rounded-2xl border border-dashed border-slate-200 text-center text-xs text-slate-400">
-                        Nenhuma aula registrada ainda para {historyTurma}.
-                      </div>
-                    ) : (
-                      <div className="space-y-2">
-                        {historyLogsForSelectedTurma.pastAndToday.map((log) => (
-                          <div
-                            key={log.id}
-                            className="p-3.5 bg-white rounded-2xl border border-slate-200 border-l-4 border-l-emerald-500 shadow-2xs space-y-1.5"
-                          >
-                            <div className="flex items-center justify-between gap-2">
-                              <span className="text-xs font-extrabold text-slate-900">
-                                {formatDateBR(log.date)}
-                                {log.period ? ` • ${formatPeriodLabel(log.period, hasMultipleShifts)}` : ''}
-                              </span>
-                              <div className="flex items-center gap-1">
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    openSlotEditor(
-                                      {
-                                        slotKey: log.id,
-                                        period: log.period,
-                                        timeSlot: log.timeSlot,
-                                        turma: log.turma || historyTurma,
-                                        subject: log.subject || teacherDiscipline || 'Aula',
-                                        fromSchedule: false,
-                                        log,
-                                      },
-                                      log.date
-                                    )
-                                  }
-                                  className="p-1 text-slate-400 hover:text-emerald-700 rounded-lg"
-                                  title="Editar"
-                                >
-                                  <Pencil className="w-3.5 h-3.5" />
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => handleDeleteLog(log)}
-                                  className="p-1 text-slate-400 hover:text-rose-600 rounded-lg"
-                                  title="Excluir"
-                                >
-                                  <Trash2 className="w-3.5 h-3.5" />
-                                </button>
-                              </div>
+                    return (
+                      <div className="space-y-2.5">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-0.5">
+                          <h4 className="text-xs sm:text-sm font-black uppercase tracking-wide text-emerald-800 flex items-center gap-1.5 shrink-0">
+                            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                            <span>Aulas Dadas ({filteredPastLogs.length})</span>
+                          </h4>
+
+                          {historyLogsForSelectedTurma.pastAndToday.length > 0 && (
+                            <div className="relative w-full sm:w-56">
+                              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                              <input
+                                type="text"
+                                value={historySearchQuery}
+                                onChange={(e) => setHistorySearchQuery(e.target.value)}
+                                placeholder="Buscar assunto ou data..."
+                                className="w-full pl-8 pr-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 transition"
+                              />
                             </div>
-                            {log.activitiesToday && (
-                              <p className="text-xs text-slate-800 whitespace-pre-line font-medium">
-                                {log.activitiesToday}
-                              </p>
-                            )}
-                            {(log.classwork || log.homework) && (
-                              <div className="text-[11px] text-slate-600 space-y-0.5 pt-1 border-t border-slate-100">
-                                {log.classwork && <p><strong>Sala:</strong> {log.classwork}</p>}
-                                {log.homework && <p><strong>Casa:</strong> {log.homework}</p>}
-                              </div>
-                            )}
-                            {log.nextLessonPlan && (
-                              <p className="text-[11px] text-indigo-800 bg-indigo-50 px-2.5 py-1.5 rounded-xl font-medium">
-                                💡 <strong>Próx. aula:</strong> {log.nextLessonPlan}
-                              </p>
-                            )}
+                          )}
+                        </div>
+
+                        {filteredPastLogs.length === 0 ? (
+                          <div className="p-6 bg-slate-50 rounded-2xl border border-dashed border-slate-200 text-center text-xs text-slate-400">
+                            {historySearchQuery.trim()
+                              ? `Nenhuma aula encontrada para "${historySearchQuery}".`
+                              : `Nenhuma aula registrada ainda para ${historyTurma}.`}
                           </div>
-                        ))}
+                        ) : (
+                          <div className="space-y-2">
+                            {filteredPastLogs.map((log) => {
+                              const isExpanded = Boolean(expandedHistoryLogIds[log.id]);
+                              const hasDetails = Boolean(log.classwork || log.homework || log.nextLessonPlan);
+
+                              return (
+                                <div
+                                  key={log.id}
+                                  onClick={() => toggleHistoryLogExpanded(log.id)}
+                                  className={`p-3 sm:p-3.5 bg-white rounded-2xl border transition cursor-pointer select-none ${
+                                    isExpanded
+                                      ? 'border-emerald-300 border-l-4 border-l-emerald-500 shadow-sm'
+                                      : 'border-slate-200 border-l-4 border-l-emerald-500 hover:border-emerald-300 shadow-2xs'
+                                  }`}
+                                >
+                                  <div className="flex items-center justify-between gap-2">
+                                    <span className="text-xs font-extrabold text-slate-900">
+                                      {formatDateBR(log.date)}
+                                      {log.period ? ` • ${formatPeriodLabel(log.period, hasMultipleShifts)}` : ''}
+                                    </span>
+                                    <div className="flex items-center gap-1 shrink-0">
+                                      <button
+                                        type="button"
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          openSlotEditor(
+                                            {
+                                              slotKey: log.id,
+                                              period: log.period,
+                                              timeSlot: log.timeSlot,
+                                              turma: log.turma || historyTurma,
+                                              subject: log.subject || teacherDiscipline || 'Aula',
+                                              fromSchedule: false,
+                                              log,
+                                            },
+                                            log.date
+                                          );
+                                        }}
+                                        className="p-1 text-slate-400 hover:text-emerald-700 rounded-lg"
+                                        title="Editar"
+                                      >
+                                        <Pencil className="w-3.5 h-3.5" />
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          handleDeleteLog(log);
+                                        }}
+                                        className="p-1 text-slate-400 hover:text-rose-600 rounded-lg"
+                                        title="Excluir"
+                                      >
+                                        <Trash2 className="w-3.5 h-3.5" />
+                                      </button>
+                                      <ChevronDown
+                                        className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${
+                                          isExpanded ? 'rotate-180 text-emerald-600' : ''
+                                        }`}
+                                      />
+                                    </div>
+                                  </div>
+
+                                  {log.activitiesToday && (
+                                    <p
+                                      className={`text-xs text-slate-700 mt-1.5 whitespace-pre-line font-medium ${
+                                        isExpanded ? '' : 'line-clamp-2'
+                                      }`}
+                                    >
+                                      {log.activitiesToday}
+                                    </p>
+                                  )}
+
+                                  {/* Badges coloridos indicando Sala, Casa e Próx. aula quando recolhido */}
+                                  {!isExpanded && hasDetails && (
+                                    <div className="flex items-center flex-wrap gap-1.5 mt-2">
+                                      {log.classwork && (
+                                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                          <ClipboardList className="w-3 h-3 shrink-0" />
+                                          <span>Sala</span>
+                                        </span>
+                                      )}
+                                      {log.homework && (
+                                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                                          <Home className="w-3 h-3 shrink-0" />
+                                          <span>Casa</span>
+                                        </span>
+                                      )}
+                                      {log.nextLessonPlan && (
+                                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                                          <span>💡 Próx. aula</span>
+                                        </span>
+                                      )}
+                                    </div>
+                                  )}
+
+                                  {/* Detalhes expandidos ao clicar no dia */}
+                                  {isExpanded && hasDetails && (
+                                    <div className="mt-2.5 pt-2.5 border-t border-slate-100 space-y-1.5 animate-fadeIn">
+                                      {log.classwork && (
+                                        <div className="flex items-start gap-2 text-xs bg-emerald-50/70 text-emerald-950 px-2.5 py-2 rounded-xl border border-emerald-200/80">
+                                          <ClipboardList className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
+                                          <div>
+                                            <span className="font-extrabold text-emerald-800">Tarefa de Sala: </span>
+                                            <span>{log.classwork}</span>
+                                          </div>
+                                        </div>
+                                      )}
+                                      {log.homework && (
+                                        <div className="flex items-start gap-2 text-xs bg-amber-50/80 text-amber-950 px-2.5 py-2 rounded-xl border border-amber-200/80">
+                                          <Home className="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5" />
+                                          <div>
+                                            <span className="font-extrabold text-amber-800">Tarefa de Casa: </span>
+                                            <span>{log.homework}</span>
+                                          </div>
+                                        </div>
+                                      )}
+                                      {log.nextLessonPlan && (
+                                        <div className="text-xs text-indigo-900 bg-indigo-50/80 px-2.5 py-2 rounded-xl border border-indigo-200/80 font-medium">
+                                          💡 <strong className="text-indigo-800">Próx. aula:</strong> {log.nextLessonPlan}
+                                        </div>
+                                      )}
+                                    </div>
+                                  )}
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
                       </div>
-                    )}
-                  </div>
+                    );
+                  })()}
                 </div>
               )}
             </div>
