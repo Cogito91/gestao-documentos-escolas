@@ -825,37 +825,27 @@ export const TeacherCalendarModal: React.FC<TeacherCalendarModalProps> = ({
       <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/70 backdrop-blur-sm animate-fadeIn">
       <div className="bg-white rounded-3xl shadow-2xl w-full max-w-5xl max-h-[95vh] flex flex-col overflow-hidden border border-slate-200">
         
-        {/* Cabeçalho Alegre e Calmo (encolhe suavemente no modo desenho) */}
+        {/* Cabeçalho Compacto (encolhe suavemente no modo desenho) */}
         <div
-          className={`bg-gradient-to-r from-sky-600 via-indigo-600 to-teal-600 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm transition-all duration-300 ease-in-out overflow-hidden shrink-0 ${
-            isDrawMode ? 'max-h-0 opacity-0 py-0 px-6 pointer-events-none' : 'max-h-[260px] opacity-100 px-6 py-4'
+          className={`bg-gradient-to-r from-sky-600 via-indigo-600 to-teal-600 text-white flex items-center justify-between gap-2 shadow-sm transition-all duration-300 ease-in-out overflow-hidden shrink-0 ${
+            isDrawMode ? 'max-h-0 opacity-0 py-0 px-4 pointer-events-none' : 'max-h-[80px] opacity-100 px-4 sm:px-5 py-2.5'
           }`}
         >
-          <div className="flex items-center space-x-3.5">
-            <div className="p-2.5 bg-white/20 rounded-2xl border border-white/30 text-white shadow-inner">
-              <CalendarIcon className="w-6 h-6" />
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="p-1.5 bg-white/20 rounded-xl border border-white/25 text-white shrink-0">
+              <CalendarIcon className="w-4 h-4" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 className="font-extrabold text-base sm:text-xl tracking-tight text-white">
-                  Meu Calendário & Prazos
-                </h3>
-                <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-white/20 text-white border border-white/30 uppercase tracking-wider">
-                  Visão Integrada
-                </span>
-              </div>
-              <p className="text-xs text-sky-100 font-medium mt-0.5">
-                Acompanhe os prazos de documentos pendentes, avaliações e atividades programadas da sua turma.
-              </p>
-            </div>
+            <h3 className="font-extrabold text-sm sm:text-base tracking-tight text-white truncate">
+              Meu Calendário & Prazos
+            </h3>
           </div>
 
           <button
             type="button"
             onClick={onClose}
-            className="self-end sm:self-center px-4 py-2 text-xs font-bold text-white hover:text-white bg-white/15 hover:bg-white/25 rounded-xl transition border border-white/20 flex items-center gap-1.5"
+            className="px-2.5 py-1 text-xs font-bold text-white bg-white/15 hover:bg-white/25 rounded-xl transition border border-white/20 flex items-center gap-1 shrink-0 cursor-pointer"
           >
-            <X className="w-4 h-4" />
+            <X className="w-3.5 h-3.5" />
             <span>Fechar</span>
           </button>
         </div>
