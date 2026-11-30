@@ -1077,14 +1077,14 @@ export const TeacherCalendarModal: React.FC<TeacherCalendarModalProps> = ({
                     setIsPanMode(false);
                     setIsZoomSelectMode((prev) => !prev);
                   }}
-                  className={`flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold transition cursor-pointer ${
+                  className={`flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold transition cursor-pointer whitespace-nowrap ${
                     isZoomSelectMode
                       ? 'bg-indigo-600 text-white font-black ring-2 ring-indigo-300'
                       : 'bg-slate-800 text-slate-200 hover:text-white'
                   }`}
                   title="Selecionar uma área do calendário para dar zoom e escrever com mais espaço"
                 >
-                  <ZoomIn className="w-3.5 h-3.5" />
+                  <ZoomIn className="w-3.5 h-3.5 shrink-0" />
                   <span>{isZoomSelectMode ? 'Selecione a área...' : 'Zoom Área'}</span>
                 </button>
 
@@ -1096,14 +1096,14 @@ export const TeacherCalendarModal: React.FC<TeacherCalendarModalProps> = ({
                       setIsPanMode(false);
                       setIsFitMonthView((prev) => !prev);
                     }}
-                    className={`flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold transition cursor-pointer ${
+                    className={`flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold transition cursor-pointer whitespace-nowrap ${
                       isFitMonthView
                         ? 'bg-sky-600 text-white font-black'
                         : 'bg-slate-800 text-slate-200 hover:text-white'
                     }`}
                     title="Zoom out: visualizar todo o mês de uma vez na tela"
                   >
-                    <ZoomOut className="w-3.5 h-3.5" />
+                    <ZoomOut className="w-3.5 h-3.5 shrink-0" />
                     <span>{isFitMonthView ? 'Ampliar' : 'Mês Inteiro'}</span>
                   </button>
                 )}
@@ -1312,7 +1312,7 @@ export const TeacherCalendarModal: React.FC<TeacherCalendarModalProps> = ({
         <div className="flex-1 overflow-y-auto p-3 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5">
           
           {/* Coluna da Grade Mensal com suporte a Rabisco/Caneta e Duplo Clique */}
-          <div className="lg:col-span-8 bg-white rounded-2xl border border-slate-200 p-3 shadow-2xs flex flex-col relative select-none">
+          <div className="lg:col-span-12 bg-white rounded-2xl border border-slate-200 p-3 shadow-2xs flex flex-col relative select-none">
             
             {/* Dica amigável com altura animada */}
             <div
@@ -1513,150 +1513,6 @@ export const TeacherCalendarModal: React.FC<TeacherCalendarModalProps> = ({
           </div>
         </div>
 
-          {/* Painel Lateral com Lista Cronológica de Prazos e Eventos */}
-          <div className="lg:col-span-4 flex flex-col space-y-4">
-            
-            {/* Título da Lista */}
-            <div className="p-3 bg-slate-50 rounded-2xl border border-slate-200 flex items-center justify-between">
-              <div>
-                <h4 className="font-extrabold text-xs text-slate-800 flex items-center gap-1.5">
-                  <Clock className="w-4 h-4 text-sky-600" />
-                  <span>
-                    {selectedDayEvents
-                      ? `Itens do dia ${selectedDayEvents.split('-').reverse().join('/')}${selectedTurmaFilter !== 'all' ? ` (${selectedTurmaFilter})` : ''}`
-                      : selectedTurmaFilter !== 'all'
-                      ? `Compromissos da Turma: ${selectedTurmaFilter}`
-                      : 'Próximos Prazos & Compromissos'}
-                  </span>
-                </h4>
-                <p className="text-[11px] text-slate-500">
-                  {selectedDayEvents
-                    ? 'Clique no dia novamente para ver todos'
-                    : selectedTurmaFilter !== 'all'
-                    ? `Visualizando apenas atividades e avaliações do ${selectedTurmaFilter}`
-                    : 'Listagem cronológica organizada'}
-                </p>
-              </div>
-
-              {selectedDayEvents && (
-                <button
-                  type="button"
-                  onClick={() => setSelectedDayEvents(null)}
-                  className="text-[10px] font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded-lg"
-                >
-                  Ver todos
-                </button>
-              )}
-            </div>
-
-            {/* Lista dos Itens */}
-            <div className="space-y-2.5 overflow-y-auto max-h-[460px] pr-1">
-              {(selectedDayEvents ? itemsByDate[selectedDayEvents] || [] : filteredItems).length === 0 ? (
-                <div className="p-8 text-center text-slate-400 bg-white rounded-2xl border border-slate-200">
-                  <CheckCircle2 className="w-8 h-8 mx-auto mb-1.5 opacity-30 text-emerald-500" />
-                  <p className="text-xs font-bold text-slate-600">Nenhum prazo ou compromisso encontrado.</p>
-                  <p className="text-[11px] text-slate-400 mt-0.5">
-                    Você pode agendar avaliações ou atividades diretamente pela Matriz Curricular.
-                  </p>
-                </div>
-              ) : (
-                (selectedDayEvents ? itemsByDate[selectedDayEvents] || [] : filteredItems).map((item) => {
-                  const isDocument = item.type === 'document';
-                  const isAssessment = item.type === 'assessment';
-                  const isActivity = item.type === 'activity';
-
-                  let badge = {
-                    label: 'Evento Oficial',
-                    classes: 'bg-amber-100 text-amber-900 border-amber-200',
-                  };
-                  if (isDocument) {
-                    badge = {
-                      label: 'Prazo de Documento',
-                      classes: 'bg-rose-100 text-rose-800 border-rose-200',
-                    };
-                  } else if (isAssessment) {
-                    badge = {
-                      label: 'Minha Avaliação',
-                      classes: 'bg-indigo-100 text-indigo-800 border-indigo-200',
-                    };
-                  } else if (isActivity) {
-                    badge = {
-                      label: 'Minha Atividade',
-                      classes: 'bg-teal-100 text-teal-800 border-teal-200',
-                    };
-                  }
-
-                  const formattedDate = item.date.split('-').reverse().join('/');
-
-                  return (
-                    <div
-                      key={item.id}
-                      className="p-3 bg-white rounded-2xl border border-slate-200 shadow-2xs hover:border-sky-300 transition space-y-1.5"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full border ${badge.classes}`}>
-                            {badge.label}
-                          </span>
-                          {item.turma && (
-                            <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-violet-100 text-violet-900 border border-violet-200 flex items-center gap-1">
-                              <Users className="w-2.5 h-2.5" />
-                              <span>{item.turma}</span>
-                            </span>
-                          )}
-                        </div>
-                        <span className="text-[11px] font-extrabold text-slate-700 flex items-center gap-1 font-mono">
-                          <CalendarIcon className="w-3 h-3 text-slate-400" />
-                          <span>{formattedDate}</span>
-                        </span>
-                      </div>
-
-                      <h5 className="text-xs font-bold text-slate-900 leading-snug">
-                        {item.title}
-                      </h5>
-
-                      {item.details && (
-                        <p className="text-[11px] text-slate-600 leading-relaxed">
-                          {item.details}
-                        </p>
-                      )}
-
-                      {/* Ações Específicas */}
-                      <div className="pt-1 flex items-center justify-between border-t border-slate-100">
-                        {isDocument && onOpenUploadForCategory && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              onClose();
-                              onOpenUploadForCategory(item.meta);
-                            }}
-                            className="text-[11px] font-extrabold text-rose-700 hover:text-rose-900 flex items-center gap-1 hover:underline"
-                          >
-                            <Send className="w-3 h-3" />
-                            <span>Enviar Documento Agora</span>
-                          </button>
-                        )}
-
-                        {(isAssessment || isActivity || (item.type === 'event' && String(item.id).startsWith('custom-'))) && (
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteItem(item)}
-                            className="text-[11px] text-slate-400 hover:text-rose-600 flex items-center gap-1 transition ml-auto"
-                            title="Remover agendamento"
-                          >
-                            <Trash2 className="w-3 h-3" />
-                            <span>Excluir</span>
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })
-              )}
-            </div>
-
-          </div>
-
         </div>
 
       </div>
@@ -1789,9 +1645,29 @@ export const TeacherCalendarModal: React.FC<TeacherCalendarModalProps> = ({
                             {item.title}
                           </h5>
                           {item.details && (
-                            <p className="text-[11px] text-slate-600 leading-relaxed">
-                              {item.details}
-                            </p>
+                            <div
+                              className="text-[11px] text-slate-600 leading-relaxed [&_ul]:list-disc [&_ul]:pl-4 [&_ol]:list-decimal [&_ol]:pl-4 [&_li]:my-0.5"
+                              dangerouslySetInnerHTML={{
+                                __html: item.details
+                                  .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, '')
+                                  .replace(/\son\w+="[^"]*"/gi, '')
+                                  .replace(/\son\w+='[^']*'/gi, ''),
+                              }}
+                            />
+                          )}
+                          {item.type === 'document' && onOpenUploadForCategory && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setQuickAddModalDate(null);
+                                onClose();
+                                onOpenUploadForCategory(item.meta);
+                              }}
+                              className="mt-1 text-[11px] font-extrabold text-rose-700 hover:text-rose-900 flex items-center gap-1 hover:underline cursor-pointer"
+                            >
+                              <Send className="w-3 h-3" />
+                              <span>Enviar Documento Agora</span>
+                            </button>
                           )}
                         </div>
                       );
