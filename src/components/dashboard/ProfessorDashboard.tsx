@@ -1469,12 +1469,12 @@ export const ProfessorDashboard: React.FC<ProfessorDashboardProps> = ({
                   className="px-3 py-1.5 text-xs font-black border-2 border-blue-400 rounded-lg bg-white text-blue-900 focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-xs cursor-pointer"
                 >
                   {(() => {
-                    const profShifts = profile?.shift ? profile.shift.split(',').map(s => s.trim()).filter(Boolean) : [];
-                    const baseShifts = ['Manhã', 'Tarde', 'Noite', 'Integral'];
+                    const profShifts = profile?.shift ? profile.shift.split(',').map(s => s.trim()).filter(s => Boolean(s) && s !== 'Integral') : [];
+                    const baseShifts = ['Manhã', 'Tarde', 'Noite'];
                     const availableShifts = Array.from(new Set([...(profShifts.length > 0 ? profShifts : baseShifts), ...baseShifts]));
                     return availableShifts.map(sh => (
                       <option key={sh} value={sh}>
-                        {sh === 'Manhã' ? '☀️ Turno Manhã (07:30 - 11:30)' : sh === 'Tarde' ? '🌤️ Turno Tarde (13:00 - 17:00)' : sh === 'Noite' ? '🌙 Turno Noite (18:30 - 22:20)' : '⚡ Turno Integral'}
+                        {sh === 'Manhã' ? '☀️ Turno Manhã (07:30 - 11:30)' : sh === 'Tarde' ? '🌤️ Turno Tarde (13:00 - 17:00)' : '🌙 Turno Noite (18:30 - 22:20)'}
                       </option>
                     ));
                   })()}

@@ -304,7 +304,6 @@ export const AuthModal: React.FC = () => {
                     >
                       <option value="Manhã">Manhã</option>
                       <option value="Tarde">Tarde</option>
-                      <option value="Integral">Integral</option>
                       <option value="Noite">Noite</option>
                     </select>
                   </div>

@@ -660,7 +660,6 @@ export const TeacherManagerModal: React.FC<TeacherManagerModalProps> = ({
                     <option value="Manhã">Manhã</option>
                     <option value="Tarde">Tarde</option>
                     <option value="Noite">Noite</option>
-                    <option value="Integral">Integral</option>
                   </select>
                   <div className="sm:col-span-4 min-w-0">
                     {filteredTeachers.length > 0 ? (
@@ -808,7 +807,7 @@ export const TeacherManagerModal: React.FC<TeacherManagerModalProps> = ({
                   <div className="pt-1">
                     <label className="block text-[11px] font-bold text-slate-700 mb-1">Turnos de Trabalho:</label>
                     <div className="flex flex-wrap gap-1.5">
-                      {['Manhã', 'Tarde', 'Noite', 'Integral'].map((sh) => {
+                      {['Manhã', 'Tarde', 'Noite'].map((sh) => {
                         const isChecked = editShifts.includes(sh);
                         return (
                           <button
@@ -894,12 +893,12 @@ export const TeacherManagerModal: React.FC<TeacherManagerModalProps> = ({
                         className="w-full min-w-0 px-2.5 py-1.5 text-xs font-bold border border-indigo-200 rounded-lg bg-white text-indigo-950 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer truncate"
                       >
                         {(() => {
-                          const baseShifts = ['Manhã', 'Tarde', 'Noite', 'Integral'];
-                          const teacherShifts = editShifts.length > 0 ? editShifts : baseShifts;
-                          const displayShifts = Array.from(new Set([...teacherShifts, ...baseShifts]));
+                          const baseShifts = ['Manhã', 'Tarde', 'Noite'];
+                          const teacherShifts = editShifts.filter(s => s !== 'Integral');
+                          const displayShifts = Array.from(new Set([...(teacherShifts.length > 0 ? teacherShifts : baseShifts), ...baseShifts]));
                           return displayShifts.map(sh => (
                             <option key={sh} value={sh}>
-                              {sh === 'Manhã' ? '☀️ Manhã (07:30)' : sh === 'Tarde' ? '🌤️ Tarde (13:00)' : sh === 'Noite' ? '🌙 Noite (EJA)' : '⚡ Integral'}
+                              {sh === 'Manhã' ? '☀️ Manhã (07:30)' : sh === 'Tarde' ? '🌤️ Tarde (13:00)' : '🌙 Noite (EJA)'}
                             </option>
                           ));
                         })()}
