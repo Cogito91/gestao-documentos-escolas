@@ -174,11 +174,42 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({
                     />
                   </div>
                 ) : isPdfFile ? (
-                  <iframe
-                    src={document.file_url}
-                    title={document.file_name}
-                    className="w-full h-64 sm:h-72 rounded-xl border border-slate-200 bg-white"
-                  />
+                  (() => {
+                    const isEmbeddablePdf =
+                      fileUrlLower.startsWith('data:application/pdf') ||
+                      fileUrlLower.startsWith('blob:') ||
+                      fileUrlLower.includes('supabase.co');
+                    return (
+                      <div className="space-y-2">
+                        {isEmbeddablePdf && (
+                          <iframe
+                            src={document.file_url}
+                            title={document.file_name}
+                            className="hidden sm:block w-full h-72 rounded-xl border border-slate-200 bg-white"
+                          />
+                        )}
+                        <a
+                          href={document.file_url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className={`rounded-xl border border-rose-200 bg-rose-50/60 hover:bg-rose-50 p-3.5 flex items-center gap-3 transition ${
+                            isEmbeddablePdf ? 'sm:hidden' : ''
+                          }`}
+                        >
+                          <div className="w-10 h-10 rounded-xl bg-rose-600 text-white flex items-center justify-center font-black text-[11px] shrink-0 shadow-xs">
+                            PDF
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <p className="text-xs font-bold text-slate-800 truncate">{document.file_name}</p>
+                            <p className="text-[11px] text-rose-700 font-medium">
+                              Toque aqui ou em <strong>Abrir / Baixar</strong> para visualizar o PDF
+                            </p>
+                          </div>
+                          <ExternalLink className="w-4 h-4 text-rose-600 shrink-0" />
+                        </a>
+                      </div>
+                    );
+                  })()
                 ) : (
                   <div className="rounded-xl border border-dashed border-slate-300 bg-white p-4 text-center text-xs text-slate-500">
                     <FileText className="w-6 h-6 text-slate-400 mx-auto mb-1" />
