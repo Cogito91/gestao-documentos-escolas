@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "startedAt": "2026-12-11T01:00:00Z",
+  "lastCheckpoint": "2026-12-11T01:01:03Z",
+  "pipelineDurationMs": 8500,
+  "completedAgents": [
+    "mapper",
+    "analyst",
+    "storyteller",
+    "publisher"
+  ],
+  "pendingAgents": [],
+  "pages": {
+    "index.html": {
+      "status": "created",
+      "agent": "reversa-docs",
+      "hash": "sha256:f624ed6bcc85b1c3f7915ca961cb7db9a81b8ce87641c1cd77757e498633987e"
+    },
+    "arquitetura.html": {
+      "status": "created",
+      "agent": "reversa-docs",
+      "hash": "sha256:23b8e59f2ffacc5e37ca9debce96b434c38c9fde88fe49253d819800d4456354"
+    },
+    "modulos.html": {
+      "status": "created",
+      "agent": "reversa-docs",
+      "hash": "sha256:5be1b4952bc664054035e4e04c02298c090cddf83735a900a77ec1596bacd86b"
+    },
+    "metricas.html": {
+      "status": "created",
+      "agent": "reversa-docs",
+      "hash": "sha256:021aa70a32ffb194bbc360dda438928ddaccf11956bbd06ab6f29fce0171823f"
+    },
+    "glossario.html": {
+      "status": "created",
+      "agent": "reversa-docs",
+      "hash": "sha256:188f4d85c57db37282445f4e3bbdc82bef9da6b5882e378cf1aab60d7da6c43a"
+    },
+    "deck.html": {
+      "status": "created",
+      "agent": "reversa-docs",
+      "hash": "sha256:82135ab362f8935ecb0ea3994a36a28aba50ce3e689767c96945daa7f235979f"
+    },
+    "features/autenticacao-e-aprovacao.html": {
+      "status": "created",
+      "agent": "reversa-docs",
+      "hash": "sha256:043765d159f8d0565dce9e15d4c5c5ca87f56a2e525d6c211ff53048e03c8ea3"
+    },
+    "features/calendario-escolar-e-professor.html": {
+      "status": "created",
+      "agent": "reversa-docs",
+      "hash": "sha256:4b5f86def35fe95785d320c125967d9fd04e22db9579270008e246a8ad737ee4"
+    },
+    "features/curriculo-e-disciplinas.html": {
+      "status": "created",
+      "agent": "reversa-docs",
+      "hash": "sha256:f2946c6e9045b2eb37d42c6328f39d3a4113ab75199b775210c3109d113fe1d5"
+    },
+    "features/diario-de-bordo.html": {
+      "status": "created",
+      "agent": "reversa-docs",
+      "hash": "sha256:57938a2ad505ee91db4ad570a6ab6d5dc2d0c11b376c2cd102ba618a23399036"
+    },
+    "features/gestao-de-documentos.html": {
+      "status": "created",
+      "agent": "reversa-docs",
+      "hash": "sha256:849e07413a038ca6f7e869b4b18a83dbd3fd1ad80c6cfb483a0de1517b941b25"
+    },
+    "features/mapeamento-de-salas.html": {
+      "status": "created",
+      "agent": "reversa-docs",
+      "hash": "sha256:076c314adf0d4c3386cd317e2e60fbfbad54669d484d905bfc4af46b9e8202fb"
+    },
+    "features/mensagens-notificacoes-aniversarios.html": {
+      "status": "created",
+      "agent": "reversa-docs",
+      "hash": "sha256:4551f9211bada828dd993efb69e937bfa9ced73845b2b29fdcd466a5e15385aa"
+    },
+    "features/painel-pedagoga-e-professores.html": {
+      "status": "created",
+      "agent": "reversa-docs",
+      "hash": "sha256:79edcf92a22a0000ee81a63b972541e920e905217dd7178821eb9aa2c03c470c"
+    },
+    "features/painel-professor.html": {
+      "status": "created",
+      "agent": "reversa-docs",
+      "hash": "sha256:0c4c910d8b0acfa36cd98141f47274a7f40599c2a1c71e2242e3b764be7d6ced"
+    },
+    "features/plataforma-supabase-e-pwa.html": {
+      "status": "created",
+      "agent": "reversa-docs",
+      "hash": "sha256:9da2c98ad8c2b44d3d804e424b6b17d6e205c99ff42824ae2cc5102b63a9ee17"
+    }
+  },
+  "pagesGenerated": [
+    "index.html",
+    "arquitetura.html",
+    "modulos.html",
+    "metricas.html",
+    "glossario.html",
+    "deck.html",
+    "features/autenticacao-e-aprovacao.html",
+    "features/calendario-escolar-e-professor.html",
+    "features/curriculo-e-disciplinas.html",
+    "features/diario-de-bordo.html",
+    "features/gestao-de-documentos.html",
+    "features/mapeamento-de-salas.html",
+    "features/mensagens-notificacoes-aniversarios.html",
+    "features/painel-pedagoga-e-professores.html",
+    "features/painel-professor.html",
+    "features/plataforma-supabase-e-pwa.html"
+  ],
+  "pagesOmitted": [
+    {
+      "page": "topologia.html",
+      "reason": "topology not detected"
+    },
+    {
+      "page": "timeline.html",
+      "reason": "chronicle.md not found"
+    }
+  ],
+  "auxiliaryHtmls": [],
+  "auxiliaryHtmlsDiscovered": 0,
+  "auxiliaryDiscoveryAborted": false,
+  "cdnFallbackUsed": true,
+  "vendorMissing": [],
+  "smokeTestFailed": false,
+  "smokeTestErrors": [],
+  "brokenLinks": []
+}

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="reversa-category" content="diagram" />
+  <meta name="reversa-producer-agent" content="reversa-docs-analyst" />
+  <meta name="reversa-template" content="metricas" />
+  <meta name="reversa-generated-at" content="2026-12-11T01:00:00Z" />
+  <title>Métricas — gestao-documentos-escolas</title>
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <script src="assets/vendor/highcharts.js"></script>
+  <script src="assets/vendor/highcharts-accessibility.js"></script>
+  <script src="assets/vendor/highcharts-exporting.js"></script>
+  <script src="assets/vendor/highcharts-treemap.js"></script>
+  <script src="assets/vendor/highcharts-sankey.js"></script>
+</head>
+<body data-page-id="metricas">
+  <header class="topbar">
+    <a class="brand" href="index.html">
+      <svg class="seal-mini" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32"><defs><radialGradient id="g_32" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#1e1b4b"/><stop offset="100%" stop-color="#0f172a"/></radialGradient></defs><rect width="32" height="32" rx="6" fill="url(#g_32)"/><circle cx="16" cy="16" r="5" fill="none" stroke="#6366f1" stroke-width="2" stroke-dasharray="29 18" transform="rotate(242 16 16)" opacity="0.85"/><circle cx="16" cy="16" r="8" fill="none" stroke="#3b82f6" stroke-width="2" stroke-dasharray="26 15" transform="rotate(180 16 16)" opacity="0.85"/><circle cx="16" cy="16" r="10" fill="none" stroke="#10b981" stroke-width="2" stroke-dasharray="20 10" transform="rotate(283 16 16)" opacity="0.85"/><circle cx="16" cy="16" r="13" fill="none" stroke="#8b5cf6" stroke-width="2" stroke-dasharray="24 10" transform="rotate(211 16 16)" opacity="0.85"/><polygon points="19.5,14.0 19.5,18.0 16.0,20.0 12.5,18.0 12.5,14.0 16.0,12.0" fill="rgba(99,102,241,0.18)" stroke="#818cf8" stroke-width="2"/><circle cx="16" cy="16" r="3" fill="#34d399"/></svg>
+      <span>gestao-documentos-escolas</span>
+    </a>
+    <nav class="reversa-doc-nav">
+      <a href="index.html" data-page-id="index">Início</a>
+<a href="arquitetura.html" data-page-id="arquitetura">Arquitetura 3D</a>
+<a href="modulos.html" data-page-id="modulos">Mapa 2D</a>
+<a href="metricas.html" data-page-id="metricas">Métricas</a>
+<a href="glossario.html" data-page-id="glossario">Glossário</a>
+<a href="deck.html" data-page-id="deck">Apresentação</a>
+    </nav>
+  </header>
+  
+<div class="container">
+  <h1 style="margin-top:0">Métricas Quantitativas do Código</h1>
+  <p style="color:var(--muted)">Distribuição de tamanho (LOC), complexidade ciclomática e acoplamento entre pastas do sistema.</p>
+  <div class="grid-2">
+    <div class="card"><div id="chartTreemap" style="height:360px"></div></div>
+    <div class="card"><div id="chartComplexity" style="height:360px"></div></div>
+    <div class="card"><div id="chartHistogram" style="height:360px"></div></div>
+    <div class="card"><div id="chartSankey" style="height:360px"></div></div>
+  </div>
+</div>
+<script>
+window.addEventListener('DOMContentLoaded', function () {
+  var m = (window.RV_DATA && window.RV_DATA.metrics) || {};
+  if (typeof Highcharts === 'undefined') return;
+
+  var palette = ['#4f46e5', '#0ea5e9', '#10b981', '#8b5cf6', '#f59e0b', '#ec4899', '#14b8a6', '#6366f1'];
+  var tmData = (m.treemap_loc_by_folder || []).map(function (f, i) {
+    return { name: f.folder.replace('src/', ''), value: f.loc, color: palette[i % palette.length] };
+  });
+  Highcharts.chart('chartTreemap', {
+    chart: { type: 'treemap' },
+    title: { text: 'Linhas de Código (LOC) por Pasta' },
+    series: [{ type: 'treemap', layoutAlgorithm: 'squarified', data: tmData }]
+  });
+
+  var topComp = (m.top_complexity || []).slice(0, 12);
+  Highcharts.chart('chartComplexity', {
+    chart: { type: 'column' },
+    title: { text: 'Top Arquivos por Complexidade Ciclomática' },
+    xAxis: { categories: topComp.map(function (c) { return c.name; }), labels: { rotation: -35 } },
+    yAxis: { title: { text: 'Complexidade' } },
+    series: [{ name: 'Complexidade', data: topComp.map(function (c) { return c.complexity; }), color: '#4f46e5' }]
+  });
+
+  var hist = m.loc_histogram || { bins: [], counts: [] };
+  var binLabels = [];
+  for (var i = 0; i < hist.counts.length; i++) {
+    binLabels.push(hist.bins[i] + '-' + hist.bins[i + 1]);
+  }
+  Highcharts.chart('chartHistogram', {
+    chart: { type: 'column' },
+    title: { text: 'Distribuição de Tamanho dos Arquivos (LOC)' },
+    xAxis: { categories: binLabels },
+    yAxis: { title: { text: 'Qtd. Arquivos' } },
+    series: [{ name: 'Arquivos', data: hist.counts, color: '#10b981' }]
+  });
+
+  var skLinks = ((m.dependency_sankey && m.dependency_sankey.links) || []).map(function (l) {
+    return [l.source.replace('src/', ''), l.target.replace('src/', ''), l.value];
+  });
+  Highcharts.chart('chartSankey', {
+    title: { text: 'Fluxo de Dependências entre Camadas' },
+    series: [{ keys: ['from', 'to', 'weight'], data: skLinks, type: 'sankey', name: 'Imports' }]
+  });
+});
+</script>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/nav.js"></script>
+</body>
+</html>

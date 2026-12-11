@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="reversa-category" content="diagram" />
+  <meta name="reversa-producer-agent" content="reversa-docs-storyteller" />
+  <meta name="reversa-template" content="feature" />
+  <meta name="reversa-generated-at" content="2026-12-11T01:00:00Z" />
+  <title>Autenticação e Aprovação (`autenticacao-e-aprovacao`) — gestao-documentos-escolas</title>
+  <link rel="stylesheet" href="../assets/css/style.css" />
+  
+</head>
+<body data-page-id="feature-autenticacao-e-aprovacao">
+  <header class="topbar">
+    <a class="brand" href="../index.html">
+      <svg class="seal-mini" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32"><defs><radialGradient id="g_32" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#1e1b4b"/><stop offset="100%" stop-color="#0f172a"/></radialGradient></defs><rect width="32" height="32" rx="6" fill="url(#g_32)"/><circle cx="16" cy="16" r="5" fill="none" stroke="#6366f1" stroke-width="2" stroke-dasharray="29 18" transform="rotate(242 16 16)" opacity="0.85"/><circle cx="16" cy="16" r="8" fill="none" stroke="#3b82f6" stroke-width="2" stroke-dasharray="26 15" transform="rotate(180 16 16)" opacity="0.85"/><circle cx="16" cy="16" r="10" fill="none" stroke="#10b981" stroke-width="2" stroke-dasharray="20 10" transform="rotate(283 16 16)" opacity="0.85"/><circle cx="16" cy="16" r="13" fill="none" stroke="#8b5cf6" stroke-width="2" stroke-dasharray="24 10" transform="rotate(211 16 16)" opacity="0.85"/><polygon points="19.5,14.0 19.5,18.0 16.0,20.0 12.5,18.0 12.5,14.0 16.0,12.0" fill="rgba(99,102,241,0.18)" stroke="#818cf8" stroke-width="2"/><circle cx="16" cy="16" r="3" fill="#34d399"/></svg>
+      <span>gestao-documentos-escolas</span>
+    </a>
+    <nav class="reversa-doc-nav">
+      <a href="../index.html" data-page-id="index">Início</a>
+<a href="../arquitetura.html" data-page-id="arquitetura">Arquitetura 3D</a>
+<a href="../modulos.html" data-page-id="modulos">Mapa 2D</a>
+<a href="../metricas.html" data-page-id="metricas">Métricas</a>
+<a href="../glossario.html" data-page-id="glossario">Glossário</a>
+<a href="../deck.html" data-page-id="deck">Apresentação</a>
+    </nav>
+  </header>
+  
+    <div class="container">
+      <div style="margin-bottom:16px"><a href="../index.html" class="btn btn-outline">← Voltar ao Início</a></div>
+      <details class="card" style="margin-bottom:14px" open><summary style="font-weight:700;font-size:16px;cursor:pointer">Requisitos</summary><div class="md-content" style="margin-top:14px"><h1>Autenticação e Aprovação (`autenticacao-e-aprovacao`)</h1>
+<h2>Visão Geral</h2>
+<p>Controla o acesso à plataforma escolar (<code>E.M. Antônio Matias</code>) por meio de login com e-mail/senha, auto-cadastro de docentes protegido por código de convite da escola, bloqueio preventivo em tela de espera até aprovação da Pedagoga e suporte a modo de simulação dual-persona (<code>pedagoga</code> e <code>professor</code>). 🟢</p>
+<h2>Responsabilidades</h2>
+<ul>
+<li>Autenticar usuários existentes via Supabase Auth (`signInWithPassword`) e gerenciar ciclo de vida de sessão (`onAuthStateChange`). 🟢</li>
+<li>Permitir auto-cadastro exclusivo para o perfil `professor`, validando campos obrigatórios, força de senha e código de convite escolar. 🟢</li>
+<li>Reter usuários recém-cadastrados ou bloqueados (`is_active = false`) na tela [`PendingApprovalScreen`](file:///home/antigravity/Cogito91/gestao-documentos-escolas/src/components/auth/PendingApprovalScreen.tsx) com consulta sob demanda do status de liberação. 🟢</li>
+<li>Permitir redefinição de senha via e-mail (`resetPasswordForEmail`). 🟢</li>
+<li>Disponibilizar modo simulação em `sessionStorage` (`pedagoga` / `ingles_manha`) para testes sem alterar dados reais do Supabase. 🟢</li>
+</ul>
+<h2>Regras de Negócio</h2>
+<ul>
+<li>Todo auto-cadastro força `role = &#x27;professor&#x27;` e `is_active = false` tanto no cliente (`authService.ts:75,99`) quanto no trigger SQL `handle_new_user` (`supabase_security_lockdown.sql:157-160`). 🟢</li>
+<li>Exceção de bootstrap: se `profiles` estiver completamente vazia no banco, o primeiro usuário criado recebe `role = &#x27;pedagoga&#x27;` e `is_active = true` (`supabase_security_lockdown.sql:114-143`). 🟢</li>
+<li>A senha no cadastro deve ter no mínimo <strong>8 caracteres</strong> e coincidir com a confirmação (`AuthModal.tsx:89-95`). 🟢</li>
+<li>O código de convite é normalizado com `trim().toUpperCase()` e possui fallback `&#x27;MATIAS2026&#x27;` caso RPC e tabela `school_security_settings` estejam indisponíveis (`authService.ts:67,187`). 🟢</li>
+<li>Se `fetchProfile` falhar ou não encontrar registro em `profiles`, o sistema aplica fallback seguro com `is_active = false` (`AuthContext.tsx:62-75`, `authService.ts:26-40`). 🟢</li>
+<li>Atualizações de perfil pela Pedagoga gravam override local em `localStorage` (`teacher_profile_overrides_v1`) e removem iterativamente colunas ausentes no schema Postgres para evitar falha total (`authService.ts:109-148`). 🟢</li>
+</ul>
+<h2>Requisitos Funcionais</h2>
+<table><thead><tr><th>ID</th><th>Requisito</th><th>Prioridade</th><th>Critério de Aceite</th></tr></thead><tbody>
+<tr><td>RF-01</td><td>Login com e-mail e senha via Supabase Auth</td><td>Must</td><td>Sessão criada e perfil carregado no `AuthContext` 🟢</td></tr>
+<tr><td>RF-02</td><td>Auto-cadastro de professor com Código de Convite</td><td>Must</td><td>Conta criada com `role = &#x27;professor&#x27;` e `is_active = false` 🟢</td></tr>
+<tr><td>RF-03</td><td>Tela de espera para contas não aprovadas</td><td>Must</td><td>Usuário com `is_active = false` visualiza `PendingApprovalScreen` 🟢</td></tr>
+<tr><td>RF-04</td><td>Recuperação de senha por e-mail</td><td>Should</td><td>Dispara `resetPasswordForEmail` quando e-mail é informado 🟢</td></tr>
+<tr><td>RF-05</td><td>Alternância para Modo Simulação (1 clique)</td><td>Could</td><td>Persiste `app_simulation_mode` em `sessionStorage` sem chamar Supabase 🟢</td></tr>
+</tbody></table>
+<h2>Requisitos Não Funcionais</h2>
+<table><thead><tr><th>Tipo</th><th>Requisito inferido</th><th>Evidência no código</th><th>Confiança</th></tr></thead><tbody>
+<tr><td>Segurança</td><td>Bloqueio de auto-atribuição de papel `pedagoga`/`admin` no cliente e no trigger SQL</td><td>`src/services/authService.ts:75`, `supabase_security_lockdown.sql:157`</td><td>🟢</td></tr>
+<tr><td>Segurança</td><td>Políticas RLS exigem `is_active = true` (`is_approved_user()`) para acessar dados escolares</td><td>`supabase_security_lockdown.sql:25-32,183-190`</td><td>🟢</td></tr>
+<tr><td>Disponibilidade</td><td>Retry iterativo (até 4 tentativas) removendo colunas ausentes ao atualizar `profiles`</td><td>`src/services/authService.ts:124-147`</td><td>🟢</td></tr>
+</tbody></table>
+<h2>Critérios de Aceitação</h2>
+<pre><code>
+Dado que um visitante acessa a aba &quot;Novo Cadastro&quot; no AuthModal
+Quando preenche nome, e-mail, disciplina, turno, senha &gt;= 8 dígitos e o Código de Convite válido
+Então a conta é criada no Supabase Auth com role &quot;professor&quot; e is_active = false e exibe mensagem de aguardo de aprovação.
+
+Dado que um professor com is_active = false realiza login
+Quando o AuthContext carrega seu perfil
+Então o sistema bloqueia os painéis principais e exibe a PendingApprovalScreen com os botões &quot;Verificar se já fui Liberado(a)&quot; e &quot;Sair da Conta&quot;.
+
+Dado que o usuário tenta cadastrar senha com menos de 8 caracteres ou confirmação divergente
+Quando submete o formulário
+Então o sistema bloqueia o envio e exibe mensagem de erro de validação sem chamar o Supabase.
+</code></pre>
+<h2>Prioridade (MoSCoW)</h2>
+<table><thead><tr><th>Requisito</th><th>MoSCoW</th><th>Justificativa</th></tr></thead><tbody>
+<tr><td>RF-01 Login e sessão</td><td>Must</td><td>Porta de entrada obrigatória para toda a aplicação 🟢</td></tr>
+<tr><td>RF-02 Cadastro com convite</td><td>Must</td><td>Impede cadastros externos não autorizados 🟢</td></tr>
+<tr><td>RF-03 Tela de aprovação pendente</td><td>Must</td><td>Garante sigilo escolar antes da liberação pela Pedagoga 🟢</td></tr>
+<tr><td>RF-04 Esqueci minha senha</td><td>Should</td><td>Importante para autonomia do docente, com fallback via Coordenação 🟢</td></tr>
+<tr><td>RF-05 Modo simulação</td><td>Could</td><td>Ferramenta de demonstração/teste rápido, não essencial para operação real 🟢</td></tr>
+</tbody></table>
+<h2>Rastreabilidade de Código</h2>
+<table><thead><tr><th>Arquivo</th><th>Função / Classe</th><th>Cobertura</th></tr></thead><tbody>
+<tr><td>`src/contexts/AuthContext.tsx`</td><td>`AuthProvider`, `useAuth`, `fetchProfile`</td><td>🟢</td></tr>
+<tr><td>`src/services/authService.ts`</td><td>`authService` (`signIn`, `signUp`, `updateTeacherProfile`, `getSchoolInviteCode`)</td><td>🟢</td></tr>
+<tr><td>`src/components/auth/AuthModal.tsx`</td><td>`AuthModal`, `getPasswordStrength`, `handleSubmit`, `handleForgotPassword`</td><td>🟢</td></tr>
+<tr><td>`src/components/auth/PendingApprovalScreen.tsx`</td><td>`PendingApprovalScreen`, `handleRefresh`</td><td>🟢</td></tr>
+</tbody></table></div></details><details class="card" style="margin-bottom:14px" ><summary style="font-weight:700;font-size:16px;cursor:pointer">Design Técnico</summary><div class="md-content" style="margin-top:14px"><h1>Autenticação e Aprovação, Design Técnico</h1>
+<h2>Interface</h2>
+<table><thead><tr><th>Símbolo</th><th>Assinatura</th><th>Retorno</th><th>Observação</th></tr></thead><tbody>
+<tr><td>`AuthProvider`</td><td>`({ children })`</td><td>`JSX.Element`</td><td>Provedor de sessão e perfil (`AuthContext.tsx:41`) 🟢</td></tr>
+<tr><td>`useAuth`</td><td>`()`</td><td>`AuthContextType`</td><td>Lança erro se usado fora de `AuthProvider` (`AuthContext.tsx:207`) 🟢</td></tr>
+<tr><td>`authService.signIn`</td><td>`(email: string, password: string)`</td><td>`Promise&lt;any&gt;`</td><td>Autentica via `supabase.auth.signInWithPassword` 🟢</td></tr>
+<tr><td>`authService.signUp`</td><td>`(email, password, fullName, role?, discipline?, phone?, shift?, birthDay?, birthMonth?, inviteCode?)`</td><td>`Promise&lt;any&gt;`</td><td>Cria conta Auth + `upsert` em `profiles` com `is_active: false` 🟢</td></tr>
+<tr><td>`authService.updateTeacherProfile`</td><td>`(teacherId: string, updates: Partial&lt;Profile&gt;)`</td><td>`Promise&lt;void&gt;`</td><td>Salva override local + retry removendo colunas ausentes 🟢</td></tr>
+<tr><td>`authService.setTeacherActiveStatus`</td><td>`(teacherId: string, isActive: boolean)`</td><td>`Promise&lt;void&gt;`</td><td>Atualiza `profiles.is_active` 🟢</td></tr>
+<tr><td>`authService.getSchoolInviteCode`</td><td>`()`</td><td>`Promise&lt;string&gt;`</td><td>RPC → tabela `school_security_settings` → `&#x27;MATIAS2026&#x27;` 🟢</td></tr>
+<tr><td>`authService.updateSchoolInviteCode`</td><td>`(newCode: string)`</td><td>`Promise&lt;void&gt;`</td><td>Exige `length &gt;= 4`, RPC → `upsert` em tabela 🟢</td></tr>
+</tbody></table>
+<h2>Fluxo Principal</h2>
+<p>1. <code>AuthProvider</code> lê <code>sessionStorage.getItem(&#x27;app_simulation_mode&#x27;)</code>; se ativo, aplica <code>SIMULATED_PEDAGOGA_PROFILE</code> ou <code>SIMULATED_ENGLISH_MORNING_PROFILE</code> (<code>AuthContext.tsx:46-94</code>). 🟢</p>
+<p>2. Sem simulação, chama <code>supabase.auth.getSession()</code> e assina <code>supabase.auth.onAuthStateChange()</code>. 🟢</p>
+<p>3. Havendo <code>user</code>, chama <code>fetchProfile(user.id)</code> em <code>profiles</code> via <code>.maybeSingle()</code>. 🟢</p>
+<p>4. Se <code>!user</code>, <code>App.tsx</code> renderiza <code>AuthModal</code>; se <code>profile.is_active === false</code>, renderiza <code>PendingApprovalScreen</code>; se ativo, roteia para <code>PedagogaDashboard</code> ou <code>ProfessorDashboard</code>. 🟢</p>
+<h2>Fluxos Alternativos</h2>
+<ul>
+<li><strong>Perfil ausente em `profiles`:</strong> Constrói `fallbackProfile` com `is_active: false` (`AuthContext.tsx:63-74`). 🟢</li>
+<li><strong>Esqueci minha senha:</strong> `handleForgotPassword` valida e-mail preenchido e chama `supabase.auth.resetPasswordForEmail` (`AuthModal.tsx:147-166`). 🟢</li>
+<li><strong>Erros de login/cadastro:</strong> Traduz mensagens do Supabase (`rate limit`, `Invalid login credentials`, `User already registered`, `Código de convite`) para PT-BR (`AuthModal.tsx:130-142`). 🟢</li>
+</ul>
+<h2>Dependências</h2>
+<ul>
+<li>`supabaseClient` (`src/lib/supabaseClient.ts`): cliente Auth e PostgREST. 🟢</li>
+<li>`simulatedSchoolData` (`src/data/simulatedSchoolData.ts`): perfis simulados. 🟢</li>
+</ul>
+<h2>Decisões de Design Identificadas</h2>
+<table><thead><tr><th>Decisão</th><th>Evidência no código</th><th>Confiança</th></tr></thead><tbody>
+<tr><td>Hardening duplo (cliente + trigger SQL) para `role=&#x27;professor&#x27;` e `is_active=false`</td><td>`authService.ts:75,99`, `supabase_security_lockdown.sql:157`</td><td>🟢</td></tr>
+<tr><td>Overrides locais em `localStorage` (`teacher_profile_overrides_v1`) para resiliência de schema</td><td>`authService.ts:110-147`</td><td>🟢</td></tr>
+</tbody></table>
+<h2>Estado Interno</h2>
+<ul>
+<li>`AuthContext`: `user`, `session`, `profile`, `loading`, `simulationMode`. 🟢</li>
+<li>`AuthModal`: `isRegister`, `loading`, `error`, `successMessage`, campos do formulário e `showPassword`. 🟢</li>
+</ul>
+<h2>Observabilidade</h2>
+<ul>
+<li>`console.error` / `console.warn` em falhas de `fetchProfile`, `upsert` e RPCs de código de convite. 🟢</li>
+</ul>
+<h2>Riscos e Lacunas</h2>
+<ul>
+<li>🟡 Se o trigger SQL `supabase_security_lockdown.sql` não estiver aplicado no projeto Supabase, a validação do código de convite depende apenas de regras do banco padrão.</li>
+<li>🟡 Botões de simulação ficam expostos na UI de login (`AuthModal.tsx:448-488`).</li>
+</ul></div></details><details class="card" style="margin-bottom:14px" ><summary style="font-weight:700;font-size:16px;cursor:pointer">Tarefas</summary><div class="md-content" style="margin-top:14px"><h1>Autenticação e Aprovação, Tarefas de Implementação</h1>
+<h2>Pré-requisitos</h2>
+<ul>
+<li>[ ] Projeto Supabase com Auth habilitado e tabela `public.profiles` + `public.school_security_settings` criadas.</li>
+<li>[ ] Trigger `on_auth_user_created` (`handle_new_user`) aplicado via `supabase_security_lockdown.sql`.</li>
+</ul>
+<h2>Tarefas</h2>
+<ul>
+<li>[ ] T-01, Implementar `AuthProvider` e `useAuth` com suporte a sessão Supabase e modo simulação</li>
+<li>Origem no legado: `src/contexts/AuthContext.tsx:41-213`</li>
+<li>Critério de pronto: Sessão persiste entre reloads e fallback de perfil retorna `is_active: false`</li>
+<li>Confiança: 🟢</li>
+<li>[ ] T-02, Implementar `authService` (`signIn`, `signUp`, `updateTeacherProfile`, `setTeacherActiveStatus`, `getSchoolInviteCode`, `updateSchoolInviteCode`)</li>
+<li>Origem no legado: `src/services/authService.ts:4-250`</li>
+<li>Critério de pronto: Auto-cadastro força `role=&#x27;professor&#x27;` e `is_active=false`; retry de update remove colunas ausentes</li>
+<li>Confiança: 🟢</li>
+<li>[ ] T-03, Construir `AuthModal` com abas Login/Cadastro, indicador de força de senha, recuperação de senha e botões de simulação</li>
+<li>Origem no legado: `src/components/auth/AuthModal.tsx:33-510`</li>
+<li>Critério de pronto: Validações de campos, senha &gt;= 8 chars e tradução de erros funcionando</li>
+<li>Confiança: 🟢</li>
+<li>[ ] T-04, Construir `PendingApprovalScreen` com verificação sob demanda (`refreshProfile`) e logout</li>
+<li>Origem no legado: `src/components/auth/PendingApprovalScreen.tsx:16-117`</li>
+<li>Critério de pronto: Usuário com `is_active=false` fica retido até aprovação da Pedagoga</li>
+<li>Confiança: 🟢</li>
+</ul>
+<h2>Tarefas de Teste</h2>
+<ul>
+<li>[ ] TT-01, Testar cadastro com código de convite válido e confirmar `is_active=false`</li>
+<li>[ ] TT-02, Testar rejeição de senha &lt; 8 caracteres e senhas divergentes</li>
+<li>[ ] TT-03, Testar fluxo de aprovação pela Pedagoga e liberação na `PendingApprovalScreen`</li>
+</ul></div></details><details class="card" style="margin-bottom:14px" ><summary style="font-weight:700;font-size:16px;cursor:pointer">Casos Extremos</summary><div class="md-content" style="margin-top:14px"><h1>Autenticação e Aprovação, Casos Extremos (Edge Cases)</h1>
+<ul>
+<li><strong>EC-01 — Usuário autenticado no Supabase Auth sem linha em `profiles`:</strong> `fetchProfile` e `getCurrentProfile` constroem `fallbackProfile` com `is_active: false`, impedindo acesso indevido aos dashboards (`AuthContext.tsx:62-74`). 🟢</li>
+<li><strong>EC-02 — Coluna `shift` ou outra coluna opcional ausente no schema `profiles`:</strong> `updateTeacherProfile` captura o erro PostgREST/Postgres, remove a coluna faltante do payload e re-executa até 4 vezes, mantendo os dados em `localStorage` (`authService.ts:124-147`). 🟢</li>
+<li><strong>EC-03 — Modo simulação ativo durante evento `onAuthStateChange`:</strong> O listener verifica `sessionStorage.getItem(&#x27;app_simulation_mode&#x27;)` e retorna imediatamente para não sobrescrever o perfil simulado (`AuthContext.tsx:110`). 🟢</li>
+<li><strong>EC-04 — RPC `get_school_invite_code` indisponível:</strong> Faz fallback sequencial para `school_security_settings` e, por fim, para `&#x27;MATIAS2026&#x27;` (`authService.ts:162-188`). 🟢</li>
+</ul></div></details>
+    </div>
+    
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/nav.js"></script>
+</body>
+</html>

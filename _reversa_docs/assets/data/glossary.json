@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "concepts": [
+    {
+      "term": "Pedagoga",
+      "definition": "Coordenadora pedagógica (`role = 'pedagoga'`). Aprova professores, define prazos/bimestres, avalia documentos e gerencia horários/regentes. 🟢"
+    },
+    {
+      "term": "Professor(a)",
+      "definition": "Docente (`role = 'professor'`). Envia documentos regulares/especiais, registra diário de bordo, ocorrências e planeja aulas. 🟢"
+    },
+    {
+      "term": "Professor Regente",
+      "definition": "Professor responsável por uma turma específica (configurado em `classroomService` e destacado com ⭐ na grade horária). 🟢"
+    },
+    {
+      "term": "Bimestre",
+      "definition": "Período letivo (`1º`, `2º`, `3º`, `4º Bimestre` ou `Anual / Geral`) usado para agrupar obrigações e entregas. 🟢"
+    },
+    {
+      "term": "Documento Regular",
+      "definition": "Entrega vinculada a uma `DocumentCategory` obrigatória do bimestre. 🟢"
+    },
+    {
+      "term": "Atividade Emergencial",
+      "definition": "Plano de aula enviado pelo professor para ser impresso/aplicado pela Pedagoga em dias de ausência (`special_kind = 'emergencial'`). 🟢"
+    },
+    {
+      "term": "Atestado / Declaração",
+      "definition": "Comprovante de ausência médica ou institucional vinculado a datas (`special_kind = 'atestado'`). 🟢"
+    },
+    {
+      "term": "Ocorrência",
+      "definition": "Registro disciplinar de aluno por turma e tempo de aula (`special_kind = 'ocorrencia'`). 🟢"
+    },
+    {
+      "term": "Diário de Bordo",
+      "definition": "Registro diário de conteúdo ministrado, tarefa de sala, tarefa de casa e próximo plano por turma/tempo. 🟢"
+    },
+    {
+      "term": "Código de Convite",
+      "definition": "Chave compartilhada pela Pedagoga para impedir auto-cadastros externos não autorizados (padrão `'MATIAS2026'`). 🟢"
+    },
+    {
+      "term": "Inadimplente",
+      "definition": "Professor que ainda possui ao menos uma categoria obrigatória do bimestre sem entrega regular. 🟢"
+    }
+  ]
+}

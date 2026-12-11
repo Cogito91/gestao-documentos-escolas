@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "specs": [
+    {
+      "slug": "autenticacao-e-aprovacao",
+      "title": "Autenticação e Aprovação (`autenticacao-e-aprovacao`)",
+      "summary": "Controla o acesso à plataforma escolar (`E.M. Antônio Matias`) por meio de login com e-mail/senha, auto-cadastro de docentes protegido por código de convite da escola, bloqueio preventivo em tela de espera até aprovação da Pedagoga e suporte a modo de simulação dual-persona (`pedagoga` e `professor`). 🟢",
+      "href": "features/autenticacao-e-aprovacao.html",
+      "hasDesign": true,
+      "hasTasks": true,
+      "hasEdgeCases": true
+    },
+    {
+      "slug": "calendario-escolar-e-professor",
+      "title": "Calendário Escolar e do Professor (`calendario-escolar-e-professor`)",
+      "summary": "Integra o Calendário Oficial Escolar (SEMED Manaus 2026 + eventos criados pela Pedagoga em `SchoolCalendarModal`) com o Calendário Interativo do Professor (`TeacherCalendarModal`), oferecendo visão anual/mensal/lista, anotações por desenho à mão livre com zoom/pinça e sincronização offline-first. 🟢",
+      "href": "features/calendario-escolar-e-professor.html",
+      "hasDesign": true,
+      "hasTasks": true,
+      "hasEdgeCases": true
+    },
+    {
+      "slug": "curriculo-e-disciplinas",
+      "title": "Currículo e Disciplinas (`curriculo-e-disciplinas`)",
+      "summary": "Fornece parsing e visualização interativa da Matriz Curricular SEMED por disciplina, ano, bimestre e tipo de coleta (BNCC/CO, Sequência Didática), permitindo ao professor selecionar objetos de conhecimento e agendar atividades/avaliações. 🟢",
+      "href": "features/curriculo-e-disciplinas.html",
+      "hasDesign": true,
+      "hasTasks": true,
+      "hasEdgeCases": true
+    },
+    {
+      "slug": "diario-de-bordo",
+      "title": "Diário de Bordo (`diario-de-bordo`)",
+      "summary": "Permite ao professor registrar diariamente o conteúdo ministrado (`activitiesToday`), tarefa de sala (`classwork`), tarefa de casa (`homework`) e planejamento da próxima aula (`nextLessonPlan`) por turma e tempo de aula, com histórico por turma, importação da Matriz Curricular e alarmes sonoros automáticos. 🟢",
+      "href": "features/diario-de-bordo.html",
+      "hasDesign": true,
+      "hasTasks": true,
+      "hasEdgeCases": true
+    },
+    {
+      "slug": "gestao-de-documentos",
+      "title": "Gestão de Documentos (`gestao-de-documentos`)",
+      "summary": "Gerencia o ciclo completo de documentos escolares enviados pelos professores (regulares, atividades emergenciais, atestados/declarações e ocorrências disciplinares), incluindo upload no Supabase Storage, pastas personalizadas, revisão com parecer pedagógico pela Pedagoga e notificações automáticas. 🟢",
+      "href": "features/gestao-de-documentos.html",
+      "hasDesign": true,
+      "hasTasks": true,
+      "hasEdgeCases": true
+    },
+    {
+      "slug": "mapeamento-de-salas",
+      "title": "Mapeamento de Salas (`mapeamento-de-salas`)",
+      "summary": "Permite montar o mapa visual de carteiras de cada turma (`6º` ao `9º Ano` e `EJA`), posicionar lousa, mesa do professor e porta, registrar observações por aluno, lançar ocorrências integradas e definir o professor regente de cada turma. 🟢",
+      "href": "features/mapeamento-de-salas.html",
+      "hasDesign": true,
+      "hasTasks": true,
+      "hasEdgeCases": true
+    },
+    {
+      "slug": "mensagens-notificacoes-aniversarios",
+      "title": "Mensagens, Notificações e Aniversários (`mensagens-notificacoes-aniversarios`)",
+      "summary": "Gerencia a comunicação direta entre Pedagoga e Professores (`MessagesModal`), notificações in-app e push do navegador/PWA (`notificationService`, `browserNotifications`) e o mural de aniversariantes da escola (`BirthdaysModal`). 🟢",
+      "href": "features/mensagens-notificacoes-aniversarios.html",
+      "hasDesign": true,
+      "hasTasks": true,
+      "hasEdgeCases": true
+    },
+    {
+      "slug": "painel-pedagoga-e-professores",
+      "title": "Painel da Pedagoga e Gestão de Professores (`painel-pedagoga-e-professores`)",
+      "summary": "Centraliza a coordenação pedagógica (`PedagogaDashboard`), o gerenciamento de docentes, horários e turmas regentes (`TeacherManagerModal`) e as configurações de prazos por bimestre e código de convite escolar (`SettingsModal`). 🟢",
+      "href": "features/painel-pedagoga-e-professores.html",
+      "hasDesign": true,
+      "hasTasks": true,
+      "hasEdgeCases": true
+    },
+    {
+      "slug": "painel-professor",
+      "title": "Painel do Professor (`painel-professor`)",
+      "summary": "Dashboard principal do docente (`ProfessorDashboard`), exibindo progresso de entregas por bimestre, pastas personalizadas, acesso aos modais de documentos especiais, ocorrências, diário de bordo, calendário, matriz curricular, mapa de sala e grade horária. 🟢",
+      "href": "features/painel-professor.html",
+      "hasDesign": true,
+      "hasTasks": true,
+      "hasEdgeCases": true
+    },
+    {
+      "slug": "plataforma-supabase-e-pwa",
+      "title": "Plataforma Supabase, PWA e Infraestrutura (`plataforma-supabase-e-pwa`)",
+      "summary": "Fornece a camada fundacional da aplicação: orquestração principal em `App.tsx`, cliente `supabaseClient`, serialização/normalização de metadados em `utils.ts`, Service Worker offline-first (`public/sw.js`), layout (`Navbar`), ditado por voz (`VoiceDictationButton`) e ferramenta de anotação/deploy `GodModeOverlay`. 🟢",
+      "href": "features/plataforma-supabase-e-pwa.html",
+      "hasDesign": true,
+      "hasTasks": true,
+      "hasEdgeCases": true
+    }
+  ]
+}

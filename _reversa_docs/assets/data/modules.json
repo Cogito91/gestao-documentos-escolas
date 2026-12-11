@@ -1,0 +1,625 @@
+{
+  "schemaVersion": 1,
+  "modules": [
+    {
+      "id": "src/App.tsx",
+      "name": "App.tsx",
+      "folder": "src",
+      "language": "typescript",
+      "ext": "tsx",
+      "loc": 608,
+      "complexity": 42,
+      "imports": [
+        "src/components/auth/AuthModal.tsx",
+        "src/components/auth/PendingApprovalScreen.tsx",
+        "src/components/birthdays/BirthdaysModal.tsx",
+        "src/components/calendar/SchoolCalendarModal.tsx",
+        "src/components/common/PwaStatusBar.tsx",
+        "src/components/curriculum/CurriculumViewModal.tsx",
+        "src/components/dashboard/PedagogaDashboard.tsx",
+        "src/components/dashboard/ProfessorDashboard.tsx",
+        "src/components/dev/GodModeOverlay.tsx",
+        "src/components/layout/Navbar.tsx",
+        "src/components/messages/MessagesModal.tsx",
+        "src/components/messages/UnreadMessageNotification.tsx",
+        "src/components/pedagoga/SettingsModal.tsx",
+        "src/components/pedagoga/TeacherManagerModal.tsx",
+        "src/contexts/AuthContext.tsx",
+        "src/data/semedCalendar2026.ts",
+        "src/data/simulatedSchoolData.ts",
+        "src/lib/browserNotifications.ts",
+        "src/lib/supabaseClient.ts",
+        "src/services/authService.ts",
+        "src/services/documentService.ts",
+        "src/services/messageService.ts",
+        "src/services/notificationService.ts",
+        "src/services/pedagogicalService.ts",
+        "src/types/database.types.ts"
+      ]
+    },
+    {
+      "id": "src/components/auth/AuthModal.tsx",
+      "name": "AuthModal.tsx",
+      "folder": "src/components/auth",
+      "language": "typescript",
+      "ext": "tsx",
+      "loc": 510,
+      "complexity": 25,
+      "imports": [
+        "src/contexts/AuthContext.tsx",
+        "src/lib/supabaseClient.ts"
+      ]
+    },
+    {
+      "id": "src/components/auth/PendingApprovalScreen.tsx",
+      "name": "PendingApprovalScreen.tsx",
+      "folder": "src/components/auth",
+      "language": "typescript",
+      "ext": "tsx",
+      "loc": 117,
+      "complexity": 2,
+      "imports": [
+        "src/contexts/AuthContext.tsx"
+      ]
+    },
+    {
+      "id": "src/components/birthdays/BirthdaysModal.tsx",
+      "name": "BirthdaysModal.tsx",
+      "folder": "src/components/birthdays",
+      "language": "typescript",
+      "ext": "tsx",
+      "loc": 268,
+      "complexity": 6,
+      "imports": [
+        "src/services/pedagogicalService.ts",
+        "src/types/database.types.ts"
+      ]
+    },
+    {
+      "id": "src/components/calendar/SchoolCalendarModal.tsx",
+      "name": "SchoolCalendarModal.tsx",
+      "folder": "src/components/calendar",
+      "language": "typescript",
+      "ext": "tsx",
+      "loc": 1168,
+      "complexity": 33,
+      "imports": [
+        "src/components/common/VoiceDictationButton.tsx",
+        "src/data/semedCalendar2026.ts",
+        "src/services/pedagogicalService.ts",
+        "src/types/database.types.ts"
+      ]
+    },
+    {
+      "id": "src/components/calendar/TeacherCalendarModal.tsx",
+      "name": "TeacherCalendarModal.tsx",
+      "folder": "src/components/calendar",
+      "language": "typescript",
+      "ext": "tsx",
+      "loc": 1887,
+      "complexity": 100,
+      "imports": [
+        "src/services/teacherCalendarService.ts",
+        "src/types/database.types.ts"
+      ]
+    },
+    {
+      "id": "src/components/classroom/ClassroomMappingModal.tsx",
+      "name": "ClassroomMappingModal.tsx",
+      "folder": "src/components/classroom",
+      "language": "typescript",
+      "ext": "tsx",
+      "loc": 1652,
+      "complexity": 67,
+      "imports": [
+        "src/components/documents/OccurrenceModal.tsx",
+        "src/lib/utils.ts",
+        "src/services/classroomService.ts",
+        "src/services/documentService.ts",
+        "src/types/database.types.ts"
+      ]
+    },
+    {
+      "id": "src/components/common/PwaStatusBar.tsx",
+      "name": "PwaStatusBar.tsx",
+      "folder": "src/components/common",
+      "language": "typescript",
+      "ext": "tsx",
+      "loc": 34,
+      "complexity": 2,
+      "imports": []
+    },
+    {
+      "id": "src/components/common/VoiceDictationButton.tsx",
+      "name": "VoiceDictationButton.tsx",
+      "folder": "src/components/common",
+      "language": "typescript",
+      "ext": "tsx",
+      "loc": 144,
+      "complexity": 11,
+      "imports": []
+    },
+    {
+      "id": "src/components/curriculum/CurriculumViewModal.tsx",
+      "name": "CurriculumViewModal.tsx",
+      "folder": "src/components/curriculum",
+      "language": "typescript",
+      "ext": "tsx",
+      "loc": 2016,
+      "complexity": 42,
+      "imports": [
+        "src/data/curriculumData.ts",
+        "src/lib/supabaseClient.ts",
+        "src/services/messageService.ts",
+        "src/services/pedagogicalService.ts"
+      ]
+    },
+    {
+      "id": "src/components/dashboard/PedagogaDashboard.tsx",
+      "name": "PedagogaDashboard.tsx",
+      "folder": "src/components/dashboard",
+      "language": "typescript",
+      "ext": "tsx",
+      "loc": 1335,
+      "complexity": 23,
+      "imports": [
+        "src/components/classroom/ClassroomMappingModal.tsx",
+        "src/components/curriculum/CurriculumViewModal.tsx",
+        "src/components/documents/DocumentThumbnail.tsx",
+        "src/components/documents/ReviewModal.tsx",
+        "src/lib/utils.ts",
+        "src/services/authService.ts",
+        "src/services/notificationService.ts",
+        "src/types/database.types.ts"
+      ]
+    },
+    {
+      "id": "src/components/dashboard/ProfessorDashboard.tsx",
+      "name": "ProfessorDashboard.tsx",
+      "folder": "src/components/dashboard",
+      "language": "typescript",
+      "ext": "tsx",
+      "loc": 2130,
+      "complexity": 31,
+      "imports": [
+        "src/components/calendar/TeacherCalendarModal.tsx",
+        "src/components/classroom/ClassroomMappingModal.tsx",
+        "src/components/curriculum/CurriculumViewModal.tsx",
+        "src/components/diary/DiarioDeBordoModal.tsx",
+        "src/components/documents/DocumentThumbnail.tsx",
+        "src/components/documents/OccurrenceModal.tsx",
+        "src/components/documents/SpecialDocumentModal.tsx",
+        "src/components/documents/UploadModal.tsx",
+        "src/contexts/AuthContext.tsx",
+        "src/lib/browserNotifications.ts",
+        "src/lib/utils.ts",
+        "src/services/classroomService.ts",
+        "src/services/diaryAlarmService.ts",
+        "src/services/documentService.ts",
+        "src/services/teacherCalendarService.ts",
+        "src/types/database.types.ts"
+      ]
+    },
+    {
+      "id": "src/components/dev/GodModeOverlay.tsx",
+      "name": "GodModeOverlay.tsx",
+      "folder": "src/components/dev",
+      "language": "typescript",
+      "ext": "tsx",
+      "loc": 835,
+      "complexity": 56,
+      "imports": []
+    },
+    {
+      "id": "src/components/diary/DiarioDeBordoModal.tsx",
+      "name": "DiarioDeBordoModal.tsx",
+      "folder": "src/components/diary",
+      "language": "typescript",
+      "ext": "tsx",
+      "loc": 3511,
+      "complexity": 84,
+      "imports": [
+        "src/components/common/VoiceDictationButton.tsx",
+        "src/data/curriculumData.ts",
+        "src/lib/browserNotifications.ts",
+        "src/services/diaryAlarmService.ts",
+        "src/services/teacherCalendarService.ts",
+        "src/types/database.types.ts"
+      ]
+    },
+    {
+      "id": "src/components/documents/DocumentThumbnail.tsx",
+      "name": "DocumentThumbnail.tsx",
+      "folder": "src/components/documents",
+      "language": "typescript",
+      "ext": "tsx",
+      "loc": 97,
+      "complexity": 1,
+      "imports": [
+        "src/types/database.types.ts"
+      ]
+    },
+    {
+      "id": "src/components/documents/OccurrenceModal.tsx",
+      "name": "OccurrenceModal.tsx",
+      "folder": "src/components/documents",
+      "language": "typescript",
+      "ext": "tsx",
+      "loc": 432,
+      "complexity": 14,
+      "imports": [
+        "src/components/common/VoiceDictationButton.tsx",
+        "src/contexts/AuthContext.tsx",
+        "src/lib/utils.ts",
+        "src/services/documentService.ts",
+        "src/types/database.types.ts"
+      ]
+    },
+    {
+      "id": "src/components/documents/ReviewModal.tsx",
+      "name": "ReviewModal.tsx",
+      "folder": "src/components/documents",
+      "language": "typescript",
+      "ext": "tsx",
+      "loc": 305,
+      "complexity": 7,
+      "imports": [
+        "src/contexts/AuthContext.tsx",
+        "src/services/documentService.ts",
+        "src/services/notificationService.ts",
+        "src/types/database.types.ts"
+      ]
+    },
+    {
+      "id": "src/components/documents/SpecialDocumentModal.tsx",
+      "name": "SpecialDocumentModal.tsx",
+      "folder": "src/components/documents",
+      "language": "typescript",
+      "ext": "tsx",
+      "loc": 540,
+      "complexity": 21,
+      "imports": [
+        "src/contexts/AuthContext.tsx",
+        "src/lib/utils.ts",
+        "src/services/documentService.ts",
+        "src/services/storageService.ts",
+        "src/types/database.types.ts"
+      ]
+    },
+    {
+      "id": "src/components/documents/UploadModal.tsx",
+      "name": "UploadModal.tsx",
+      "folder": "src/components/documents",
+      "language": "typescript",
+      "ext": "tsx",
+      "loc": 465,
+      "complexity": 25,
+      "imports": [
+        "src/contexts/AuthContext.tsx",
+        "src/lib/utils.ts",
+        "src/services/documentService.ts",
+        "src/services/storageService.ts",
+        "src/types/database.types.ts"
+      ]
+    },
+    {
+      "id": "src/components/layout/Navbar.tsx",
+      "name": "Navbar.tsx",
+      "folder": "src/components/layout",
+      "language": "typescript",
+      "ext": "tsx",
+      "loc": 489,
+      "complexity": 3,
+      "imports": [
+        "src/contexts/AuthContext.tsx",
+        "src/types/database.types.ts"
+      ]
+    },
+    {
+      "id": "src/components/messages/MessagesModal.tsx",
+      "name": "MessagesModal.tsx",
+      "folder": "src/components/messages",
+      "language": "typescript",
+      "ext": "tsx",
+      "loc": 291,
+      "complexity": 14,
+      "imports": [
+        "src/contexts/AuthContext.tsx",
+        "src/services/authService.ts",
+        "src/services/messageService.ts",
+        "src/types/database.types.ts"
+      ]
+    },
+    {
+      "id": "src/components/messages/UnreadMessageNotification.tsx",
+      "name": "UnreadMessageNotification.tsx",
+      "folder": "src/components/messages",
+      "language": "typescript",
+      "ext": "tsx",
+      "loc": 92,
+      "complexity": 2,
+      "imports": []
+    },
+    {
+      "id": "src/components/pedagoga/SettingsModal.tsx",
+      "name": "SettingsModal.tsx",
+      "folder": "src/components/pedagoga",
+      "language": "typescript",
+      "ext": "tsx",
+      "loc": 514,
+      "complexity": 15,
+      "imports": [
+        "src/lib/utils.ts",
+        "src/services/authService.ts",
+        "src/services/pedagogicalService.ts",
+        "src/types/database.types.ts"
+      ]
+    },
+    {
+      "id": "src/components/pedagoga/TeacherManagerModal.tsx",
+      "name": "TeacherManagerModal.tsx",
+      "folder": "src/components/pedagoga",
+      "language": "typescript",
+      "ext": "tsx",
+      "loc": 1159,
+      "complexity": 41,
+      "imports": [
+        "src/services/authService.ts",
+        "src/services/classroomService.ts",
+        "src/services/pedagogicalService.ts",
+        "src/services/storageService.ts",
+        "src/types/database.types.ts"
+      ]
+    },
+    {
+      "id": "src/contexts/AuthContext.tsx",
+      "name": "AuthContext.tsx",
+      "folder": "src/contexts",
+      "language": "typescript",
+      "ext": "tsx",
+      "loc": 213,
+      "complexity": 11,
+      "imports": [
+        "src/data/simulatedSchoolData.ts",
+        "src/lib/supabaseClient.ts",
+        "src/services/authService.ts",
+        "src/types/database.types.ts"
+      ]
+    },
+    {
+      "id": "src/data/curriculumData.ts",
+      "name": "curriculumData.ts",
+      "folder": "src/data",
+      "language": "typescript",
+      "ext": "ts",
+      "loc": 48,
+      "complexity": 1,
+      "imports": []
+    },
+    {
+      "id": "src/data/parseCurriculum.ts",
+      "name": "parseCurriculum.ts",
+      "folder": "src/data",
+      "language": "typescript",
+      "ext": "ts",
+      "loc": 170,
+      "complexity": 40,
+      "imports": []
+    },
+    {
+      "id": "src/data/rawCurriculumCsv.ts",
+      "name": "rawCurriculumCsv.ts",
+      "folder": "src/data",
+      "language": "typescript",
+      "ext": "ts",
+      "loc": 256,
+      "complexity": 4,
+      "imports": []
+    },
+    {
+      "id": "src/data/semedCalendar2026.ts",
+      "name": "semedCalendar2026.ts",
+      "folder": "src/data",
+      "language": "typescript",
+      "ext": "ts",
+      "loc": 473,
+      "complexity": 1,
+      "imports": [
+        "src/types/database.types.ts"
+      ]
+    },
+    {
+      "id": "src/data/simulatedSchoolData.ts",
+      "name": "simulatedSchoolData.ts",
+      "folder": "src/data",
+      "language": "typescript",
+      "ext": "ts",
+      "loc": 327,
+      "complexity": 6,
+      "imports": [
+        "src/services/teacherCalendarService.ts",
+        "src/types/database.types.ts"
+      ]
+    },
+    {
+      "id": "src/lib/browserNotifications.ts",
+      "name": "browserNotifications.ts",
+      "folder": "src/lib",
+      "language": "typescript",
+      "ext": "ts",
+      "loc": 57,
+      "complexity": 9,
+      "imports": []
+    },
+    {
+      "id": "src/lib/supabaseClient.ts",
+      "name": "supabaseClient.ts",
+      "folder": "src/lib",
+      "language": "typescript",
+      "ext": "ts",
+      "loc": 16,
+      "complexity": 2,
+      "imports": []
+    },
+    {
+      "id": "src/lib/utils.ts",
+      "name": "utils.ts",
+      "folder": "src/lib",
+      "language": "typescript",
+      "ext": "ts",
+      "loc": 207,
+      "complexity": 26,
+      "imports": []
+    },
+    {
+      "id": "src/main.tsx",
+      "name": "main.tsx",
+      "folder": "src",
+      "language": "typescript",
+      "ext": "tsx",
+      "loc": 19,
+      "complexity": 3,
+      "imports": [
+        "src/App.tsx"
+      ]
+    },
+    {
+      "id": "src/services/authService.ts",
+      "name": "authService.ts",
+      "folder": "src/services",
+      "language": "typescript",
+      "ext": "ts",
+      "loc": 250,
+      "complexity": 28,
+      "imports": [
+        "src/lib/supabaseClient.ts",
+        "src/types/database.types.ts"
+      ]
+    },
+    {
+      "id": "src/services/classroomService.ts",
+      "name": "classroomService.ts",
+      "folder": "src/services",
+      "language": "typescript",
+      "ext": "ts",
+      "loc": 234,
+      "complexity": 11,
+      "imports": [
+        "src/lib/supabaseClient.ts"
+      ]
+    },
+    {
+      "id": "src/services/diaryAlarmService.ts",
+      "name": "diaryAlarmService.ts",
+      "folder": "src/services",
+      "language": "typescript",
+      "ext": "ts",
+      "loc": 299,
+      "complexity": 31,
+      "imports": [
+        "src/services/teacherCalendarService.ts",
+        "src/types/database.types.ts"
+      ]
+    },
+    {
+      "id": "src/services/documentService.ts",
+      "name": "documentService.ts",
+      "folder": "src/services",
+      "language": "typescript",
+      "ext": "ts",
+      "loc": 270,
+      "complexity": 21,
+      "imports": [
+        "src/lib/supabaseClient.ts",
+        "src/lib/utils.ts",
+        "src/types/database.types.ts"
+      ]
+    },
+    {
+      "id": "src/services/messageService.ts",
+      "name": "messageService.ts",
+      "folder": "src/services",
+      "language": "typescript",
+      "ext": "ts",
+      "loc": 93,
+      "complexity": 12,
+      "imports": [
+        "src/lib/supabaseClient.ts",
+        "src/types/database.types.ts"
+      ]
+    },
+    {
+      "id": "src/services/notificationService.ts",
+      "name": "notificationService.ts",
+      "folder": "src/services",
+      "language": "typescript",
+      "ext": "ts",
+      "loc": 83,
+      "complexity": 9,
+      "imports": [
+        "src/lib/supabaseClient.ts",
+        "src/types/database.types.ts"
+      ]
+    },
+    {
+      "id": "src/services/pedagogicalService.ts",
+      "name": "pedagogicalService.ts",
+      "folder": "src/services",
+      "language": "typescript",
+      "ext": "ts",
+      "loc": 357,
+      "complexity": 40,
+      "imports": [
+        "src/data/semedCalendar2026.ts",
+        "src/data/simulatedSchoolData.ts",
+        "src/lib/supabaseClient.ts",
+        "src/lib/utils.ts",
+        "src/types/database.types.ts"
+      ]
+    },
+    {
+      "id": "src/services/storageService.ts",
+      "name": "storageService.ts",
+      "folder": "src/services",
+      "language": "typescript",
+      "ext": "ts",
+      "loc": 66,
+      "complexity": 6,
+      "imports": [
+        "src/lib/supabaseClient.ts"
+      ]
+    },
+    {
+      "id": "src/services/teacherCalendarService.ts",
+      "name": "teacherCalendarService.ts",
+      "folder": "src/services",
+      "language": "typescript",
+      "ext": "ts",
+      "loc": 210,
+      "complexity": 18,
+      "imports": [
+        "src/lib/supabaseClient.ts"
+      ]
+    },
+    {
+      "id": "src/types/database.types.ts",
+      "name": "database.types.ts",
+      "folder": "src/types",
+      "language": "typescript",
+      "ext": "ts",
+      "loc": 132,
+      "complexity": 1,
+      "imports": []
+    },
+    {
+      "id": "src/vite-env.d.ts",
+      "name": "vite-env.d.ts",
+      "folder": "src",
+      "language": "typescript",
+      "ext": "ts",
+      "loc": 1,
+      "complexity": 1,
+      "imports": []
+    }
+  ]
+}

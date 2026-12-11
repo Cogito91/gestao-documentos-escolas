@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-11T01:00:00Z",
+  "reversa": {
+    "version": "1.3.6"
+  },
+  "projectName": "gestao-documentos-escolas",
+  "interview": {
+    "readerProfile": "stakeholder",
+    "depth": "full",
+    "visualStyle": "premium"
+  },
+  "seed": {
+    "hash": "sha256:ac80c99611aed0fc22afda26a9b0038bac271b4ee6efd5d4e9ff524f22653821",
+    "source": "project_name",
+    "explicitOverride": null
+  },
+  "knowledgeSources": {
+    "soul": false,
+    "chronicle": false,
+    "topology": false,
+    "sddSpecs": [
+      "autenticacao-e-aprovacao",
+      "calendario-escolar-e-professor",
+      "curriculo-e-disciplinas",
+      "diario-de-bordo",
+      "gestao-de-documentos",
+      "mapeamento-de-salas",
+      "mensagens-notificacoes-aniversarios",
+      "painel-pedagoga-e-professores",
+      "painel-professor",
+      "plataforma-supabase-e-pwa"
+    ],
+    "sourceCode": true
+  },
+  "pagesPlanned": [
+    "index.html",
+    "arquitetura.html",
+    "modulos.html",
+    "metricas.html",
+    "glossario.html",
+    "deck.html",
+    "features/autenticacao-e-aprovacao.html",
+    "features/calendario-escolar-e-professor.html",
+    "features/curriculo-e-disciplinas.html",
+    "features/diario-de-bordo.html",
+    "features/gestao-de-documentos.html",
+    "features/mapeamento-de-salas.html",
+    "features/mensagens-notificacoes-aniversarios.html",
+    "features/painel-pedagoga-e-professores.html",
+    "features/painel-professor.html",
+    "features/plataforma-supabase-e-pwa.html"
+  ],
+  "pagesOmitted": [
+    {
+      "page": "topologia.html",
+      "reason": "topology not detected"
+    },
+    {
+      "page": "timeline.html",
+      "reason": "chronicle.md not found"
+    }
+  ]
+}

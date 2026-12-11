@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="reversa-category" content="diagram" />
+  <meta name="reversa-producer-agent" content="reversa-docs-storyteller" />
+  <meta name="reversa-template" content="feature" />
+  <meta name="reversa-generated-at" content="2026-12-11T01:00:00Z" />
+  <title>Plataforma Supabase, PWA e Infraestrutura (`plataforma-supabase-e-pwa`) — gestao-documentos-escolas</title>
+  <link rel="stylesheet" href="../assets/css/style.css" />
+  
+</head>
+<body data-page-id="feature-plataforma-supabase-e-pwa">
+  <header class="topbar">
+    <a class="brand" href="../index.html">
+      <svg class="seal-mini" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32"><defs><radialGradient id="g_32" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#1e1b4b"/><stop offset="100%" stop-color="#0f172a"/></radialGradient></defs><rect width="32" height="32" rx="6" fill="url(#g_32)"/><circle cx="16" cy="16" r="5" fill="none" stroke="#6366f1" stroke-width="2" stroke-dasharray="29 18" transform="rotate(242 16 16)" opacity="0.85"/><circle cx="16" cy="16" r="8" fill="none" stroke="#3b82f6" stroke-width="2" stroke-dasharray="26 15" transform="rotate(180 16 16)" opacity="0.85"/><circle cx="16" cy="16" r="10" fill="none" stroke="#10b981" stroke-width="2" stroke-dasharray="20 10" transform="rotate(283 16 16)" opacity="0.85"/><circle cx="16" cy="16" r="13" fill="none" stroke="#8b5cf6" stroke-width="2" stroke-dasharray="24 10" transform="rotate(211 16 16)" opacity="0.85"/><polygon points="19.5,14.0 19.5,18.0 16.0,20.0 12.5,18.0 12.5,14.0 16.0,12.0" fill="rgba(99,102,241,0.18)" stroke="#818cf8" stroke-width="2"/><circle cx="16" cy="16" r="3" fill="#34d399"/></svg>
+      <span>gestao-documentos-escolas</span>
+    </a>
+    <nav class="reversa-doc-nav">
+      <a href="../index.html" data-page-id="index">Início</a>
+<a href="../arquitetura.html" data-page-id="arquitetura">Arquitetura 3D</a>
+<a href="../modulos.html" data-page-id="modulos">Mapa 2D</a>
+<a href="../metricas.html" data-page-id="metricas">Métricas</a>
+<a href="../glossario.html" data-page-id="glossario">Glossário</a>
+<a href="../deck.html" data-page-id="deck">Apresentação</a>
+    </nav>
+  </header>
+  
+    <div class="container">
+      <div style="margin-bottom:16px"><a href="../index.html" class="btn btn-outline">← Voltar ao Início</a></div>
+      <details class="card" style="margin-bottom:14px" open><summary style="font-weight:700;font-size:16px;cursor:pointer">Requisitos</summary><div class="md-content" style="margin-top:14px"><h1>Plataforma Supabase, PWA e Infraestrutura (`plataforma-supabase-e-pwa`)</h1>
+<h2>Visão Geral</h2>
+<p>Fornece a camada fundacional da aplicação: orquestração principal em <code>App.tsx</code>, cliente <code>supabaseClient</code>, serialização/normalização de metadados em <code>utils.ts</code>, Service Worker offline-first (<code>public/sw.js</code>), layout (<code>Navbar</code>), ditado por voz (<code>VoiceDictationButton</code>) e ferramenta de anotação/deploy <code>GodModeOverlay</code>. 🟢</p>
+<h2>Responsabilidades</h2>
+<ul>
+<li>Orquestrar carregamento de dados reais/simulados, preview mobile e restauração de modais com suporte ao botão Voltar (`App.tsx`). 🟢</li>
+<li>Inicializar cliente Supabase com `persistSession` e `autoRefreshToken` (`supabaseClient.ts`). 🟢</li>
+<li>Serializar e normalizar metadados de categorias e documentos (`utils.ts`). 🟢</li>
+<li>Gerenciar cache PWA (`sw.js`), detecção de novos deploys em produção com alerta sonoro e anotações visuais (`GodModeOverlay`). 🟢</li>
+</ul>
+<h2>Regras de Negócio</h2>
+<ul>
+<li>Botão Voltar (`popstate`) fecha modais abertos antes de sair da página (`App.tsx:102-116`). 🟢</li>
+<li>Service Worker usa Network-first para navegação HTML e Cache-first para assets estáticos (`sw.js:32-61`). 🟢</li>
+<li>Em produção, `GodModeOverlay` verifica o `&lt;script type=&quot;module&quot;&gt;` publicado; se mudar, toca acorde sonoro e recarrega a página (`GodModeOverlay.tsx:99-121`). 🟢</li>
+</ul>
+<h2>Requisitos Funcionais</h2>
+<table><thead><tr><th>ID</th><th>Requisito</th><th>Prioridade</th><th>Critério de Aceite</th></tr></thead><tbody>
+<tr><td>RF-01</td><td>Orquestração de estado global e modais com histórico</td><td>Must</td><td>Modais restauram em reload e fecham no botão Voltar 🟢</td></tr>
+<tr><td>RF-02</td><td>Normalização de tags `[EXIGE_EVIDENCIA]`, `[BIMESTRE:]`, `[EVIDENCIAS:]`, `[TIPO_ESPECIAL:]`</td><td>Must</td><td>Campos tipados reconstruídos sem perda de dados 🟢</td></tr>
+<tr><td>RF-03</td><td>Cache offline-first via Service Worker</td><td>Should</td><td>App abre em fallback de cache quando offline 🟢</td></tr>
+<tr><td>RF-04</td><td>Auto-reload com som ao detectar novo deploy em produção</td><td>Could</td><td>Toca acorde e recarrega quando hash do bundle muda 🟢</td></tr>
+</tbody></table>
+<h2>Critérios de Aceitação</h2>
+<pre><code>
+Dado que um modal está aberto no App.tsx
+Quando o usuário pressiona o botão Voltar do navegador/celular
+Então o modal é fechado sem fechar ou sair do aplicativo.
+</code></pre>
+<h2>Rastreabilidade de Código</h2>
+<ul>
+<li>`src/App.tsx`, `src/lib/supabaseClient.ts`, `src/lib/utils.ts`, `src/components/dev/GodModeOverlay.tsx`, `src/components/layout/Navbar.tsx`, `src/components/common/*`, `public/sw.js` 🟢</li>
+</ul></div></details><details class="card" style="margin-bottom:14px" ><summary style="font-weight:700;font-size:16px;cursor:pointer">Design Técnico</summary><div class="md-content" style="margin-top:14px"><h1>Plataforma Supabase, PWA e Infraestrutura, Design Técnico</h1>
+<h2>Interface</h2>
+<ul>
+<li>`supabase` (`supabaseClient.ts:10`): instância singleton `createClient`. 🟢</li>
+<li>`utils.ts`: `formatDeadlineLabel`, `encodeCategoryDescription`, `normalizeCategory`, `encodeDocumentDescription`, `encodeSpecialDocumentDescription`, `normalizeDocument`, `formatAbsenceDateLabel`. 🟢</li>
+<li>`GodModeOverlay` (`GodModeOverlay.tsx:27`): captura de tela (`modern-screenshot` / `html2canvas`), gravação de vídeo+áudio (`MediaRecorder`) e polling de deploy. 🟢</li>
+</ul>
+<h2>Fluxo Principal</h2>
+<p>1. <code>MainApp</code> verifica <code>user</code> e <code>simulationMode</code>; carrega categorias, documentos, eventos, aniversários, notificações e horários. 🟢</p>
+<p>2. Sincroniza <code>app_active_modal</code> com <code>sessionStorage</code> e <code>window.history.pushState</code>. 🟢</p>
+<p>3. <code>sw.js</code> intercepta requisições <code>GET</code> da mesma origem para cache offline. 🟢</p></div></details><details class="card" style="margin-bottom:14px" ><summary style="font-weight:700;font-size:16px;cursor:pointer">Tarefas</summary><div class="md-content" style="margin-top:14px"><h1>Plataforma Supabase, PWA e Infraestrutura, Tarefas de Implementação</h1>
+<h2>Tarefas</h2>
+<ul>
+<li>[ ] T-01, Configurar `supabaseClient` e utilitários de serialização em `utils.ts`</li>
+<li>Origem no legado: `src/lib/supabaseClient.ts`, `src/lib/utils.ts` | Critério de pronto: Encode/decode de tags preserva texto original | Confiança: 🟢</li>
+<li>[ ] T-02, Implementar `MainApp` (`App.tsx`) com orquestração de dados, preview mobile e `popstate`</li>
+<li>Origem no legado: `src/App.tsx:44-609` | Critério de pronto: Alternância entre modo real e simulação funciona sem vazamento de estado | Confiança: 🟢</li>
+<li>[ ] T-03, Configurar `public/sw.js`, `manifest.webmanifest` e `GodModeOverlay`</li>
+<li>Origem no legado: `public/sw.js`, `src/components/dev/GodModeOverlay.tsx` | Critério de pronto: Cache PWA e detecção de deploy operacionais | Confiança: 🟢</li>
+</ul>
+<h2>Tarefas de Teste</h2>
+<ul>
+<li>[ ] TT-01, Testar round-trip de `encodeSpecialDocumentDescription` + `normalizeDocument`</li>
+<li>[ ] TT-02, Testar `normalizeCategory` com e sem tags `[BIMESTRE:]` e `[EXIGE_EVIDENCIA]`</li>
+</ul></div></details><details class="card" style="margin-bottom:14px" ><summary style="font-weight:700;font-size:16px;cursor:pointer">Casos Extremos</summary><div class="md-content" style="margin-top:14px"><h1>Plataforma Supabase, PWA e Infraestrutura, Casos Extremos</h1>
+<ul>
+<li><strong>EC-01 — JSON malformado em `[TIPO_ESPECIAL:...]` ou `[EVIDENCIAS:...]`:</strong> `normalizeDocument` envolve `JSON.parse` em `try/catch`, removendo a tag quebrada sem quebrar a renderização do documento (`utils.ts:157-174`). 🟢</li>
+<li><strong>EC-02 — Navegador bloqueia som de novo deploy:</strong> `playDeployChime` desbloqueia o `AudioContext` no primeiro `pointerdown` e silencia erros de autoplay (`GodModeOverlay.tsx:50-97`). 🟢</li>
+</ul></div></details>
+    </div>
+    
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/nav.js"></script>
+</body>
+</html>

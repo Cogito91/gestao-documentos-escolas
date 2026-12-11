@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="reversa-category" content="diagram" />
+  <meta name="reversa-producer-agent" content="reversa-docs-storyteller" />
+  <meta name="reversa-template" content="feature" />
+  <meta name="reversa-generated-at" content="2026-12-11T01:00:00Z" />
+  <title>Gestão de Documentos (`gestao-de-documentos`) — gestao-documentos-escolas</title>
+  <link rel="stylesheet" href="../assets/css/style.css" />
+  
+</head>
+<body data-page-id="feature-gestao-de-documentos">
+  <header class="topbar">
+    <a class="brand" href="../index.html">
+      <svg class="seal-mini" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32"><defs><radialGradient id="g_32" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#1e1b4b"/><stop offset="100%" stop-color="#0f172a"/></radialGradient></defs><rect width="32" height="32" rx="6" fill="url(#g_32)"/><circle cx="16" cy="16" r="5" fill="none" stroke="#6366f1" stroke-width="2" stroke-dasharray="29 18" transform="rotate(242 16 16)" opacity="0.85"/><circle cx="16" cy="16" r="8" fill="none" stroke="#3b82f6" stroke-width="2" stroke-dasharray="26 15" transform="rotate(180 16 16)" opacity="0.85"/><circle cx="16" cy="16" r="10" fill="none" stroke="#10b981" stroke-width="2" stroke-dasharray="20 10" transform="rotate(283 16 16)" opacity="0.85"/><circle cx="16" cy="16" r="13" fill="none" stroke="#8b5cf6" stroke-width="2" stroke-dasharray="24 10" transform="rotate(211 16 16)" opacity="0.85"/><polygon points="19.5,14.0 19.5,18.0 16.0,20.0 12.5,18.0 12.5,14.0 16.0,12.0" fill="rgba(99,102,241,0.18)" stroke="#818cf8" stroke-width="2"/><circle cx="16" cy="16" r="3" fill="#34d399"/></svg>
+      <span>gestao-documentos-escolas</span>
+    </a>
+    <nav class="reversa-doc-nav">
+      <a href="../index.html" data-page-id="index">Início</a>
+<a href="../arquitetura.html" data-page-id="arquitetura">Arquitetura 3D</a>
+<a href="../modulos.html" data-page-id="modulos">Mapa 2D</a>
+<a href="../metricas.html" data-page-id="metricas">Métricas</a>
+<a href="../glossario.html" data-page-id="glossario">Glossário</a>
+<a href="../deck.html" data-page-id="deck">Apresentação</a>
+    </nav>
+  </header>
+  
+    <div class="container">
+      <div style="margin-bottom:16px"><a href="../index.html" class="btn btn-outline">← Voltar ao Início</a></div>
+      <details class="card" style="margin-bottom:14px" open><summary style="font-weight:700;font-size:16px;cursor:pointer">Requisitos</summary><div class="md-content" style="margin-top:14px"><h1>Gestão de Documentos (`gestao-de-documentos`)</h1>
+<h2>Visão Geral</h2>
+<p>Gerencia o ciclo completo de documentos escolares enviados pelos professores (regulares, atividades emergenciais, atestados/declarações e ocorrências disciplinares), incluindo upload no Supabase Storage, pastas personalizadas, revisão com parecer pedagógico pela Pedagoga e notificações automáticas. 🟢</p>
+<h2>Responsabilidades</h2>
+<ul>
+<li>Realizar upload de arquivos e evidências para o bucket `school-documents` com URLs assinadas de 1 ano (`storageService`). 🟢</li>
+<li>Criar, listar, atualizar (reenvio) e excluir documentos na tabela `documents` (`documentService`). 🟢</li>
+<li>Permitir criação de pastas personalizadas (`custom_folders`) pelos professores. 🟢</li>
+<li>Permitir que a Pedagoga aprove ou devolva documentos com parecer obrigatório e pré-visualização inline de imagens e PDFs (`ReviewModal`). 🟢</li>
+<li>Suportar fluxos especiais: Atividades Emergenciais, Atestados (`SpecialDocumentModal`) e Ocorrências (`OccurrenceModal`). 🟢</li>
+</ul>
+<h2>Regras de Negócio</h2>
+<ul>
+<li>Tamanho máximo por arquivo: <strong>10 MB</strong>; extensões aceitas no upload regular: `.pdf`, `.doc`, `.docx`, `.xls`, `.xlsx`, `.png`, `.jpg`, `.jpeg`, `.webp` (`UploadModal.tsx:122-134`). 🟢</li>
+<li>Categorias com `requires_evidence = true` exigem ao menos 1 arquivo de evidência em novos envios (`UploadModal.tsx:163`). 🟢</li>
+<li>Todo documento novo ou atualizado inicia/retorna com `status = &#x27;pendente&#x27;` (`documentService.ts:115,236`). 🟢</li>
+<li>Devolução pela Pedagoga exige `feedback` preenchido (`ReviewModal.tsx:39`). 🟢</li>
+<li>Ocorrências não fazem upload físico; registram `file_url = &#x27;ocorrencia://registro-interno&#x27;` (`OccurrenceModal.tsx:177`). 🟢</li>
+<li>Metadados de bimestre, evidências e tipos especiais são serializados em `description` (`utils.ts:76-180`). 🟢</li>
+</ul>
+<h2>Requisitos Funcionais</h2>
+<table><thead><tr><th>ID</th><th>Requisito</th><th>Prioridade</th><th>Critério de Aceite</th></tr></thead><tbody>
+<tr><td>RF-01</td><td>Upload de documento regular com rascunho automático</td><td>Must</td><td>Arquivo salvo no Storage e linha criada em `documents` com status `&#x27;pendente&#x27;` 🟢</td></tr>
+<tr><td>RF-02</td><td>Revisão pedagógica (aprovar ou devolver com parecer)</td><td>Must</td><td>Status atualizado e notificação criada para o professor 🟢</td></tr>
+<tr><td>RF-03</td><td>Pré-visualização de imagem e PDF no `ReviewModal`</td><td>Should</td><td>Imagem inline e PDF em `iframe` (desktop) ou card (mobile) 🟢</td></tr>
+<tr><td>RF-04</td><td>Envio de Atividade Emergencial e Atestado com datas/períodos</td><td>Should</td><td>Título gerado automaticamente e metadados em `[TIPO_ESPECIAL:...]` 🟢</td></tr>
+<tr><td>RF-05</td><td>Registro de Ocorrência disciplinar com ditado por voz</td><td>Should</td><td>Registro salvo sem arquivo físico e visível na aba Ocorrências 🟢</td></tr>
+</tbody></table>
+<h2>Requisitos Não Funcionais</h2>
+<table><thead><tr><th>Tipo</th><th>Requisito inferido</th><th>Evidência no código</th><th>Confiança</th></tr></thead><tbody>
+<tr><td>Segurança</td><td>URLs assinadas de 1 ano no Storage e isolamento RLS por `teacher_id`</td><td>`storageService.ts:30-32`, `supabase_setup.sql:218-248`</td><td>🟢</td></tr>
+<tr><td>Usabilidade</td><td>Salvamento automático de rascunho em `sessionStorage` (`upload_modal_draft_v2`)</td><td>`UploadModal.tsx:101-111`</td><td>🟢</td></tr>
+</tbody></table>
+<h2>Critérios de Aceitação</h2>
+<pre><code>
+Dado que o professor seleciona um arquivo PDF &lt;= 10 MB e preenche o título
+Quando envia o formulário no UploadModal
+Então o arquivo é enviado ao bucket &quot;school-documents&quot; e o documento é criado com status &quot;pendente&quot;.
+
+Dado que a Pedagoga clica em &quot;Devolver com Ajustes&quot; sem preencher o parecer
+Quando confirma a ação no ReviewModal
+Então o sistema bloqueia o envio e solicita a descrição do motivo da devolução.
+</code></pre>
+<h2>Prioridade (MoSCoW)</h2>
+<table><thead><tr><th>Requisito</th><th>MoSCoW</th><th>Justificativa</th></tr></thead><tbody>
+<tr><td>RF-01 Upload e criação de documento</td><td>Must</td><td>Função central da plataforma 🟢</td></tr>
+<tr><td>RF-02 Revisão pedagógica</td><td>Must</td><td>Fluxo principal de aprovação escolar 🟢</td></tr>
+<tr><td>RF-03 Pré-visualização no ReviewModal</td><td>Should</td><td>Agiliza conferência sem download obrigatório 🟢</td></tr>
+<tr><td>RF-04 / RF-05 Especiais e Ocorrências</td><td>Should</td><td>Atendem rotinas pedagógicas complementares 🟢</td></tr>
+</tbody></table>
+<h2>Rastreabilidade de Código</h2>
+<table><thead><tr><th>Arquivo</th><th>Função / Classe</th><th>Cobertura</th></tr></thead><tbody>
+<tr><td>`src/services/documentService.ts`</td><td>`documentService`</td><td>🟢</td></tr>
+<tr><td>`src/services/storageService.ts`</td><td>`storageService`</td><td>🟢</td></tr>
+<tr><td>`src/components/documents/UploadModal.tsx`</td><td>`UploadModal`</td><td>🟢</td></tr>
+<tr><td>`src/components/documents/ReviewModal.tsx`</td><td>`ReviewModal`</td><td>🟢</td></tr>
+<tr><td>`src/components/documents/SpecialDocumentModal.tsx`</td><td>`SpecialDocumentModal`</td><td>🟢</td></tr>
+<tr><td>`src/components/documents/OccurrenceModal.tsx`</td><td>`OccurrenceModal`</td><td>🟢</td></tr>
+<tr><td>`src/components/documents/DocumentThumbnail.tsx`</td><td>`DocumentThumbnail`</td><td>🟢</td></tr>
+</tbody></table></div></details><details class="card" style="margin-bottom:14px" ><summary style="font-weight:700;font-size:16px;cursor:pointer">Design Técnico</summary><div class="md-content" style="margin-top:14px"><h1>Gestão de Documentos, Design Técnico</h1>
+<h2>Interface</h2>
+<table><thead><tr><th>Símbolo</th><th>Assinatura</th><th>Retorno</th><th>Observação</th></tr></thead><tbody>
+<tr><td>`storageService.uploadDocumentFile`</td><td>`(userId: string, file: File)`</td><td>`Promise&lt;{ path: string; publicUrl: string }&gt;`</td><td>Sanitiza nome, sobe no bucket `school-documents`, gera Signed URL 1 ano 🟢</td></tr>
+<tr><td>`documentService.getDocuments`</td><td>`(filters?)`</td><td>`Promise&lt;SchoolDocument[]&gt;`</td><td>Join com `teacher`, `category`, `folder`, `reviewer` + `normalizeDocument` 🟢</td></tr>
+<tr><td>`documentService.createDocument`</td><td>`(doc)`</td><td>`Promise&lt;SchoolDocument&gt;`</td><td>Insere com `status: &#x27;pendente&#x27;` (ou `sim_uploaded_documents_v1`) 🟢</td></tr>
+<tr><td>`documentService.reviewDocument`</td><td>`(documentId, reviewerId, status, feedback?)`</td><td>`Promise&lt;SchoolDocument&gt;`</td><td>Atualiza revisão e feedback 🟢</td></tr>
+<tr><td>`documentService.updateDocument`</td><td>`(documentId, updates)`</td><td>`Promise&lt;SchoolDocument&gt;`</td><td>Atualiza e reseta `status: &#x27;pendente&#x27;` 🟢</td></tr>
+<tr><td>`documentService.deleteDocument`</td><td>`(documentId)`</td><td>`Promise&lt;void&gt;`</td><td>Exclui documento pendente 🟢</td></tr>
+</tbody></table>
+<h2>Fluxo Principal</h2>
+<p>1. No <code>UploadModal</code>, professor escolhe arquivo, categoria, pasta e bimestre; <code>storageService</code> faz upload e retorna <code>publicUrl</code>. 🟢</p>
+<p>2. <code>encodeDocumentDescription</code> anexa <code>[bimestre]</code> e <code>[EVIDENCIAS:JSON]</code> à descrição e <code>documentService.createDocument</code> grava na tabela <code>documents</code>. 🟢</p>
+<p>3. Na coordenação, <code>ReviewModal</code> exibe metadados, preview (imagem/<code>iframe</code> PDF) e botões <strong>Devolver com Ajustes</strong> / <strong>Aprovar Documento</strong>. 🟢</p>
+<p>4. Ao confirmar revisão, <code>documentService.reviewDocument</code> persiste e <code>notificationService.createNotification</code> notifica o professor. 🟢</p>
+<h2>Fluxos Alternativos</h2>
+<ul>
+<li>**Modo Simulação (`sim-*`):** `storageService` retorna `URL.createObjectURL(file)` e `documentService` persiste em `localStorage` (`sim_uploaded_documents_v1` e `sim_reviewed_documents_v1`). 🟢</li>
+<li><strong>PDF externo / mobile no `ReviewModal`:</strong> Quando não é embeddable ou em telas `&lt; sm`, exibe card clicável para abrir em nova aba (`ReviewModal.tsx:178-211`). 🟢</li>
+</ul>
+<h2>Dependências</h2>
+<ul>
+<li>`supabaseClient`, `utils.ts` (`normalizeDocument`, `encodeDocumentDescription`, `encodeSpecialDocumentDescription`), `notificationService`. 🟢</li>
+</ul>
+<h2>Riscos e Lacunas</h2>
+<ul>
+<li>🟡 URLs assinadas de 1 ano expirarão após 365 dias se o documento não for reassinado via `storageService.getDownloadUrl()`.</li>
+</ul></div></details><details class="card" style="margin-bottom:14px" ><summary style="font-weight:700;font-size:16px;cursor:pointer">Tarefas</summary><div class="md-content" style="margin-top:14px"><h1>Gestão de Documentos, Tarefas de Implementação</h1>
+<h2>Pré-requisitos</h2>
+<ul>
+<li>[ ] Bucket `school-documents` criado no Supabase Storage com políticas RLS (`fix_storage_and_profiles_rls.sql`).</li>
+<li>[ ] Tabelas `documents`, `document_categories` e `custom_folders` criadas.</li>
+</ul>
+<h2>Tarefas</h2>
+<ul>
+<li>[ ] T-01, Implementar `storageService` com sanitização de arquivo e Signed URLs</li>
+<li>Origem no legado: `src/services/storageService.ts:5-66`</li>
+<li>Critério de pronto: Upload funciona para usuário real e retorna ObjectURL em simulação</li>
+<li>Confiança: 🟢</li>
+<li>[ ] T-02, Implementar `documentService` (CRUD + `reviewDocument` + `createFolder`)</li>
+<li>Origem no legado: `src/services/documentService.ts:5-270`</li>
+<li>Critério de pronto: Joins retornam normalizados via `normalizeDocument`</li>
+<li>Confiança: 🟢</li>
+<li>[ ] T-03, Construir `UploadModal` com validação de extensão/10 MB, evidências e rascunho em `sessionStorage`</li>
+<li>Origem no legado: `src/components/documents/UploadModal.tsx:35-465`</li>
+<li>Critério de pronto: Bloqueia formatos inválidos, &gt;10 MB e ausência de evidências quando exigido</li>
+<li>Confiança: 🟢</li>
+<li>[ ] T-04, Construir `ReviewModal`, `SpecialDocumentModal`, `OccurrenceModal` e `DocumentThumbnail`</li>
+<li>Origem no legado: `src/components/documents/`</li>
+<li>Critério de pronto: Fluxos de aprovação, devolução, emergencial, atestado e ocorrência operacionais</li>
+<li>Confiança: 🟢</li>
+</ul>
+<h2>Tarefas de Teste</h2>
+<ul>
+<li>[ ] TT-01, Testar upload regular + revisão com aprovação e devolução</li>
+<li>[ ] TT-02, Testar rejeição de arquivo &gt; 10 MB e devolução sem parecer</li>
+</ul></div></details><details class="card" style="margin-bottom:14px" ><summary style="font-weight:700;font-size:16px;cursor:pointer">Casos Extremos</summary><div class="md-content" style="margin-top:14px"><h1>Gestão de Documentos, Casos Extremos (Edge Cases)</h1>
+<ul>
+<li><strong>EC-01 — Arquivo acima de 10 MB ou extensão não suportada:</strong> Rejeitado imediatamente no `handleMainFileChange` com limpeza do input (`UploadModal.tsx:122-134`). 🟢</li>
+<li><strong>EC-02 — PDF em navegador mobile que bloqueia `&lt;iframe&gt;`:</strong> `ReviewModal` oculta o `iframe` em `&lt; sm` e exibe card dedicado de toque para abrir o PDF externamente (`ReviewModal.tsx:184-210`). 🟢</li>
+<li><strong>EC-03 — Falha de notificação após salvar revisão:</strong> O `try/catch` interno no `ReviewModal` registra `console.warn` mas mantém a revisão concluída (`ReviewModal.tsx:59-68`). 🟢</li>
+<li><strong>EC-04 — Erro ao gerar Signed URL no Storage:</strong> `storageService` faz fallback automático para `getPublicUrl(filePath)` (`storageService.ts:34-39`). 🟢</li>
+</ul></div></details>
+    </div>
+    
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/nav.js"></script>
+</body>
+</html>

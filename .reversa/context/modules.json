@@ -1,0 +1,324 @@
+{
+  "generated_at": "2026-12-10T23:56:00Z",
+  "modules": [
+    {
+      "name": "auth",
+      "path": "src/components/auth",
+      "purpose": "Autenticação, auto-cadastro com código de convite, aprovação de docentes e modo simulação",
+      "primary_files": [
+        "src/contexts/AuthContext.tsx",
+        "src/services/authService.ts",
+        "src/components/auth/AuthModal.tsx",
+        "src/components/auth/PendingApprovalScreen.tsx"
+      ],
+      "functions": [
+        { "name": "fetchProfile", "file": "src/contexts/AuthContext.tsx", "params": ["userId: string"], "returns": "Promise<void>", "confidence": "confirmed" },
+        { "name": "signIn", "file": "src/services/authService.ts", "params": ["email: string", "password: string"], "returns": "Promise<any>", "confidence": "confirmed" },
+        { "name": "signUp", "file": "src/services/authService.ts", "params": ["email: string", "password: string", "fullName: string", "role?: UserRole"], "returns": "Promise<any>", "confidence": "confirmed" },
+        { "name": "updateTeacherProfile", "file": "src/services/authService.ts", "params": ["teacherId: string", "updates: Partial<Profile>"], "returns": "Promise<void>", "confidence": "confirmed" },
+        { "name": "getSchoolInviteCode", "file": "src/services/authService.ts", "params": [], "returns": "Promise<string>", "confidence": "confirmed" }
+      ],
+      "entities": [
+        {
+          "name": "Profile",
+          "fields": [
+            { "name": "id", "type": "string", "required": true },
+            { "name": "full_name", "type": "string", "required": true },
+            { "name": "email", "type": "string", "required": true },
+            { "name": "role", "type": "UserRole", "required": true },
+            { "name": "is_active", "type": "boolean", "required": true }
+          ],
+          "confidence": "confirmed"
+        }
+      ],
+      "business_rules": [
+        { "description": "Auto-cadastro sempre força role='professor' e is_active=false aguardando aprovação", "location": "src/services/authService.ts:75,99", "confidence": "confirmed" },
+        { "description": "Senha mínima de 8 caracteres no cadastro", "location": "src/components/auth/AuthModal.tsx:89", "confidence": "confirmed" }
+      ],
+      "dependencies": ["platform"],
+      "algorithms": ["Resiliência de update por remoção iterativa de colunas ausentes", "Cálculo de força de senha em 4 critérios"],
+      "complexity": "medium"
+    },
+    {
+      "name": "documents",
+      "path": "src/components/documents",
+      "purpose": "Upload, revisão pedagógica, aprovação/devolução, documentos especiais e ocorrências",
+      "primary_files": [
+        "src/services/documentService.ts",
+        "src/services/storageService.ts",
+        "src/components/documents/UploadModal.tsx",
+        "src/components/documents/ReviewModal.tsx",
+        "src/components/documents/SpecialDocumentModal.tsx",
+        "src/components/documents/OccurrenceModal.tsx",
+        "src/components/documents/DocumentThumbnail.tsx"
+      ],
+      "functions": [
+        { "name": "uploadDocumentFile", "file": "src/services/storageService.ts", "params": ["userId: string", "file: File"], "returns": "Promise<{ path: string; publicUrl: string }>", "confidence": "confirmed" },
+        { "name": "getDocuments", "file": "src/services/documentService.ts", "params": ["filters?"], "returns": "Promise<SchoolDocument[]>", "confidence": "confirmed" },
+        { "name": "createDocument", "file": "src/services/documentService.ts", "params": ["doc"], "returns": "Promise<SchoolDocument>", "confidence": "confirmed" },
+        { "name": "reviewDocument", "file": "src/services/documentService.ts", "params": ["documentId: string", "reviewerId: string", "status: 'aprovado' | 'devolvido'", "feedback?: string"], "returns": "Promise<SchoolDocument>", "confidence": "confirmed" }
+      ],
+      "entities": [
+        {
+          "name": "SchoolDocument",
+          "fields": [
+            { "name": "id", "type": "string", "required": true },
+            { "name": "teacher_id", "type": "string", "required": true },
+            { "name": "title", "type": "string", "required": true },
+            { "name": "status", "type": "DocumentStatus", "required": true }
+          ],
+          "confidence": "confirmed"
+        }
+      ],
+      "business_rules": [
+        { "description": "Tamanho máximo de arquivo de 10 MB", "location": "src/components/documents/UploadModal.tsx:130", "confidence": "confirmed" },
+        { "description": "Devolução exige parecer pedagógico obrigatório", "location": "src/components/documents/ReviewModal.tsx:39", "confidence": "confirmed" }
+      ],
+      "dependencies": ["platform", "messages"],
+      "algorithms": ["Codificação de metadados em description via tags JSON"],
+      "complexity": "high"
+    },
+    {
+      "name": "pedagoga",
+      "path": "src/components/pedagoga",
+      "purpose": "Supervisão pedagógica, matriz de entregas, inadimplentes, professores, horários e prazos",
+      "primary_files": [
+        "src/components/dashboard/PedagogaDashboard.tsx",
+        "src/components/pedagoga/SettingsModal.tsx",
+        "src/components/pedagoga/TeacherManagerModal.tsx",
+        "src/services/pedagogicalService.ts"
+      ],
+      "functions": [
+        { "name": "getDocBimestre", "file": "src/components/dashboard/PedagogaDashboard.tsx", "params": ["doc: SchoolDocument"], "returns": "string", "confidence": "confirmed" },
+        { "name": "createCategory", "file": "src/services/pedagogicalService.ts", "params": ["category"], "returns": "Promise<DocumentCategory>", "confidence": "confirmed" },
+        { "name": "getTeacherSchedules", "file": "src/services/pedagogicalService.ts", "params": ["teacherId?: string"], "returns": "Promise<TeacherSchedule[]>", "confidence": "confirmed" },
+        { "name": "getSchoolEvents", "file": "src/services/pedagogicalService.ts", "params": [], "returns": "Promise<SchoolEvent[]>", "confidence": "confirmed" }
+      ],
+      "entities": [
+        {
+          "name": "TeacherSchedule",
+          "fields": [
+            { "name": "id", "type": "string", "required": true },
+            { "name": "teacher_id", "type": "string", "required": true },
+            { "name": "day_of_week", "type": "number", "required": true },
+            { "name": "period", "type": "number", "required": true },
+            { "name": "class_name", "type": "string", "required": true }
+          ],
+          "confidence": "confirmed"
+        }
+      ],
+      "business_rules": [
+        { "description": "Inferência automática de bimestre pelo mês de envio", "location": "src/components/dashboard/PedagogaDashboard.tsx:110-115", "confidence": "confirmed" },
+        { "description": "Deduplicação de eventos escolares + SEMED por data e título", "location": "src/services/pedagogicalService.ts:261-267", "confidence": "confirmed" }
+      ],
+      "dependencies": ["auth", "documents", "classroom", "messages", "curriculum", "platform"],
+      "algorithms": ["Cálculo de inadimplência por bimestre", "Mesclagem e deduplicação de eventos"],
+      "complexity": "high"
+    },
+    {
+      "name": "professor",
+      "path": "src/components/dashboard",
+      "purpose": "Painel do professor com progresso por bimestre, pastas, ocorrências, horários e gamificação",
+      "primary_files": [
+        "src/components/dashboard/ProfessorDashboard.tsx"
+      ],
+      "functions": [
+        { "name": "loadScheduledActivities", "file": "src/components/dashboard/ProfessorDashboard.tsx", "params": [], "returns": "void", "confidence": "confirmed" }
+      ],
+      "entities": [],
+      "business_rules": [
+        { "description": "Celebração sonora e visual dispara ao completar 100% das categorias do bimestre", "location": "src/components/dashboard/ProfessorDashboard.tsx:300-365", "confidence": "confirmed" },
+        { "description": "Polling de alarmes do diário a cada 20 segundos", "location": "src/components/dashboard/ProfessorDashboard.tsx:232", "confidence": "confirmed" }
+      ],
+      "dependencies": ["documents", "calendar", "diary", "curriculum", "classroom", "messages", "platform"],
+      "algorithms": ["Síntese de acorde de celebração via Web Audio API"],
+      "complexity": "high"
+    },
+    {
+      "name": "calendar",
+      "path": "src/components/calendar",
+      "purpose": "Calendário escolar oficial SEMED e calendário interativo do professor com desenho e zoom",
+      "primary_files": [
+        "src/services/teacherCalendarService.ts",
+        "src/components/calendar/SchoolCalendarModal.tsx",
+        "src/components/calendar/TeacherCalendarModal.tsx",
+        "src/data/semedCalendar2026.ts"
+      ],
+      "functions": [
+        { "name": "syncFromCloud", "file": "src/services/teacherCalendarService.ts", "params": [], "returns": "Promise<TeacherCalendarData>", "confidence": "confirmed" },
+        { "name": "saveToCloud", "file": "src/services/teacherCalendarService.ts", "params": ["data: TeacherCalendarData"], "returns": "Promise<void>", "confidence": "confirmed" }
+      ],
+      "entities": [
+        {
+          "name": "SchoolEvent",
+          "fields": [
+            { "name": "id", "type": "string", "required": true },
+            { "name": "title", "type": "string", "required": true },
+            { "name": "event_date", "type": "string", "required": true },
+            { "name": "event_type", "type": "string", "required": true }
+          ],
+          "confidence": "confirmed"
+        }
+      ],
+      "business_rules": [
+        { "description": "Sync híbrido offline-first usando tabela dedicada e fallback via tabela messages", "location": "src/services/teacherCalendarService.ts:77-160", "confidence": "confirmed" }
+      ],
+      "dependencies": ["pedagoga", "platform"],
+      "algorithms": ["Resolução de conflitos por updatedAt", "Gestos de pinça/pan com debounce de toque"],
+      "complexity": "high"
+    },
+    {
+      "name": "diary",
+      "path": "src/components/diary",
+      "purpose": "Diário de bordo por turma e tempo de aula com alarmes configuráveis",
+      "primary_files": [
+        "src/components/diary/DiarioDeBordoModal.tsx",
+        "src/services/diaryAlarmService.ts"
+      ],
+      "functions": [
+        { "name": "checkDueAlarms", "file": "src/services/diaryAlarmService.ts", "params": ["schedules: TeacherSchedule[]", "dailyLogs: DailyLogEntry[]", "now?: Date"], "returns": "FiredDiaryAlarm | null", "confidence": "confirmed" },
+        { "name": "playDiaryAlarmChime", "file": "src/services/diaryAlarmService.ts", "params": ["soundType: DiaryAlarmSoundType"], "returns": "void", "confidence": "confirmed" }
+      ],
+      "entities": [
+        {
+          "name": "DailyLogEntry",
+          "fields": [
+            { "name": "id", "type": "string", "required": true },
+            { "name": "date", "type": "string", "required": true },
+            { "name": "turma", "type": "string", "required": false },
+            { "name": "activitiesToday", "type": "string", "required": false }
+          ],
+          "confidence": "confirmed"
+        }
+      ],
+      "business_rules": [
+        { "description": "Alarmes disparam no máximo 1 vez por dia por chave apenas para aulas não registradas", "location": "src/services/diaryAlarmService.ts:218-238", "confidence": "confirmed" }
+      ],
+      "dependencies": ["calendar", "curriculum", "messages", "platform"],
+      "algorithms": ["Agendamento de alarmes por fim de tempo/5º tempo/expediente", "Síntese de 5 toques via Web Audio API"],
+      "complexity": "high"
+    },
+    {
+      "name": "curriculum",
+      "path": "src/components/curriculum",
+      "purpose": "Parsing e visualização da Matriz Curricular SEMED por disciplina",
+      "primary_files": [
+        "src/data/parseCurriculum.ts",
+        "src/data/curriculumData.ts",
+        "src/data/curriculumByDiscipline.json",
+        "src/components/curriculum/CurriculumViewModal.tsx"
+      ],
+      "functions": [
+        { "name": "parseCurriculumCsv", "file": "src/data/parseCurriculum.ts", "params": ["csvText: string"], "returns": "RawCurriculumRow[]", "confidence": "confirmed" },
+        { "name": "splitObjetoItems", "file": "src/data/parseCurriculum.ts", "params": ["rawText: string"], "returns": "string[]", "confidence": "confirmed" }
+      ],
+      "entities": [
+        {
+          "name": "RawCurriculumRow",
+          "fields": [
+            { "name": "id", "type": "number", "required": true },
+            { "name": "codigo", "type": "string", "required": true },
+            { "name": "componente", "type": "string", "required": true }
+          ],
+          "confidence": "confirmed"
+        }
+      ],
+      "business_rules": [
+        { "description": "Linhas sem código alfanumérico ou componente curricular são ignoradas", "location": "src/data/parseCurriculum.ts:104", "confidence": "confirmed" }
+      ],
+      "dependencies": ["pedagoga", "messages"],
+      "algorithms": ["Parser CSV com tratamento de aspas escapadas e quebras multilinha"],
+      "complexity": "medium"
+    },
+    {
+      "name": "classroom",
+      "path": "src/components/classroom",
+      "purpose": "Mapeamento visual de salas, carteiras, observações de alunos e regência de turma",
+      "primary_files": [
+        "src/services/classroomService.ts",
+        "src/components/classroom/ClassroomMappingModal.tsx"
+      ],
+      "functions": [
+        { "name": "fetchConfig", "file": "src/services/classroomService.ts", "params": [], "returns": "Promise<ClassRegentsConfig>", "confidence": "confirmed" },
+        { "name": "setRegent", "file": "src/services/classroomService.ts", "params": ["className: string", "teacherId: string", "teacherName: string"], "returns": "Promise<ClassRegentsConfig>", "confidence": "confirmed" }
+      ],
+      "entities": [
+        {
+          "name": "ClassroomLayout",
+          "fields": [
+            { "name": "rows", "type": "number", "required": true },
+            { "name": "cols", "type": "number", "required": true },
+            { "name": "seats", "type": "Record<string, string>", "required": true }
+          ],
+          "confidence": "confirmed"
+        }
+      ],
+      "business_rules": [
+        { "description": "Configuração de regentes e layouts é sincronizada via tabela messages com tag dedicada", "location": "src/services/classroomService.ts:37,80-125", "confidence": "confirmed" }
+      ],
+      "dependencies": ["documents", "platform"],
+      "algorithms": ["Drag-and-drop de assentos desktop e touch"],
+      "complexity": "medium"
+    },
+    {
+      "name": "messages",
+      "path": "src/components/messages",
+      "purpose": "Mensagens diretas, notificações in-app/push e aniversariantes",
+      "primary_files": [
+        "src/services/messageService.ts",
+        "src/services/notificationService.ts",
+        "src/lib/browserNotifications.ts",
+        "src/components/messages/MessagesModal.tsx",
+        "src/components/messages/UnreadMessageNotification.tsx",
+        "src/components/birthdays/BirthdaysModal.tsx"
+      ],
+      "functions": [
+        { "name": "getMessages", "file": "src/services/messageService.ts", "params": ["otherUserId?: string"], "returns": "Promise<Message[]>", "confidence": "confirmed" },
+        { "name": "createNotification", "file": "src/services/notificationService.ts", "params": ["userId: string", "title: string", "message: string", "type?: NotificationType"], "returns": "Promise<AppNotification>", "confidence": "confirmed" },
+        { "name": "sendBrowserNotification", "file": "src/lib/browserNotifications.ts", "params": ["title: string", "body: string", "tag?: string"], "returns": "Promise<boolean>", "confidence": "confirmed" }
+      ],
+      "entities": [
+        {
+          "name": "Message",
+          "fields": [
+            { "name": "id", "type": "string", "required": true },
+            { "name": "sender_id", "type": "string", "required": true },
+            { "name": "recipient_id", "type": "string", "required": true },
+            { "name": "content", "type": "string", "required": true }
+          ],
+          "confidence": "confirmed"
+        }
+      ],
+      "business_rules": [
+        { "description": "Mensagens técnicas de sync são filtradas da exibição para usuários", "location": "src/services/messageService.ts:51-53", "confidence": "confirmed" }
+      ],
+      "dependencies": ["platform"],
+      "algorithms": ["Fallback de leitura local de mensagens"],
+      "complexity": "low"
+    },
+    {
+      "name": "platform",
+      "path": "src/lib",
+      "purpose": "Infraestrutura Supabase, serialização de tags, PWA Service Worker, layout e GodMode",
+      "primary_files": [
+        "src/App.tsx",
+        "src/lib/supabaseClient.ts",
+        "src/lib/utils.ts",
+        "src/components/dev/GodModeOverlay.tsx",
+        "public/sw.js"
+      ],
+      "functions": [
+        { "name": "normalizeCategory", "file": "src/lib/utils.ts", "params": ["cat: T"], "returns": "T", "confidence": "confirmed" },
+        { "name": "normalizeDocument", "file": "src/lib/utils.ts", "params": ["doc: T"], "returns": "T", "confidence": "confirmed" }
+      ],
+      "entities": [],
+      "business_rules": [
+        { "description": "Botão Voltar fecha modais ativos via history popstate", "location": "src/App.tsx:102-116", "confidence": "confirmed" },
+        { "description": "PWA usa Network-first para HTML e Cache-first para assets estáticos", "location": "public/sw.js:32-61", "confidence": "confirmed" }
+      ],
+      "dependencies": [],
+      "algorithms": ["Serialização e parsing de metadados via tags em texto", "Auto-detecção de deploy em produção"],
+      "complexity": "medium"
+    }
+  ]
+}

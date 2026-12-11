@@ -1,0 +1,160 @@
+{
+  "generated_at": "2026-12-10T17:09:18Z",
+  "languages": ["TypeScript", "JavaScript", "SQL", "HTML", "CSS"],
+  "primary_language": "TypeScript",
+  "frameworks": ["React 18", "Vite 6", "Tailwind CSS 3", "Supabase", "Capacitor 8"],
+  "package_manager": "npm",
+  "total_files": 105,
+  "test_framework": null,
+  "test_file_count": 0,
+  "ci_cd": [".github/workflows/deploy-pages.yml", "netlify.toml"],
+  "database_hints": [
+    "supabase_setup.sql",
+    "supabase_complementary_modules.sql",
+    "supabase_daily_logs_schema.sql",
+    "supabase_security_lockdown.sql",
+    "fix_storage_and_profiles_rls.sql",
+    "fix_trigger.sql",
+    "add_bimestre_column.sql",
+    "update_teacher_profiles_schema.sql",
+    "src/types/database.types.ts"
+  ],
+  "entry_points": [
+    "index.html",
+    "src/main.tsx",
+    "src/App.tsx",
+    "vite.config.ts",
+    "public/sw.js"
+  ],
+  "modules": [
+    {
+      "name": "auth",
+      "path": "src/components/auth",
+      "description": "Autenticação, aprovação pendente e contexto de sessão",
+      "files": [
+        "src/contexts/AuthContext.tsx",
+        "src/services/authService.ts",
+        "src/components/auth/AuthModal.tsx",
+        "src/components/auth/PendingApprovalScreen.tsx"
+      ]
+    },
+    {
+      "name": "documents",
+      "path": "src/components/documents",
+      "description": "Upload, revisão, aprovação, ocorrências e documentos especiais",
+      "files": [
+        "src/services/documentService.ts",
+        "src/services/storageService.ts",
+        "src/components/documents/DocumentThumbnail.tsx",
+        "src/components/documents/OccurrenceModal.tsx",
+        "src/components/documents/ReviewModal.tsx",
+        "src/components/documents/SpecialDocumentModal.tsx",
+        "src/components/documents/UploadModal.tsx"
+      ]
+    },
+    {
+      "name": "pedagoga",
+      "path": "src/components/pedagoga",
+      "description": "Painel da coordenação pedagógica, gestão de professores e configurações",
+      "files": [
+        "src/components/dashboard/PedagogaDashboard.tsx",
+        "src/components/pedagoga/SettingsModal.tsx",
+        "src/components/pedagoga/TeacherManagerModal.tsx",
+        "src/services/pedagogicalService.ts"
+      ]
+    },
+    {
+      "name": "professor",
+      "path": "src/components/dashboard",
+      "description": "Painel do professor, horários, turmas e entrega documental",
+      "files": [
+        "src/components/dashboard/ProfessorDashboard.tsx"
+      ]
+    },
+    {
+      "name": "calendar",
+      "path": "src/components/calendar",
+      "description": "Calendário escolar SEMED e calendário individual do professor",
+      "files": [
+        "src/components/calendar/SchoolCalendarModal.tsx",
+        "src/components/calendar/TeacherCalendarModal.tsx",
+        "src/services/teacherCalendarService.ts",
+        "src/data/semedCalendar2026.ts"
+      ]
+    },
+    {
+      "name": "diary",
+      "path": "src/components/diary",
+      "description": "Diário de bordo pedagógico e alarmes",
+      "files": [
+        "src/components/diary/DiarioDeBordoModal.tsx",
+        "src/services/diaryAlarmService.ts"
+      ]
+    },
+    {
+      "name": "curriculum",
+      "path": "src/components/curriculum",
+      "description": "Visualização e parsing da grade curricular por disciplina",
+      "files": [
+        "src/components/curriculum/CurriculumViewModal.tsx",
+        "src/data/curriculumByDiscipline.json",
+        "src/data/curriculumData.ts",
+        "src/data/parseCurriculum.ts",
+        "src/data/rawCurriculumCsv.ts"
+      ]
+    },
+    {
+      "name": "classroom",
+      "path": "src/components/classroom",
+      "description": "Mapeamento de salas e turmas",
+      "files": [
+        "src/components/classroom/ClassroomMappingModal.tsx",
+        "src/services/classroomService.ts"
+      ]
+    },
+    {
+      "name": "messages",
+      "path": "src/components/messages",
+      "description": "Mensagens internas, notificações e aniversários",
+      "files": [
+        "src/components/messages/MessagesModal.tsx",
+        "src/components/messages/UnreadMessageNotification.tsx",
+        "src/components/birthdays/BirthdaysModal.tsx",
+        "src/services/messageService.ts",
+        "src/services/notificationService.ts",
+        "src/lib/browserNotifications.ts"
+      ]
+    },
+    {
+      "name": "platform",
+      "path": "src/lib",
+      "description": "Cliente Supabase, tipos do banco, layout, PWA, utilitários comuns, GodMode e schemas SQL",
+      "files": [
+        "src/lib/supabaseClient.ts",
+        "src/lib/utils.ts",
+        "src/types/database.types.ts",
+        "src/components/layout/Navbar.tsx",
+        "src/components/common/PwaStatusBar.tsx",
+        "src/components/common/VoiceDictationButton.tsx",
+        "src/components/dev/GodModeOverlay.tsx",
+        "public/sw.js"
+      ]
+    }
+  ],
+  "organization_suggestion": {
+    "granularity": "feature",
+    "rationale": "A raiz de src/ é organizada por camadas técnicas (components, services, contexts, data, lib, types), enquanto os domínios funcionais da escola ficam agrupados por funcionalidade entre components/* e services/*. Organizar as specs por feature mantém cada fluxo pedagógico coeso e rastreável.",
+    "features": [
+      "autenticacao-e-aprovacao",
+      "gestao-de-documentos",
+      "painel-pedagoga-e-professores",
+      "painel-professor",
+      "calendario-escolar-e-professor",
+      "diario-de-bordo",
+      "curriculo-e-disciplinas",
+      "mapeamento-de-salas",
+      "mensagens-notificacoes-aniversarios",
+      "plataforma-supabase-e-pwa"
+    ]
+  }
+}

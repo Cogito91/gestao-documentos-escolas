@@ -1,0 +1,558 @@
+{
+  "schemaVersion": 1,
+  "edges": [
+    {
+      "source": "src/App.tsx",
+      "target": "src/contexts/AuthContext.tsx"
+    },
+    {
+      "source": "src/App.tsx",
+      "target": "src/lib/supabaseClient.ts"
+    },
+    {
+      "source": "src/App.tsx",
+      "target": "src/lib/browserNotifications.ts"
+    },
+    {
+      "source": "src/App.tsx",
+      "target": "src/components/layout/Navbar.tsx"
+    },
+    {
+      "source": "src/App.tsx",
+      "target": "src/components/auth/AuthModal.tsx"
+    },
+    {
+      "source": "src/App.tsx",
+      "target": "src/components/auth/PendingApprovalScreen.tsx"
+    },
+    {
+      "source": "src/App.tsx",
+      "target": "src/components/dashboard/PedagogaDashboard.tsx"
+    },
+    {
+      "source": "src/App.tsx",
+      "target": "src/components/dashboard/ProfessorDashboard.tsx"
+    },
+    {
+      "source": "src/App.tsx",
+      "target": "src/components/messages/MessagesModal.tsx"
+    },
+    {
+      "source": "src/App.tsx",
+      "target": "src/components/pedagoga/SettingsModal.tsx"
+    },
+    {
+      "source": "src/App.tsx",
+      "target": "src/components/pedagoga/TeacherManagerModal.tsx"
+    },
+    {
+      "source": "src/App.tsx",
+      "target": "src/components/calendar/SchoolCalendarModal.tsx"
+    },
+    {
+      "source": "src/App.tsx",
+      "target": "src/components/birthdays/BirthdaysModal.tsx"
+    },
+    {
+      "source": "src/App.tsx",
+      "target": "src/components/messages/UnreadMessageNotification.tsx"
+    },
+    {
+      "source": "src/App.tsx",
+      "target": "src/types/database.types.ts"
+    },
+    {
+      "source": "src/App.tsx",
+      "target": "src/services/documentService.ts"
+    },
+    {
+      "source": "src/App.tsx",
+      "target": "src/services/authService.ts"
+    },
+    {
+      "source": "src/App.tsx",
+      "target": "src/services/notificationService.ts"
+    },
+    {
+      "source": "src/App.tsx",
+      "target": "src/services/messageService.ts"
+    },
+    {
+      "source": "src/App.tsx",
+      "target": "src/services/pedagogicalService.ts"
+    },
+    {
+      "source": "src/App.tsx",
+      "target": "src/components/curriculum/CurriculumViewModal.tsx"
+    },
+    {
+      "source": "src/App.tsx",
+      "target": "src/components/common/PwaStatusBar.tsx"
+    },
+    {
+      "source": "src/App.tsx",
+      "target": "src/components/dev/GodModeOverlay.tsx"
+    },
+    {
+      "source": "src/App.tsx",
+      "target": "src/data/simulatedSchoolData.ts"
+    },
+    {
+      "source": "src/App.tsx",
+      "target": "src/data/semedCalendar2026.ts"
+    },
+    {
+      "source": "src/components/auth/AuthModal.tsx",
+      "target": "src/contexts/AuthContext.tsx"
+    },
+    {
+      "source": "src/components/auth/AuthModal.tsx",
+      "target": "src/lib/supabaseClient.ts"
+    },
+    {
+      "source": "src/components/auth/PendingApprovalScreen.tsx",
+      "target": "src/contexts/AuthContext.tsx"
+    },
+    {
+      "source": "src/components/birthdays/BirthdaysModal.tsx",
+      "target": "src/types/database.types.ts"
+    },
+    {
+      "source": "src/components/birthdays/BirthdaysModal.tsx",
+      "target": "src/services/pedagogicalService.ts"
+    },
+    {
+      "source": "src/components/calendar/SchoolCalendarModal.tsx",
+      "target": "src/types/database.types.ts"
+    },
+    {
+      "source": "src/components/calendar/SchoolCalendarModal.tsx",
+      "target": "src/services/pedagogicalService.ts"
+    },
+    {
+      "source": "src/components/calendar/SchoolCalendarModal.tsx",
+      "target": "src/data/semedCalendar2026.ts"
+    },
+    {
+      "source": "src/components/calendar/SchoolCalendarModal.tsx",
+      "target": "src/components/common/VoiceDictationButton.tsx"
+    },
+    {
+      "source": "src/components/calendar/TeacherCalendarModal.tsx",
+      "target": "src/types/database.types.ts"
+    },
+    {
+      "source": "src/components/calendar/TeacherCalendarModal.tsx",
+      "target": "src/services/teacherCalendarService.ts"
+    },
+    {
+      "source": "src/components/classroom/ClassroomMappingModal.tsx",
+      "target": "src/services/classroomService.ts"
+    },
+    {
+      "source": "src/components/classroom/ClassroomMappingModal.tsx",
+      "target": "src/types/database.types.ts"
+    },
+    {
+      "source": "src/components/classroom/ClassroomMappingModal.tsx",
+      "target": "src/services/documentService.ts"
+    },
+    {
+      "source": "src/components/classroom/ClassroomMappingModal.tsx",
+      "target": "src/lib/utils.ts"
+    },
+    {
+      "source": "src/components/classroom/ClassroomMappingModal.tsx",
+      "target": "src/components/documents/OccurrenceModal.tsx"
+    },
+    {
+      "source": "src/components/curriculum/CurriculumViewModal.tsx",
+      "target": "src/data/curriculumData.ts"
+    },
+    {
+      "source": "src/components/curriculum/CurriculumViewModal.tsx",
+      "target": "src/services/pedagogicalService.ts"
+    },
+    {
+      "source": "src/components/curriculum/CurriculumViewModal.tsx",
+      "target": "src/services/messageService.ts"
+    },
+    {
+      "source": "src/components/curriculum/CurriculumViewModal.tsx",
+      "target": "src/lib/supabaseClient.ts"
+    },
+    {
+      "source": "src/components/dashboard/PedagogaDashboard.tsx",
+      "target": "src/types/database.types.ts"
+    },
+    {
+      "source": "src/components/dashboard/PedagogaDashboard.tsx",
+      "target": "src/services/authService.ts"
+    },
+    {
+      "source": "src/components/dashboard/PedagogaDashboard.tsx",
+      "target": "src/components/documents/ReviewModal.tsx"
+    },
+    {
+      "source": "src/components/dashboard/PedagogaDashboard.tsx",
+      "target": "src/components/documents/DocumentThumbnail.tsx"
+    },
+    {
+      "source": "src/components/dashboard/PedagogaDashboard.tsx",
+      "target": "src/components/curriculum/CurriculumViewModal.tsx"
+    },
+    {
+      "source": "src/components/dashboard/PedagogaDashboard.tsx",
+      "target": "src/components/classroom/ClassroomMappingModal.tsx"
+    },
+    {
+      "source": "src/components/dashboard/PedagogaDashboard.tsx",
+      "target": "src/services/notificationService.ts"
+    },
+    {
+      "source": "src/components/dashboard/PedagogaDashboard.tsx",
+      "target": "src/lib/utils.ts"
+    },
+    {
+      "source": "src/components/dashboard/ProfessorDashboard.tsx",
+      "target": "src/lib/browserNotifications.ts"
+    },
+    {
+      "source": "src/components/dashboard/ProfessorDashboard.tsx",
+      "target": "src/types/database.types.ts"
+    },
+    {
+      "source": "src/components/dashboard/ProfessorDashboard.tsx",
+      "target": "src/components/documents/UploadModal.tsx"
+    },
+    {
+      "source": "src/components/dashboard/ProfessorDashboard.tsx",
+      "target": "src/components/documents/DocumentThumbnail.tsx"
+    },
+    {
+      "source": "src/components/dashboard/ProfessorDashboard.tsx",
+      "target": "src/components/documents/SpecialDocumentModal.tsx"
+    },
+    {
+      "source": "src/components/dashboard/ProfessorDashboard.tsx",
+      "target": "src/components/documents/OccurrenceModal.tsx"
+    },
+    {
+      "source": "src/components/dashboard/ProfessorDashboard.tsx",
+      "target": "src/components/curriculum/CurriculumViewModal.tsx"
+    },
+    {
+      "source": "src/components/dashboard/ProfessorDashboard.tsx",
+      "target": "src/components/calendar/TeacherCalendarModal.tsx"
+    },
+    {
+      "source": "src/components/dashboard/ProfessorDashboard.tsx",
+      "target": "src/components/diary/DiarioDeBordoModal.tsx"
+    },
+    {
+      "source": "src/components/dashboard/ProfessorDashboard.tsx",
+      "target": "src/components/classroom/ClassroomMappingModal.tsx"
+    },
+    {
+      "source": "src/components/dashboard/ProfessorDashboard.tsx",
+      "target": "src/services/documentService.ts"
+    },
+    {
+      "source": "src/components/dashboard/ProfessorDashboard.tsx",
+      "target": "src/services/teacherCalendarService.ts"
+    },
+    {
+      "source": "src/components/dashboard/ProfessorDashboard.tsx",
+      "target": "src/services/classroomService.ts"
+    },
+    {
+      "source": "src/components/dashboard/ProfessorDashboard.tsx",
+      "target": "src/services/diaryAlarmService.ts"
+    },
+    {
+      "source": "src/components/dashboard/ProfessorDashboard.tsx",
+      "target": "src/contexts/AuthContext.tsx"
+    },
+    {
+      "source": "src/components/dashboard/ProfessorDashboard.tsx",
+      "target": "src/lib/utils.ts"
+    },
+    {
+      "source": "src/components/dashboard/ProfessorDashboard.tsx",
+      "target": "src/lib/utils.ts"
+    },
+    {
+      "source": "src/components/diary/DiarioDeBordoModal.tsx",
+      "target": "src/types/database.types.ts"
+    },
+    {
+      "source": "src/components/diary/DiarioDeBordoModal.tsx",
+      "target": "src/services/teacherCalendarService.ts"
+    },
+    {
+      "source": "src/components/diary/DiarioDeBordoModal.tsx",
+      "target": "src/data/curriculumData.ts"
+    },
+    {
+      "source": "src/components/diary/DiarioDeBordoModal.tsx",
+      "target": "src/components/common/VoiceDictationButton.tsx"
+    },
+    {
+      "source": "src/components/diary/DiarioDeBordoModal.tsx",
+      "target": "src/services/diaryAlarmService.ts"
+    },
+    {
+      "source": "src/components/diary/DiarioDeBordoModal.tsx",
+      "target": "src/lib/browserNotifications.ts"
+    },
+    {
+      "source": "src/components/documents/DocumentThumbnail.tsx",
+      "target": "src/types/database.types.ts"
+    },
+    {
+      "source": "src/components/documents/OccurrenceModal.tsx",
+      "target": "src/types/database.types.ts"
+    },
+    {
+      "source": "src/components/documents/OccurrenceModal.tsx",
+      "target": "src/services/documentService.ts"
+    },
+    {
+      "source": "src/components/documents/OccurrenceModal.tsx",
+      "target": "src/contexts/AuthContext.tsx"
+    },
+    {
+      "source": "src/components/documents/OccurrenceModal.tsx",
+      "target": "src/lib/utils.ts"
+    },
+    {
+      "source": "src/components/documents/OccurrenceModal.tsx",
+      "target": "src/components/common/VoiceDictationButton.tsx"
+    },
+    {
+      "source": "src/components/documents/ReviewModal.tsx",
+      "target": "src/types/database.types.ts"
+    },
+    {
+      "source": "src/components/documents/ReviewModal.tsx",
+      "target": "src/services/documentService.ts"
+    },
+    {
+      "source": "src/components/documents/ReviewModal.tsx",
+      "target": "src/services/notificationService.ts"
+    },
+    {
+      "source": "src/components/documents/ReviewModal.tsx",
+      "target": "src/contexts/AuthContext.tsx"
+    },
+    {
+      "source": "src/components/documents/SpecialDocumentModal.tsx",
+      "target": "src/types/database.types.ts"
+    },
+    {
+      "source": "src/components/documents/SpecialDocumentModal.tsx",
+      "target": "src/services/storageService.ts"
+    },
+    {
+      "source": "src/components/documents/SpecialDocumentModal.tsx",
+      "target": "src/services/documentService.ts"
+    },
+    {
+      "source": "src/components/documents/SpecialDocumentModal.tsx",
+      "target": "src/contexts/AuthContext.tsx"
+    },
+    {
+      "source": "src/components/documents/SpecialDocumentModal.tsx",
+      "target": "src/lib/utils.ts"
+    },
+    {
+      "source": "src/components/documents/UploadModal.tsx",
+      "target": "src/types/database.types.ts"
+    },
+    {
+      "source": "src/components/documents/UploadModal.tsx",
+      "target": "src/contexts/AuthContext.tsx"
+    },
+    {
+      "source": "src/components/documents/UploadModal.tsx",
+      "target": "src/services/documentService.ts"
+    },
+    {
+      "source": "src/components/documents/UploadModal.tsx",
+      "target": "src/services/storageService.ts"
+    },
+    {
+      "source": "src/components/documents/UploadModal.tsx",
+      "target": "src/lib/utils.ts"
+    },
+    {
+      "source": "src/components/layout/Navbar.tsx",
+      "target": "src/contexts/AuthContext.tsx"
+    },
+    {
+      "source": "src/components/layout/Navbar.tsx",
+      "target": "src/types/database.types.ts"
+    },
+    {
+      "source": "src/components/messages/MessagesModal.tsx",
+      "target": "src/types/database.types.ts"
+    },
+    {
+      "source": "src/components/messages/MessagesModal.tsx",
+      "target": "src/services/messageService.ts"
+    },
+    {
+      "source": "src/components/messages/MessagesModal.tsx",
+      "target": "src/services/authService.ts"
+    },
+    {
+      "source": "src/components/messages/MessagesModal.tsx",
+      "target": "src/contexts/AuthContext.tsx"
+    },
+    {
+      "source": "src/components/pedagoga/SettingsModal.tsx",
+      "target": "src/types/database.types.ts"
+    },
+    {
+      "source": "src/components/pedagoga/SettingsModal.tsx",
+      "target": "src/services/pedagogicalService.ts"
+    },
+    {
+      "source": "src/components/pedagoga/SettingsModal.tsx",
+      "target": "src/services/authService.ts"
+    },
+    {
+      "source": "src/components/pedagoga/SettingsModal.tsx",
+      "target": "src/lib/utils.ts"
+    },
+    {
+      "source": "src/components/pedagoga/TeacherManagerModal.tsx",
+      "target": "src/types/database.types.ts"
+    },
+    {
+      "source": "src/components/pedagoga/TeacherManagerModal.tsx",
+      "target": "src/services/authService.ts"
+    },
+    {
+      "source": "src/components/pedagoga/TeacherManagerModal.tsx",
+      "target": "src/services/pedagogicalService.ts"
+    },
+    {
+      "source": "src/components/pedagoga/TeacherManagerModal.tsx",
+      "target": "src/services/storageService.ts"
+    },
+    {
+      "source": "src/components/pedagoga/TeacherManagerModal.tsx",
+      "target": "src/services/classroomService.ts"
+    },
+    {
+      "source": "src/contexts/AuthContext.tsx",
+      "target": "src/lib/supabaseClient.ts"
+    },
+    {
+      "source": "src/contexts/AuthContext.tsx",
+      "target": "src/types/database.types.ts"
+    },
+    {
+      "source": "src/contexts/AuthContext.tsx",
+      "target": "src/services/authService.ts"
+    },
+    {
+      "source": "src/contexts/AuthContext.tsx",
+      "target": "src/data/simulatedSchoolData.ts"
+    },
+    {
+      "source": "src/data/semedCalendar2026.ts",
+      "target": "src/types/database.types.ts"
+    },
+    {
+      "source": "src/data/simulatedSchoolData.ts",
+      "target": "src/types/database.types.ts"
+    },
+    {
+      "source": "src/data/simulatedSchoolData.ts",
+      "target": "src/services/teacherCalendarService.ts"
+    },
+    {
+      "source": "src/main.tsx",
+      "target": "src/App.tsx"
+    },
+    {
+      "source": "src/services/authService.ts",
+      "target": "src/lib/supabaseClient.ts"
+    },
+    {
+      "source": "src/services/authService.ts",
+      "target": "src/types/database.types.ts"
+    },
+    {
+      "source": "src/services/classroomService.ts",
+      "target": "src/lib/supabaseClient.ts"
+    },
+    {
+      "source": "src/services/diaryAlarmService.ts",
+      "target": "src/types/database.types.ts"
+    },
+    {
+      "source": "src/services/diaryAlarmService.ts",
+      "target": "src/services/teacherCalendarService.ts"
+    },
+    {
+      "source": "src/services/documentService.ts",
+      "target": "src/lib/supabaseClient.ts"
+    },
+    {
+      "source": "src/services/documentService.ts",
+      "target": "src/types/database.types.ts"
+    },
+    {
+      "source": "src/services/documentService.ts",
+      "target": "src/lib/utils.ts"
+    },
+    {
+      "source": "src/services/messageService.ts",
+      "target": "src/lib/supabaseClient.ts"
+    },
+    {
+      "source": "src/services/messageService.ts",
+      "target": "src/types/database.types.ts"
+    },
+    {
+      "source": "src/services/notificationService.ts",
+      "target": "src/lib/supabaseClient.ts"
+    },
+    {
+      "source": "src/services/notificationService.ts",
+      "target": "src/types/database.types.ts"
+    },
+    {
+      "source": "src/services/pedagogicalService.ts",
+      "target": "src/lib/supabaseClient.ts"
+    },
+    {
+      "source": "src/services/pedagogicalService.ts",
+      "target": "src/types/database.types.ts"
+    },
+    {
+      "source": "src/services/pedagogicalService.ts",
+      "target": "src/lib/utils.ts"
+    },
+    {
+      "source": "src/services/pedagogicalService.ts",
+      "target": "src/data/semedCalendar2026.ts"
+    },
+    {
+      "source": "src/services/pedagogicalService.ts",
+      "target": "src/data/simulatedSchoolData.ts"
+    },
+    {
+      "source": "src/services/storageService.ts",
+      "target": "src/lib/supabaseClient.ts"
+    },
+    {
+      "source": "src/services/teacherCalendarService.ts",
+      "target": "src/lib/supabaseClient.ts"
+    }
+  ],
+  "cycles": []
+}

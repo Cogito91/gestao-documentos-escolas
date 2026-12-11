@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="reversa-category" content="diagram" />
+  <meta name="reversa-producer-agent" content="reversa-docs-storyteller" />
+  <meta name="reversa-template" content="feature" />
+  <meta name="reversa-generated-at" content="2026-12-11T01:00:00Z" />
+  <title>Painel da Pedagoga e Gestão de Professores (`painel-pedagoga-e-professores`) — gestao-documentos-escolas</title>
+  <link rel="stylesheet" href="../assets/css/style.css" />
+  
+</head>
+<body data-page-id="feature-painel-pedagoga-e-professores">
+  <header class="topbar">
+    <a class="brand" href="../index.html">
+      <svg class="seal-mini" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32"><defs><radialGradient id="g_32" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#1e1b4b"/><stop offset="100%" stop-color="#0f172a"/></radialGradient></defs><rect width="32" height="32" rx="6" fill="url(#g_32)"/><circle cx="16" cy="16" r="5" fill="none" stroke="#6366f1" stroke-width="2" stroke-dasharray="29 18" transform="rotate(242 16 16)" opacity="0.85"/><circle cx="16" cy="16" r="8" fill="none" stroke="#3b82f6" stroke-width="2" stroke-dasharray="26 15" transform="rotate(180 16 16)" opacity="0.85"/><circle cx="16" cy="16" r="10" fill="none" stroke="#10b981" stroke-width="2" stroke-dasharray="20 10" transform="rotate(283 16 16)" opacity="0.85"/><circle cx="16" cy="16" r="13" fill="none" stroke="#8b5cf6" stroke-width="2" stroke-dasharray="24 10" transform="rotate(211 16 16)" opacity="0.85"/><polygon points="19.5,14.0 19.5,18.0 16.0,20.0 12.5,18.0 12.5,14.0 16.0,12.0" fill="rgba(99,102,241,0.18)" stroke="#818cf8" stroke-width="2"/><circle cx="16" cy="16" r="3" fill="#34d399"/></svg>
+      <span>gestao-documentos-escolas</span>
+    </a>
+    <nav class="reversa-doc-nav">
+      <a href="../index.html" data-page-id="index">Início</a>
+<a href="../arquitetura.html" data-page-id="arquitetura">Arquitetura 3D</a>
+<a href="../modulos.html" data-page-id="modulos">Mapa 2D</a>
+<a href="../metricas.html" data-page-id="metricas">Métricas</a>
+<a href="../glossario.html" data-page-id="glossario">Glossário</a>
+<a href="../deck.html" data-page-id="deck">Apresentação</a>
+    </nav>
+  </header>
+  
+    <div class="container">
+      <div style="margin-bottom:16px"><a href="../index.html" class="btn btn-outline">← Voltar ao Início</a></div>
+      <details class="card" style="margin-bottom:14px" open><summary style="font-weight:700;font-size:16px;cursor:pointer">Requisitos</summary><div class="md-content" style="margin-top:14px"><h1>Painel da Pedagoga e Gestão de Professores (`painel-pedagoga-e-professores`)</h1>
+<h2>Visão Geral</h2>
+<p>Centraliza a coordenação pedagógica (<code>PedagogaDashboard</code>), o gerenciamento de docentes, horários e turmas regentes (<code>TeacherManagerModal</code>) e as configurações de prazos por bimestre e código de convite escolar (<code>SettingsModal</code>). 🟢</p>
+<h2>Responsabilidades</h2>
+<ul>
+<li>Exibir métricas interativas do bimestre (entregas do mês, pendentes, devolvidos, inadimplentes) e matriz Professor × Categoria. 🟢</li>
+<li>Permitir aprovar/bloquear contas de professores (`is_active`) e enviar cobranças diretas de pendências. 🟢</li>
+<li>Gerenciar categorias de documentos por bimestre, prazos, exigência de evidências e código de convite da escola. 🟢</li>
+<li>Gerenciar cadastro, turnos (Manhã, Tarde, Noite), horários de aula (5 tempos por turno) e atribuição de regência (⭐). 🟢</li>
+</ul>
+<h2>Regras de Negócio</h2>
+<ul>
+<li>Inferência de bimestre por data quando ausente na categoria/tag: meses 1–4 (`1º`), 5–7 (`2º`), 8–9 (`3º`), 10–12 (`4º`) (`PedagogaDashboard.tsx:110-115`). 🟢</li>
+<li>Inadimplentes: professores sem entrega regular para uma ou mais `bimestreCategories` (`PedagogaDashboard.tsx:142-153`). 🟢</li>
+<li>Turmas EJA pertencem ao turno da Noite e possuem cores exclusivas distintas do Ensino Regular (`TeacherManagerModal.tsx:276-300`, commit `8f7c895`). 🟢</li>
+<li>Criar categoria em `SettingsModal` cria automaticamente evento `&#x27;pedagogico&#x27;` no calendário escolar (`SettingsModal.tsx:97-106`). 🟢</li>
+</ul>
+<h2>Requisitos Funcionais</h2>
+<table><thead><tr><th>ID</th><th>Requisito</th><th>Prioridade</th><th>Critério de Aceite</th></tr></thead><tbody>
+<tr><td>RF-01</td><td>Matriz de entregas filtrada por bimestre e cards clicáveis</td><td>Must</td><td>Abas e filtros atualizam listagem e persistem em `sessionStorage` 🟢</td></tr>
+<tr><td>RF-02</td><td>Aprovação/bloqueio de professores pendentes</td><td>Must</td><td>Atualiza `profiles.is_active` via `authService.setTeacherActiveStatus` 🟢</td></tr>
+<tr><td>RF-03</td><td>Gestão de categorias, prazos e código de convite</td><td>Must</td><td>CRUD completo em `document_categories` e `school_security_settings` 🟢</td></tr>
+<tr><td>RF-04</td><td>Grade horária semanal por turno e marcação de regência</td><td>Should</td><td>Horários salvos por `day_of_week` + `period` e ⭐ exibida na turma regente 🟢</td></tr>
+</tbody></table>
+<h2>Critérios de Aceitação</h2>
+<pre><code>
+Dado que a Pedagoga seleciona &quot;1º Bimestre&quot; no PedagogaDashboard
+Quando um professor não enviou uma categoria obrigatória do 1º Bimestre
+Então ele aparece na aba &quot;Inadimplentes&quot; com a lista exata de categorias faltantes.
+
+Dado que a Pedagoga clica em &quot;Aprovar&quot; para um professor pendente
+Quando confirma a ação
+Então o campo is_active do professor passa para true e ele sai da fila de aprovação.
+</code></pre>
+<h2>Rastreabilidade de Código</h2>
+<ul>
+<li>`src/components/dashboard/PedagogaDashboard.tsx`, `src/components/pedagoga/SettingsModal.tsx`, `src/components/pedagoga/TeacherManagerModal.tsx`, `src/services/pedagogicalService.ts` 🟢</li>
+</ul></div></details><details class="card" style="margin-bottom:14px" ><summary style="font-weight:700;font-size:16px;cursor:pointer">Design Técnico</summary><div class="md-content" style="margin-top:14px"><h1>Painel da Pedagoga e Professores, Design Técnico</h1>
+<h2>Interface</h2>
+<ul>
+<li>`PedagogaDashboard({ documents, teachers, categories, birthdays, onRefresh, onOpenMessagesWithTeacher, onOpenSettings, onOpenTeachers, onOpenCalendar, onOpenBirthdays })` 🟢</li>
+<li>`SettingsModal({ isOpen, onClose, categories, onRefresh })` 🟢</li>
+<li>`TeacherManagerModal({ isOpen, onClose, teachers, onRefresh, initialTeacher? })` 🟢</li>
+<li>`pedagogicalService`: `getCategories`, `createCategory`, `updateCategory`, `deleteCategory`, `getTeacherSchedules`, `addTeacherSchedule`, `deleteTeacherSchedule`, `getSchoolEvents`, `addSchoolEvent`. 🟢</li>
+</ul>
+<h2>Fluxo Principal</h2>
+<p>1. <code>PedagogaDashboard</code> filtra <code>categories</code> e <code>documents</code> pelo <code>selectedBimestre</code> e calcula <code>inadimplentesList</code> e contadores. 🟢</p>
+<p>2. Ao clicar em um documento enviado, abre <code>ReviewModal</code> para parecer; ao clicar em &quot;Notificar&quot;, envia <code>deadline_warning</code> via <code>notificationService</code>. 🟢</p>
+<p>3. <code>TeacherManagerModal</code> carrega <code>teacher_schedules</code> e <code>classroomService.fetchConfig().regents</code>, exibindo grade de 5 tempos por turno (<code>1..5</code>, <code>11..15</code>, <code>21..25</code>). 🟢</p>
+<h2>Decisões de Design Identificadas</h2>
+<ul>
+<li>Estado de aba (`pedagoga_active_tab`) e bimestre (`pedagoga_selected_bimestre`) persistidos em `sessionStorage` (`PedagogaDashboard.tsx:70,91`). 🟢</li>
+<li>Fallback de horários em `localStorage` (`local_teacher_schedules` e `sim_teacher_schedules_v1`) quando a tabela não existe ou está em simulação (`pedagogicalService.ts:108-140`). 🟢</li>
+</ul></div></details><details class="card" style="margin-bottom:14px" ><summary style="font-weight:700;font-size:16px;cursor:pointer">Tarefas</summary><div class="md-content" style="margin-top:14px"><h1>Painel da Pedagoga e Professores, Tarefas de Implementação</h1>
+<h2>Tarefas</h2>
+<ul>
+<li>[ ] T-01, Implementar `pedagogicalService` (categorias com fallback sem `bimestre`, horários e eventos SEMED)</li>
+<li>Origem no legado: `src/services/pedagogicalService.ts:12-358` | Critério de pronto: CRUD funciona no Supabase e em fallback local | Confiança: 🟢</li>
+<li>[ ] T-02, Implementar `PedagogaDashboard` (5 abas, cards-filtro, inadimplentes, aprovação de docentes)</li>
+<li>Origem no legado: `src/components/dashboard/PedagogaDashboard.tsx:51-1336` | Critério de pronto: Matriz, filtros e revisão integrados | Confiança: 🟢</li>
+<li>[ ] T-03, Implementar `SettingsModal` (código de convite + categorias por bimestre + evento automático)</li>
+<li>Origem no legado: `src/components/pedagoga/SettingsModal.tsx:15-515` | Critério de pronto: Código de convite e categorias atualizam sem erro | Confiança: 🟢</li>
+<li>[ ] T-04, Implementar `TeacherManagerModal` (edição de perfil, turnos, grade horária e popup de regência)</li>
+<li>Origem no legado: `src/components/pedagoga/TeacherManagerModal.tsx:41-1160` | Critério de pronto: Grade horária salva por turno e destaca turma regente com ⭐ | Confiança: 🟢</li>
+</ul>
+<h2>Tarefas de Teste</h2>
+<ul>
+<li>[ ] TT-01, Testar cálculo de `inadimplentesList` ao alternar bimestres</li>
+<li>[ ] TT-02, Testar criação de categoria gerando evento no calendário escolar</li>
+</ul></div></details><details class="card" style="margin-bottom:14px" ><summary style="font-weight:700;font-size:16px;cursor:pointer">Casos Extremos</summary><div class="md-content" style="margin-top:14px"><h1>Painel da Pedagoga e Professores, Casos Extremos</h1>
+<ul>
+<li><strong>EC-01 — Coluna `bimestre` ausente em `document_categories`:</strong> `pedagogicalService.createCategory` e `updateCategory` capturam o erro e repetem sem a coluna `bimestre`, mantendo `[BIMESTRE:...]` em `description` (`pedagogicalService.ts:31-40,72-90`). 🟢</li>
+<li><strong>EC-02 — Professor sem entregas regulares no bimestre:</strong> Entra em `inadimplentesList` com todas as `bimestreCategories` listadas como pendentes (`PedagogaDashboard.tsx:142-153`). 🟢</li>
+<li><strong>EC-03 — Turno `&#x27;Integral&#x27;` removido da UI:</strong> Mantido apenas no dicionário `SHIFT_PERIODS` por compatibilidade com registros antigos (`TeacherManagerModal.tsx:264-270`, commit `1d0fc1b`). 🟢</li>
+</ul></div></details>
+    </div>
+    
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/nav.js"></script>
+</body>
+</html>

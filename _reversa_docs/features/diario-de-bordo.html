@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="reversa-category" content="diagram" />
+  <meta name="reversa-producer-agent" content="reversa-docs-storyteller" />
+  <meta name="reversa-template" content="feature" />
+  <meta name="reversa-generated-at" content="2026-12-11T01:00:00Z" />
+  <title>Diário de Bordo (`diario-de-bordo`) — gestao-documentos-escolas</title>
+  <link rel="stylesheet" href="../assets/css/style.css" />
+  
+</head>
+<body data-page-id="feature-diario-de-bordo">
+  <header class="topbar">
+    <a class="brand" href="../index.html">
+      <svg class="seal-mini" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32"><defs><radialGradient id="g_32" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#1e1b4b"/><stop offset="100%" stop-color="#0f172a"/></radialGradient></defs><rect width="32" height="32" rx="6" fill="url(#g_32)"/><circle cx="16" cy="16" r="5" fill="none" stroke="#6366f1" stroke-width="2" stroke-dasharray="29 18" transform="rotate(242 16 16)" opacity="0.85"/><circle cx="16" cy="16" r="8" fill="none" stroke="#3b82f6" stroke-width="2" stroke-dasharray="26 15" transform="rotate(180 16 16)" opacity="0.85"/><circle cx="16" cy="16" r="10" fill="none" stroke="#10b981" stroke-width="2" stroke-dasharray="20 10" transform="rotate(283 16 16)" opacity="0.85"/><circle cx="16" cy="16" r="13" fill="none" stroke="#8b5cf6" stroke-width="2" stroke-dasharray="24 10" transform="rotate(211 16 16)" opacity="0.85"/><polygon points="19.5,14.0 19.5,18.0 16.0,20.0 12.5,18.0 12.5,14.0 16.0,12.0" fill="rgba(99,102,241,0.18)" stroke="#818cf8" stroke-width="2"/><circle cx="16" cy="16" r="3" fill="#34d399"/></svg>
+      <span>gestao-documentos-escolas</span>
+    </a>
+    <nav class="reversa-doc-nav">
+      <a href="../index.html" data-page-id="index">Início</a>
+<a href="../arquitetura.html" data-page-id="arquitetura">Arquitetura 3D</a>
+<a href="../modulos.html" data-page-id="modulos">Mapa 2D</a>
+<a href="../metricas.html" data-page-id="metricas">Métricas</a>
+<a href="../glossario.html" data-page-id="glossario">Glossário</a>
+<a href="../deck.html" data-page-id="deck">Apresentação</a>
+    </nav>
+  </header>
+  
+    <div class="container">
+      <div style="margin-bottom:16px"><a href="../index.html" class="btn btn-outline">← Voltar ao Início</a></div>
+      <details class="card" style="margin-bottom:14px" open><summary style="font-weight:700;font-size:16px;cursor:pointer">Requisitos</summary><div class="md-content" style="margin-top:14px"><h1>Diário de Bordo (`diario-de-bordo`)</h1>
+<h2>Visão Geral</h2>
+<p>Permite ao professor registrar diariamente o conteúdo ministrado (<code>activitiesToday</code>), tarefa de sala (<code>classwork</code>), tarefa de casa (<code>homework</code>) e planejamento da próxima aula (<code>nextLessonPlan</code>) por turma e tempo de aula, com histórico por turma, importação da Matriz Curricular e alarmes sonoros automáticos. 🟢</p>
+<h2>Responsabilidades</h2>
+<ul>
+<li>Exibir visão mensal/semanal dos tempos de aula (da grade + avulsos) e histórico filtrado por turma (`DiarioDeBordoModal`). 🟢</li>
+<li>Permitir criar, editar e excluir registros (`DailyLogEntry`) sincronizados via `teacherCalendarService`. 🟢</li>
+<li>Importar objetos de conhecimento da Matriz Curricular diretamente para o formulário e suportar ditado por voz. 🟢</li>
+<li>Configurar e disparar alarmes de lembrete (fim de cada tempo, fim do 5º tempo ou fim do expediente) com 5 opções de som via Web Audio API (`diaryAlarmService`). 🟢</li>
+</ul>
+<h2>Regras de Negócio</h2>
+<ul>
+<li>Alarmes só disparam para aulas do dia da semana atual cujo registro ainda não exista em `dailyLogs` (`diaryAlarmService.ts:211-238`). 🟢</li>
+<li>Cada alarme dispara no máximo uma vez por dia por chave (`diary_alarms_fired_${dateStr}`) (`diaryAlarmService.ts:70-87`). 🟢</li>
+<li>Identificação única de registro combina `id` ou `${date}_${turma}_${period}` (`teacherCalendarService.ts:49-52`). 🟢</li>
+</ul>
+<h2>Requisitos Funcionais</h2>
+<table><thead><tr><th>ID</th><th>Requisito</th><th>Prioridade</th><th>Critério de Aceite</th></tr></thead><tbody>
+<tr><td>RF-01</td><td>Lançamento, edição e exclusão de Diário de Bordo por turma/tempo</td><td>Must</td><td>Registro salvo local e sincronizado com nuvem 🟢</td></tr>
+<tr><td>RF-02</td><td>Histórico por turma</td><td>Should</td><td>Lista registros anteriores ordenados para consulta rápida 🟢</td></tr>
+<tr><td>RF-03</td><td>Alarmes configuráveis com síntese sonora</td><td>Should</td><td>Dispara no máximo 1x/dia para tempos não lançados 🟢</td></tr>
+</tbody></table>
+<h2>Critérios de Aceitação</h2>
+<pre><code>
+Dado que o alarme está ativado para &quot;atFifthPeriodEnd&quot; e há aulas do dia sem registro no Diário
+Quando o relógio atinge o horário do 5º tempo
+Então checkDueAlarms retorna FiredDiaryAlarm e toca o som configurado.
+
+Dado que todas as aulas do dia já foram registradas no Diário de Bordo
+Quando checkDueAlarms é executado
+Então nenhum alarme é disparado.
+</code></pre>
+<h2>Rastreabilidade de Código</h2>
+<ul>
+<li>`src/components/diary/DiarioDeBordoModal.tsx`, `src/services/diaryAlarmService.ts` 🟢</li>
+</ul></div></details><details class="card" style="margin-bottom:14px" ><summary style="font-weight:700;font-size:16px;cursor:pointer">Design Técnico</summary><div class="md-content" style="margin-top:14px"><h1>Diário de Bordo, Design Técnico</h1>
+<h2>Interface</h2>
+<ul>
+<li>`DiarioDeBordoModal({ isOpen, onClose, schedules, teacherDiscipline? })` 🟢</li>
+<li>`diaryAlarmService`: `getConfig()`, `saveConfig(config)`, `checkDueAlarms(schedules, dailyLogs, now?)`, `playDiaryAlarmChime(soundType)`. 🟢</li>
+</ul>
+<h2>Fluxo Principal</h2>
+<p>1. <code>DiarioDeBordoModal</code> carrega <code>dailyLogs</code> via <code>teacherCalendarService</code> e cruza com <code>schedules</code> do dia da semana (<code>DayClassSlot</code>). 🟢</p>
+<p>2. Ao abrir um slot, carrega registro existente ou inicializa formulário com opção de importar tópicos da Matriz Curricular (<code>isMatrixPickerOpen</code>) ou copiar aula anterior. 🟢</p>
+<p>3. Ao salvar/excluir, chama <code>teacherCalendarService.saveDailyLogs()</code>. 🟢</p>
+<h2>Decisões de Design Identificadas</h2>
+<ul>
+<li>Síntese de 5 toques sonoros (`suave`, `escola`, `alegre`, `despertador`, `zen`) diretamente via `AudioContext` sem depender de arquivos `.mp3` externos (`diaryAlarmService.ts:89-166`). 🟢</li>
+</ul></div></details><details class="card" style="margin-bottom:14px" ><summary style="font-weight:700;font-size:16px;cursor:pointer">Tarefas</summary><div class="md-content" style="margin-top:14px"><h1>Diário de Bordo, Tarefas de Implementação</h1>
+<h2>Tarefas</h2>
+<ul>
+<li>[ ] T-01, Implementar `diaryAlarmService` (config local, controle diário de disparos, 5 toques Web Audio)</li>
+<li>Origem no legado: `src/services/diaryAlarmService.ts:168-300` | Critério de pronto: Dispara 1x/dia apenas se houver aula não lançada | Confiança: 🟢</li>
+<li>[ ] T-02, Implementar `DiarioDeBordoModal` (calendário mês/semana, editor de aula, histórico e picker da matriz)</li>
+<li>Origem no legado: `src/components/diary/DiarioDeBordoModal.tsx:166-3512` | Critério de pronto: Criar, editar e excluir registros funcionando | Confiança: 🟢</li>
+</ul>
+<h2>Tarefas de Teste</h2>
+<ul>
+<li>[ ] TT-01, Testar `checkDueAlarms` com aulas pendentes vs aulas já lançadas</li>
+</ul></div></details><details class="card" style="margin-bottom:14px" ><summary style="font-weight:700;font-size:16px;cursor:pointer">Casos Extremos</summary><div class="md-content" style="margin-top:14px"><h1>Diário de Bordo, Casos Extremos</h1>
+<ul>
+<li><strong>EC-01 — Professor com múltiplos horários no mesmo dia na mesma turma:</strong> A chave composta `${date}_${turma}_${period}` evita que um tempo sobrescreva outro (`teacherCalendarService.ts:51`). 🟢</li>
+<li><strong>EC-02 — Janela de disparo de fim de tempo:</strong> `atEachPeriodEnd` verifica `nowMinutes &gt;= endMins &amp;&amp; nowMinutes &lt;= endMins + 5` para tolerar o intervalo de 20s do polling (`diaryAlarmService.ts:228`). 🟢</li>
+</ul></div></details>
+    </div>
+    
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/nav.js"></script>
+</body>
+</html>

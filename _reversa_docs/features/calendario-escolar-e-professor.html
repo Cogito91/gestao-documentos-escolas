@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="reversa-category" content="diagram" />
+  <meta name="reversa-producer-agent" content="reversa-docs-storyteller" />
+  <meta name="reversa-template" content="feature" />
+  <meta name="reversa-generated-at" content="2026-12-11T01:00:00Z" />
+  <title>Calendário Escolar e do Professor (`calendario-escolar-e-professor`) — gestao-documentos-escolas</title>
+  <link rel="stylesheet" href="../assets/css/style.css" />
+  
+</head>
+<body data-page-id="feature-calendario-escolar-e-professor">
+  <header class="topbar">
+    <a class="brand" href="../index.html">
+      <svg class="seal-mini" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32"><defs><radialGradient id="g_32" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#1e1b4b"/><stop offset="100%" stop-color="#0f172a"/></radialGradient></defs><rect width="32" height="32" rx="6" fill="url(#g_32)"/><circle cx="16" cy="16" r="5" fill="none" stroke="#6366f1" stroke-width="2" stroke-dasharray="29 18" transform="rotate(242 16 16)" opacity="0.85"/><circle cx="16" cy="16" r="8" fill="none" stroke="#3b82f6" stroke-width="2" stroke-dasharray="26 15" transform="rotate(180 16 16)" opacity="0.85"/><circle cx="16" cy="16" r="10" fill="none" stroke="#10b981" stroke-width="2" stroke-dasharray="20 10" transform="rotate(283 16 16)" opacity="0.85"/><circle cx="16" cy="16" r="13" fill="none" stroke="#8b5cf6" stroke-width="2" stroke-dasharray="24 10" transform="rotate(211 16 16)" opacity="0.85"/><polygon points="19.5,14.0 19.5,18.0 16.0,20.0 12.5,18.0 12.5,14.0 16.0,12.0" fill="rgba(99,102,241,0.18)" stroke="#818cf8" stroke-width="2"/><circle cx="16" cy="16" r="3" fill="#34d399"/></svg>
+      <span>gestao-documentos-escolas</span>
+    </a>
+    <nav class="reversa-doc-nav">
+      <a href="../index.html" data-page-id="index">Início</a>
+<a href="../arquitetura.html" data-page-id="arquitetura">Arquitetura 3D</a>
+<a href="../modulos.html" data-page-id="modulos">Mapa 2D</a>
+<a href="../metricas.html" data-page-id="metricas">Métricas</a>
+<a href="../glossario.html" data-page-id="glossario">Glossário</a>
+<a href="../deck.html" data-page-id="deck">Apresentação</a>
+    </nav>
+  </header>
+  
+    <div class="container">
+      <div style="margin-bottom:16px"><a href="../index.html" class="btn btn-outline">← Voltar ao Início</a></div>
+      <details class="card" style="margin-bottom:14px" open><summary style="font-weight:700;font-size:16px;cursor:pointer">Requisitos</summary><div class="md-content" style="margin-top:14px"><h1>Calendário Escolar e do Professor (`calendario-escolar-e-professor`)</h1>
+<h2>Visão Geral</h2>
+<p>Integra o Calendário Oficial Escolar (SEMED Manaus 2026 + eventos criados pela Pedagoga em <code>SchoolCalendarModal</code>) com o Calendário Interativo do Professor (<code>TeacherCalendarModal</code>), oferecendo visão anual/mensal/lista, anotações por desenho à mão livre com zoom/pinça e sincronização offline-first. 🟢</p>
+<h2>Responsabilidades</h2>
+<ul>
+<li>Exibir eventos oficiais SEMED 2026 mesclados sem duplicação com eventos da escola (`pedagogicalService.getSchoolEvents`). 🟢</li>
+<li>Permitir à Pedagoga criar eventos com figurinhas, formatação rich-text sanitizada e ditado por voz (`SchoolCalendarModal`). 🟢</li>
+<li>Permitir ao professor visualizar prazos, eventos, avaliações e atividades, desenhar sobre o mês (canvas 2x), aplicar zoom/pinça/pan e adicionar atividades/avaliações ao clicar em uma data (`TeacherCalendarModal`). 🟢</li>
+<li>Sincronizar dados locais (`localStorage`) com o Supabase (`teacherCalendarService`). 🟢</li>
+</ul>
+<h2>Regras de Negócio</h2>
+<ul>
+<li>Eventos oficiais SEMED são protegidos contra exclusão pela UI (`isSemedOfficialEvent`). 🟢</li>
+<li>Gestos de scroll horizontal/vertical ou pinça de 2 dedos não devem abrir o modal de dia acidentalmente (`touchDragRef`, `lastZoomGestureTimeRef`). 🟢</li>
+<li>Ao clicar em uma data no `TeacherCalendarModal`, o modal abre na aba `&#x27;view&#x27;` (exibindo eventos existentes) com aba `&#x27;add&#x27;` para criar atividade/avaliação. 🟢</li>
+</ul>
+<h2>Requisitos Funcionais</h2>
+<table><thead><tr><th>ID</th><th>Requisito</th><th>Prioridade</th><th>Critério de Aceite</th></tr></thead><tbody>
+<tr><td>RF-01</td><td>Calendário Escolar anual/mensal/lista com eventos SEMED + escola</td><td>Must</td><td>Eventos mesclados por `date::title` sem duplicatas 🟢</td></tr>
+<tr><td>RF-02</td><td>Calendário do Professor com modo desenho (canvas 2x) e zoom/pan</td><td>Should</td><td>Desenho salvo por ano/mês em `localStorage`; topo recolhe no modo desenho 🟢</td></tr>
+<tr><td>RF-03</td><td>Sincronização offline-first com Supabase</td><td>Must</td><td>`syncFromCloud` mescla por `updatedAt` mais recente 🟢</td></tr>
+</tbody></table>
+<h2>Critérios de Aceitação</h2>
+<pre><code>
+Dado que o professor faz um gesto de pinça com dois dedos no TeacherCalendarModal
+Quando solta os dedos da tela
+Então o zoom é aplicado sem abrir o modal de seleção de data.
+
+Dado que a Pedagoga cadastra um evento escolar com título e descrição
+Quando salva o formulário
+Então o evento aparece no calendário escolar e no calendário dos professores.
+</code></pre>
+<h2>Rastreabilidade de Código</h2>
+<ul>
+<li>`src/services/teacherCalendarService.ts`, `src/components/calendar/SchoolCalendarModal.tsx`, `src/components/calendar/TeacherCalendarModal.tsx`, `src/data/semedCalendar2026.ts` 🟢</li>
+</ul></div></details><details class="card" style="margin-bottom:14px" ><summary style="font-weight:700;font-size:16px;cursor:pointer">Design Técnico</summary><div class="md-content" style="margin-top:14px"><h1>Calendário Escolar e do Professor, Design Técnico</h1>
+<h2>Interface</h2>
+<ul>
+<li>`teacherCalendarService`: `getLocalData()`, `saveLocalData()`, `syncFromCloud()`, `saveDailyLogs()`, `saveToCloud()`. 🟢</li>
+<li>`SchoolCalendarModal({ isOpen, onClose, events, onRefresh, canEdit? })` 🟢</li>
+<li>`TeacherCalendarModal({ isOpen, onClose, pendingCategories, schoolEvents, schedules?, teacherDiscipline?, onOpenUploadForCategory? })` 🟢</li>
+</ul>
+<h2>Fluxo Principal</h2>
+<p>1. <code>SchoolCalendarModal</code> agrupa <code>events</code> por <code>event_date</code> em <code>eventsByDate</code> e anima abertura do dia com efeito FLIP (<code>openDayPopup</code>/<code>closeDayPopup</code>). 🟢</p>
+<p>2. <code>TeacherCalendarModal</code> carrega cache local imediato e dispara <code>syncFromCloud()</code> em segundo plano; renderiza canvas <code>2x</code> (<code>teacher_calendar_doodle_${year}_${month}</code>) sobre a grade mensal. 🟢</p>
+<p>3. <code>saveToCloud()</code> grava em <code>localStorage</code>, faz <code>upsert</code> de <code>dailyLogs</code> em <code>teacher_daily_logs</code> e envia snapshot JSON em <code>messages</code> com <code>&lt;!--TEACHER_CALENDAR_SYNC_v1--&gt;</code>. 🟢</p>
+<h2>Decisões de Design Identificadas</h2>
+<ul>
+<li>Sanitização de HTML no `SchoolCalendarModal` remove tags `&lt;script&gt;` e atributos `on*` antes de `dangerouslySetInnerHTML` (`SchoolCalendarModal.tsx:104-107`). 🟢</li>
+</ul></div></details><details class="card" style="margin-bottom:14px" ><summary style="font-weight:700;font-size:16px;cursor:pointer">Tarefas</summary><div class="md-content" style="margin-top:14px"><h1>Calendário Escolar e do Professor, Tarefas de Implementação</h1>
+<h2>Tarefas</h2>
+<ul>
+<li>[ ] T-01, Implementar `teacherCalendarService` com cache `localStorage` e sync híbrido Supabase</li>
+<li>Origem no legado: `src/services/teacherCalendarService.ts:54-210` | Critério de pronto: Mesclagem preserva `updatedAt` mais recente | Confiança: 🟢</li>
+<li>[ ] T-02, Implementar `SchoolCalendarModal` (visões anual/mensal/lista, FLIP popup, rich-text sanitizado)</li>
+<li>Origem no legado: `src/components/calendar/SchoolCalendarModal.tsx:54-1169` | Critério de pronto: Eventos SEMED + escola exibidos sem clique acidental no scroll | Confiança: 🟢</li>
+<li>[ ] T-03, Implementar `TeacherCalendarModal` (caneta 2x, zoom/pinça/pan, modo Mês Inteiro, tabs view/add)</li>
+<li>Origem no legado: `src/components/calendar/TeacherCalendarModal.tsx:41-1888` | Critério de pronto: Zoom/pinça não seleciona data; desenho persiste por mês | Confiança: 🟢</li>
+</ul>
+<h2>Tarefas de Teste</h2>
+<ul>
+<li>[ ] TT-01, Testar resolução de conflitos no `syncFromCloud`</li>
+<li>[ ] TT-02, Testar proteção contra abertura acidental de dia durante zoom/arrasto</li>
+</ul></div></details><details class="card" style="margin-bottom:14px" ><summary style="font-weight:700;font-size:16px;cursor:pointer">Casos Extremos</summary><div class="md-content" style="margin-top:14px"><h1>Calendário Escolar e do Professor, Casos Extremos</h1>
+<ul>
+<li><strong>EC-01 — Desenho no canvas em telas de alta densidade:</strong> Canvas é dimensionado em `2x` (`offsetWidth * 2`, `offsetHeight * 2`) para não pixelar ao aplicar zoom (`TeacherCalendarModal.tsx:143-144`). 🟢</li>
+<li><strong>EC-02 — Gesto de dois dedos (pinça) seguido de toque rápido:</strong> `lastZoomGestureTimeRef` bloqueia abertura do dia logo após o término do gesto (`TeacherCalendarModal.tsx:106`). 🟢</li>
+<li><strong>EC-03 — Usuário offline ao salvar evento escolar:</strong> `pedagogicalService.addSchoolEvent` faz fallback automático para `localStorage` (`local_school_events_v1`) (`pedagogicalService.ts:282-298`). 🟢</li>
+</ul></div></details>
+    </div>
+    
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/nav.js"></script>
+</body>
+</html>

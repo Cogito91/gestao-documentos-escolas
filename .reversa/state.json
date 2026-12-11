@@ -5,19 +5,101 @@
   "chat_language": "pt-br",
   "doc_language": "Português",
   "answer_mode": "chat",
-  "doc_level": "completo",
+  "doc_level": "detalhado",
   "output_folder": "_reversa_sdd",
   "forward_folder": "_reversa_forward",
-  "phase": null,
-  "completed": [],
-  "pending": [
+  "phase": "concluido",
+  "completed": [
     "reconhecimento",
     "escavacao",
     "interpretacao",
     "geracao",
     "revisao"
   ],
-  "checkpoints": {},
+  "pending": [],
+  "checkpoints": {
+    "scout": {
+      "completed_at": "2026-12-10T17:09:18Z",
+      "files": [
+        "_reversa_sdd/inventory.md",
+        "_reversa_sdd/dependencies.md",
+        ".reversa/context/surface.json"
+      ]
+    },
+    "archaeologist": {
+      "modules_analyzed": [
+        "auth",
+        "documents",
+        "pedagoga",
+        "professor",
+        "calendar",
+        "diary",
+        "curriculum",
+        "classroom",
+        "messages",
+        "platform"
+      ],
+      "completed_at": "2026-12-10T23:56:00Z",
+      "files": [
+        "_reversa_sdd/code-analysis.md",
+        "_reversa_sdd/data-dictionary.md",
+        ".reversa/context/modules.json"
+      ]
+    },
+    "detective": {
+      "completed_at": "2026-12-10T23:59:35Z",
+      "files": [
+        "_reversa_sdd/domain.md",
+        "_reversa_sdd/state-machines.md",
+        "_reversa_sdd/permissions.md",
+        "_reversa_sdd/adrs/001-supabase-offline-hybrid-sync.md",
+        "_reversa_sdd/adrs/002-metadata-tags-in-description.md",
+        "_reversa_sdd/adrs/003-invite-code-and-manual-teacher-approval.md",
+        "_reversa_sdd/adrs/004-simulation-mode-for-dual-persona-testing.md"
+      ]
+    },
+    "data_master": {
+      "completed_at": "2026-12-10T23:59:49Z",
+      "files": [
+        "_reversa_sdd/database/erd.md",
+        "_reversa_sdd/database/data-dictionary.md",
+        "_reversa_sdd/database/relationships.md",
+        "_reversa_sdd/database/business-rules.md",
+        "_reversa_sdd/database/procedures.md"
+      ]
+    },
+    "architect": {
+      "completed_at": "2026-12-11T00:00:04Z",
+      "files": [
+        "_reversa_sdd/architecture.md",
+        "_reversa_sdd/c4-context.md",
+        "_reversa_sdd/c4-containers.md",
+        "_reversa_sdd/c4-components.md",
+        "_reversa_sdd/erd-complete.md",
+        "_reversa_sdd/traceability/spec-impact-matrix.md",
+        "_reversa_sdd/deployment.md"
+      ]
+    },
+    "writer": {
+      "completed_at": "2026-12-11T00:55:10Z",
+      "units_generated": 10,
+      "total_files": 42
+    },
+    "reviewer": {
+      "completed_at": "2026-12-11T00:56:00Z",
+      "confidence": "99%",
+      "files": [
+        "_reversa_sdd/confidence-report.md",
+        "_reversa_sdd/questions.md",
+        "_reversa_sdd/gaps.md"
+      ]
+    }
+  },
+  "redator_progress": {
+    "completed": 42,
+    "total": 42,
+    "last_file": "_reversa_sdd/traceability/code-spec-matrix.md"
+  },
   "engines": [
     "antigravity",
     "claude-code",

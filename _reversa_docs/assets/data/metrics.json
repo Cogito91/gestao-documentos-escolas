@@ -1,0 +1,377 @@
+{
+  "schemaVersion": 1,
+  "treemap_loc_by_folder": [
+    {
+      "folder": "src/components/diary",
+      "loc": 3511,
+      "modules": 1
+    },
+    {
+      "folder": "src/components/dashboard",
+      "loc": 3465,
+      "modules": 2
+    },
+    {
+      "folder": "src/components/calendar",
+      "loc": 3055,
+      "modules": 2
+    },
+    {
+      "folder": "src/components/curriculum",
+      "loc": 2016,
+      "modules": 1
+    },
+    {
+      "folder": "src/services",
+      "loc": 1862,
+      "modules": 9
+    },
+    {
+      "folder": "src/components/documents",
+      "loc": 1839,
+      "modules": 5
+    },
+    {
+      "folder": "src/components/pedagoga",
+      "loc": 1673,
+      "modules": 2
+    },
+    {
+      "folder": "src/components/classroom",
+      "loc": 1652,
+      "modules": 1
+    },
+    {
+      "folder": "src/data",
+      "loc": 1274,
+      "modules": 5
+    },
+    {
+      "folder": "src/components/dev",
+      "loc": 835,
+      "modules": 1
+    },
+    {
+      "folder": "src",
+      "loc": 628,
+      "modules": 3
+    },
+    {
+      "folder": "src/components/auth",
+      "loc": 627,
+      "modules": 2
+    },
+    {
+      "folder": "src/components/layout",
+      "loc": 489,
+      "modules": 1
+    },
+    {
+      "folder": "src/components/messages",
+      "loc": 383,
+      "modules": 2
+    },
+    {
+      "folder": "src/lib",
+      "loc": 280,
+      "modules": 3
+    },
+    {
+      "folder": "src/components/birthdays",
+      "loc": 268,
+      "modules": 1
+    },
+    {
+      "folder": "src/contexts",
+      "loc": 213,
+      "modules": 1
+    },
+    {
+      "folder": "src/components/common",
+      "loc": 178,
+      "modules": 2
+    },
+    {
+      "folder": "src/types",
+      "loc": 132,
+      "modules": 1
+    }
+  ],
+  "top_complexity": [
+    {
+      "id": "src/components/calendar/TeacherCalendarModal.tsx",
+      "name": "TeacherCalendarModal.tsx",
+      "complexity": 100,
+      "loc": 1887
+    },
+    {
+      "id": "src/components/diary/DiarioDeBordoModal.tsx",
+      "name": "DiarioDeBordoModal.tsx",
+      "complexity": 84,
+      "loc": 3511
+    },
+    {
+      "id": "src/components/classroom/ClassroomMappingModal.tsx",
+      "name": "ClassroomMappingModal.tsx",
+      "complexity": 67,
+      "loc": 1652
+    },
+    {
+      "id": "src/components/dev/GodModeOverlay.tsx",
+      "name": "GodModeOverlay.tsx",
+      "complexity": 56,
+      "loc": 835
+    },
+    {
+      "id": "src/App.tsx",
+      "name": "App.tsx",
+      "complexity": 42,
+      "loc": 608
+    },
+    {
+      "id": "src/components/curriculum/CurriculumViewModal.tsx",
+      "name": "CurriculumViewModal.tsx",
+      "complexity": 42,
+      "loc": 2016
+    },
+    {
+      "id": "src/components/pedagoga/TeacherManagerModal.tsx",
+      "name": "TeacherManagerModal.tsx",
+      "complexity": 41,
+      "loc": 1159
+    },
+    {
+      "id": "src/data/parseCurriculum.ts",
+      "name": "parseCurriculum.ts",
+      "complexity": 40,
+      "loc": 170
+    },
+    {
+      "id": "src/services/pedagogicalService.ts",
+      "name": "pedagogicalService.ts",
+      "complexity": 40,
+      "loc": 357
+    },
+    {
+      "id": "src/components/calendar/SchoolCalendarModal.tsx",
+      "name": "SchoolCalendarModal.tsx",
+      "complexity": 33,
+      "loc": 1168
+    },
+    {
+      "id": "src/components/dashboard/ProfessorDashboard.tsx",
+      "name": "ProfessorDashboard.tsx",
+      "complexity": 31,
+      "loc": 2130
+    },
+    {
+      "id": "src/services/diaryAlarmService.ts",
+      "name": "diaryAlarmService.ts",
+      "complexity": 31,
+      "loc": 299
+    },
+    {
+      "id": "src/services/authService.ts",
+      "name": "authService.ts",
+      "complexity": 28,
+      "loc": 250
+    },
+    {
+      "id": "src/lib/utils.ts",
+      "name": "utils.ts",
+      "complexity": 26,
+      "loc": 207
+    },
+    {
+      "id": "src/components/auth/AuthModal.tsx",
+      "name": "AuthModal.tsx",
+      "complexity": 25,
+      "loc": 510
+    }
+  ],
+  "loc_histogram": {
+    "bins": [
+      0,
+      50,
+      150,
+      300,
+      600,
+      1500,
+      5000
+    ],
+    "counts": [
+      5,
+      9,
+      11,
+      10,
+      5,
+      5
+    ]
+  },
+  "dependency_sankey": {
+    "nodes": [
+      {
+        "id": "src"
+      },
+      {
+        "id": "src/components/auth"
+      },
+      {
+        "id": "src/components/birthdays"
+      },
+      {
+        "id": "src/components/calendar"
+      },
+      {
+        "id": "src/components/classroom"
+      },
+      {
+        "id": "src/components/common"
+      },
+      {
+        "id": "src/components/curriculum"
+      },
+      {
+        "id": "src/components/dashboard"
+      },
+      {
+        "id": "src/components/dev"
+      },
+      {
+        "id": "src/components/diary"
+      },
+      {
+        "id": "src/components/documents"
+      },
+      {
+        "id": "src/components/layout"
+      },
+      {
+        "id": "src/components/messages"
+      },
+      {
+        "id": "src/components/pedagoga"
+      },
+      {
+        "id": "src/contexts"
+      },
+      {
+        "id": "src/data"
+      },
+      {
+        "id": "src/lib"
+      },
+      {
+        "id": "src/services"
+      },
+      {
+        "id": "src/types"
+      }
+    ],
+    "links": [
+      {
+        "source": "src/services",
+        "target": "src/lib",
+        "value": 10
+      },
+      {
+        "source": "src/components/documents",
+        "target": "src/services",
+        "value": 7
+      },
+      {
+        "source": "src/components/dashboard",
+        "target": "src/services",
+        "value": 6
+      },
+      {
+        "source": "src/components/dashboard",
+        "target": "src/components/documents",
+        "value": 6
+      },
+      {
+        "source": "src/components/pedagoga",
+        "target": "src/services",
+        "value": 6
+      },
+      {
+        "source": "src/services",
+        "target": "src/types",
+        "value": 6
+      },
+      {
+        "source": "src",
+        "target": "src/services",
+        "value": 5
+      },
+      {
+        "source": "src/components/documents",
+        "target": "src/types",
+        "value": 5
+      },
+      {
+        "source": "src/components/dashboard",
+        "target": "src/lib",
+        "value": 4
+      },
+      {
+        "source": "src/components/documents",
+        "target": "src/contexts",
+        "value": 4
+      },
+      {
+        "source": "src/components/documents",
+        "target": "src/lib",
+        "value": 3
+      },
+      {
+        "source": "src",
+        "target": "src/lib",
+        "value": 2
+      },
+      {
+        "source": "src",
+        "target": "src/components/auth",
+        "value": 2
+      },
+      {
+        "source": "src",
+        "target": "src/components/dashboard",
+        "value": 2
+      },
+      {
+        "source": "src",
+        "target": "src/components/messages",
+        "value": 2
+      },
+      {
+        "source": "src",
+        "target": "src/components/pedagoga",
+        "value": 2
+      },
+      {
+        "source": "src",
+        "target": "src/data",
+        "value": 2
+      },
+      {
+        "source": "src/components/auth",
+        "target": "src/contexts",
+        "value": 2
+      },
+      {
+        "source": "src/components/calendar",
+        "target": "src/types",
+        "value": 2
+      },
+      {
+        "source": "src/components/calendar",
+        "target": "src/services",
+        "value": 2
+      }
+    ]
+  },
+  "total_loc": 24380,
+  "total_modules": 45,
+  "total_edges": 138
+}

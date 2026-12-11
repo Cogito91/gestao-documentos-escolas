@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="reversa-category" content="diagram" />
+  <meta name="reversa-producer-agent" content="reversa-docs-mapper" />
+  <meta name="reversa-template" content="modulos" />
+  <meta name="reversa-generated-at" content="2026-12-11T01:00:00Z" />
+  <title>Mapa de Módulos 2D — gestao-documentos-escolas</title>
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <script src="assets/vendor/d3.v7.min.js"></script>
+</head>
+<body data-page-id="modulos">
+  <header class="topbar">
+    <a class="brand" href="index.html">
+      <svg class="seal-mini" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32"><defs><radialGradient id="g_32" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#1e1b4b"/><stop offset="100%" stop-color="#0f172a"/></radialGradient></defs><rect width="32" height="32" rx="6" fill="url(#g_32)"/><circle cx="16" cy="16" r="5" fill="none" stroke="#6366f1" stroke-width="2" stroke-dasharray="29 18" transform="rotate(242 16 16)" opacity="0.85"/><circle cx="16" cy="16" r="8" fill="none" stroke="#3b82f6" stroke-width="2" stroke-dasharray="26 15" transform="rotate(180 16 16)" opacity="0.85"/><circle cx="16" cy="16" r="10" fill="none" stroke="#10b981" stroke-width="2" stroke-dasharray="20 10" transform="rotate(283 16 16)" opacity="0.85"/><circle cx="16" cy="16" r="13" fill="none" stroke="#8b5cf6" stroke-width="2" stroke-dasharray="24 10" transform="rotate(211 16 16)" opacity="0.85"/><polygon points="19.5,14.0 19.5,18.0 16.0,20.0 12.5,18.0 12.5,14.0 16.0,12.0" fill="rgba(99,102,241,0.18)" stroke="#818cf8" stroke-width="2"/><circle cx="16" cy="16" r="3" fill="#34d399"/></svg>
+      <span>gestao-documentos-escolas</span>
+    </a>
+    <nav class="reversa-doc-nav">
+      <a href="index.html" data-page-id="index">Início</a>
+<a href="arquitetura.html" data-page-id="arquitetura">Arquitetura 3D</a>
+<a href="modulos.html" data-page-id="modulos">Mapa 2D</a>
+<a href="metricas.html" data-page-id="metricas">Métricas</a>
+<a href="glossario.html" data-page-id="glossario">Glossário</a>
+<a href="deck.html" data-page-id="deck">Apresentação</a>
+    </nav>
+  </header>
+  
+<div class="container">
+  <h1 style="margin-top:0">Mapa de Módulos 2D (D3.js)</h1>
+  <p style="color:var(--muted)">Grafo interativo de dependências entre os arquivos do projeto. Arraste os nós para explorar conexões.</p>
+  <div class="controls">
+    <label>Força de repulsão: <input id="chargeRange" type="range" min="-400" max="-40" step="20" value="-160" /></label>
+    <span id="modHover" style="font-weight:600;color:var(--accent)">Passe o mouse sobre um nó</span>
+  </div>
+  <div id="d3Wrap" class="canvas-wrap" style="background:#ffffff"></div>
+</div>
+<script>
+window.addEventListener('DOMContentLoaded', function () {
+  var wrap = document.getElementById('d3Wrap');
+  var hoverLabel = document.getElementById('modHover');
+  var mods = (window.RV_DATA && window.RV_DATA.modules && window.RV_DATA.modules.modules) || [];
+  var edges = (window.RV_DATA && window.RV_DATA.deps && window.RV_DATA.deps.edges) || [];
+  if (typeof d3 === 'undefined') {
+    wrap.innerHTML = '<p style="padding:20px">D3.js indisponível.</p>';
+    return;
+  }
+  var w = wrap.clientWidth || 960;
+  var h = wrap.clientHeight || 580;
+  var nodes = mods.map(function (m) { return Object.assign({}, m); });
+  var links = edges.map(function (e) { return Object.assign({}, e); });
+
+  var svg = d3.select('#d3Wrap').append('svg').attr('width', w).attr('height', h);
+  var color = d3.scaleOrdinal(d3.schemeTableau10);
+
+  var sim = d3.forceSimulation(nodes)
+    .force('link', d3.forceLink(links).id(function (d) { return d.id; }).distance(65))
+    .force('charge', d3.forceManyBody().strength(-160))
+    .force('center', d3.forceCenter(w / 2, h / 2));
+
+  var link = svg.append('g').attr('stroke', '#cbd5e1').attr('stroke-opacity', 0.7)
+    .selectAll('line').data(links).enter().append('line').attr('stroke-width', 1.4);
+
+  var node = svg.append('g')
+    .selectAll('circle').data(nodes).enter().append('circle')
+    .attr('r', function (d) { return Math.max(5, Math.min(16, Math.sqrt(d.loc || 20) * 0.45)); })
+    .attr('fill', function (d) { return color(d.folder); })
+    .attr('stroke', '#fff').attr('stroke-width', 1.5)
+    .on('mouseover', function (_, d) {
+      hoverLabel.textContent = d.id + ' (' + d.loc + ' linhas • complexidade ' + d.complexity + ')';
+    })
+    .call(d3.drag()
+      .on('start', function (event, d) { if (!event.active) sim.alphaTarget(0.3).restart(); d.fx = d.x; d.fy = d.y; })
+      .on('drag', function (event, d) { d.fx = event.x; d.fy = event.y; })
+      .on('end', function (event, d) { if (!event.active) sim.alphaTarget(0); d.fx = null; d.fy = null; })
+    );
+
+  sim.on('tick', function () {
+    link.attr('x1', function (d) { return d.source.x; }).attr('y1', function (d) { return d.source.y; })
+        .attr('x2', function (d) { return d.target.x; }).attr('y2', function (d) { return d.target.y; });
+    node.attr('cx', function (d) { return d.x; }).attr('cy', function (d) { return d.y; });
+  });
+
+  document.getElementById('chargeRange').addEventListener('input', function (e) {
+    sim.force('charge', d3.forceManyBody().strength(parseInt(e.target.value, 10)));
+    sim.alpha(0.6).restart();
+  });
+});
+</script>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/nav.js"></script>
+</body>
+</html>
