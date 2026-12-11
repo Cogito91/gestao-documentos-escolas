@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, Settings, Plus, Trash2, Calendar as CalendarIcon, Check, Layers, Filter, Camera, KeyRound, ShieldCheck, Copy, CheckCheck } from 'lucide-react';
+import { X, Settings, Plus, Trash2, Calendar as CalendarIcon, Check, Layers, Filter, Camera, KeyRound, ShieldCheck, Copy, CheckCheck, ChevronDown, ChevronRight } from 'lucide-react';
 import { DocumentCategory } from '../../types/database.types';
 import { pedagogicalService } from '../../services/pedagogicalService';
 import { authService } from '../../services/authService';
@@ -31,8 +31,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editDate, setEditDate] = useState<string>(todayStr);
 
-  // Filtro por Bimestre dentro da janela
-  const [selectedBimestreTab, setSelectedBimestreTab] = useState<string>('all');
+  // Filtro por Bimestre recolhido por padrão (abre apenas quando a pedagoga clica)
+  const [expandedBimestre, setExpandedBimestre] = useState<string | null>(null);
 
   const bimestresList = ['1º Bimestre', '2º Bimestre', '3º Bimestre', '4º Bimestre', 'Anual / Geral'];
 
@@ -45,6 +45,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
   useEffect(() => {
     if (!isOpen) return;
+    setExpandedBimestre(null);
     authService.getSchoolInviteCode().then((code) => {
       setInviteCode(code);
       setEditInviteCode(code);
@@ -164,12 +165,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       alert('Erro ao excluir: ' + err.message);
     }
   };
-
-  // Filtragem por Bimestre
-  const filteredCategories = categories.filter(cat => {
-    if (selectedBimestreTab === 'all') return true;
-    return (cat.bimestre || '1º Bimestre') === selectedBimestreTab;
-  });
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-sm animate-fadeIn">
@@ -381,128 +376,179 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </form>
           </div>
 
-          {/* Lista simplificada dos Documentos Cadastrados */}
+          {/* Filtro por Bimestre dos Documentos Cadastrados (recolhido por padrão) */}
           <div className="space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center space-x-1.5">
-              <Layers className="w-4 h-4 text-purple-600" />
-              <span>Documentos Cadastrados ({filteredCategories.length})</span>
-            </h4>
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center space-x-1.5">
+                <Layers className="w-4 h-4 text-purple-600" />
+                <span>Documentos Cadastrados ({categories.length})</span>
+              </h4>
+              <span className="text-[11px] text-slate-500 flex items-center gap-1">
+                <Filter className="w-3.5 h-3.5 text-purple-500" />
+                <span>Toque em um bimestre para visualizar</span>
+              </span>
+            </div>
 
-            <div className="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden bg-white">
-              {filteredCategories.length === 0 ? (
-                <div className="p-6 text-center text-slate-400 text-xs">
-                  Nenhum documento cadastrado ainda.
-                </div>
-              ) : (
-                filteredCategories.map((cat) => (
-                  <div key={cat.id} className="p-3.5 hover:bg-slate-50/70 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div className="flex-1 pr-2">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-bold text-xs sm:text-sm text-slate-800">{cat.name}</span>
-                        
-                        {/* Badge de Bimestre */}
-                        <span className="text-[10px] bg-purple-100 text-purple-800 font-bold px-2 py-0.5 rounded-full border border-purple-200">
-                          {cat.bimestre || '1º Bimestre'}
-                        </span>
+            <div className="space-y-2">
+              {bimestresList.map((bim) => {
+                const bimDocs = categories.filter((cat) => (cat.bimestre || '1º Bimestre') === bim);
+                const isExpanded = expandedBimestre === bim;
 
-                        {/* Badge de Prazo Final (sem 'todo dia') */}
-                        <span className="text-[10px] bg-indigo-50 text-indigo-700 font-bold px-2 py-0.5 rounded-full border border-indigo-200 flex items-center space-x-1">
-                          <CalendarIcon className="w-3 h-3 text-indigo-500" />
-                          <span>{formatDeadlineLabel(cat)}</span>
-                        </span>
-
-                        {cat.requires_evidence && (
-                          <span className="text-[10px] bg-amber-50 text-amber-800 font-bold px-2 py-0.5 rounded-full border border-amber-200 flex items-center space-x-1">
-                            <Camera className="w-3 h-3 text-amber-600" />
-                            <span>Exige Evidências</span>
-                          </span>
+                return (
+                  <div
+                    key={bim}
+                    className={`border rounded-xl overflow-hidden bg-white transition ${
+                      isExpanded ? 'border-purple-300 shadow-sm' : 'border-slate-200'
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setExpandedBimestre(isExpanded ? null : bim)}
+                      className={`w-full px-4 py-3 flex items-center justify-between text-left transition ${
+                        isExpanded ? 'bg-purple-50/70' : 'bg-slate-50/60 hover:bg-slate-100/70'
+                      }`}
+                    >
+                      <div className="flex items-center space-x-2.5">
+                        {isExpanded ? (
+                          <ChevronDown className="w-4 h-4 text-purple-600 shrink-0" />
+                        ) : (
+                          <ChevronRight className="w-4 h-4 text-slate-500 shrink-0" />
                         )}
+                        <span className="font-bold text-xs sm:text-sm text-slate-800">{bim}</span>
                       </div>
 
-                      {cat.description && (
-                        <p className="text-xs text-slate-500 mt-1">{cat.description}</p>
-                      )}
-                    </div>
-
-                    {/* Mudar Bimestre ou Alterar Data no Calendário */}
-                    <div className="flex flex-wrap items-center gap-2 flex-shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => handleToggleRequiresEvidence(cat)}
-                        className={`px-2 py-1 text-[11px] font-semibold rounded-lg border flex items-center space-x-1 transition ${
-                          cat.requires_evidence
-                            ? 'bg-amber-50 border-amber-300 text-amber-800 hover:bg-amber-100'
-                            : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
+                      <span
+                        className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border whitespace-nowrap ${
+                          bimDocs.length > 0
+                            ? 'bg-purple-100 text-purple-800 border-purple-200'
+                            : 'bg-slate-100 text-slate-500 border-slate-200'
                         }`}
-                        title="Alternar exigência de evidências para este documento"
                       >
-                        <Camera className="w-3 h-3" />
-                        <span>{cat.requires_evidence ? 'Com Evidência' : 'Sem Evidência'}</span>
-                      </button>
-                      {/* Dropdown rápido para mover de bimestre */}
-                      <select
-                        value={cat.bimestre || '1º Bimestre'}
-                        onChange={(e) => handleUpdateBimestre(cat, e.target.value)}
-                        className="text-[11px] px-2 py-1 border border-slate-200 rounded-lg bg-slate-50 text-slate-700 font-medium"
-                        title="Mudar Bimestre"
-                      >
-                        {bimestresList.map(b => (
-                          <option key={b} value={b}>{b}</option>
-                        ))}
-                      </select>
+                        {bimDocs.length} {bimDocs.length === 1 ? 'documento' : 'documentos'}
+                      </span>
+                    </button>
 
-                      {editingId === cat.id ? (
-                        <div className="flex items-center space-x-1.5 bg-purple-50 p-1.5 rounded-xl border border-purple-200">
-                          <CalendarIcon className="w-4 h-4 text-purple-600" />
-                          <input
-                            type="date"
-                            value={editDate}
-                            onChange={(e) => setEditDate(e.target.value)}
-                            className="px-2 py-1 text-xs border border-purple-300 rounded-lg bg-white font-medium cursor-pointer"
-                          />
-                          <button
-                            onClick={() => handleUpdateDeadlineDate(cat.id)}
-                            className="p-1.5 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 shadow-sm transition"
-                            title="Confirmar novo prazo"
-                          >
-                            <Check className="w-3.5 h-3.5" />
-                          </button>
-                          <button
-                            onClick={() => setEditingId(null)}
-                            className="p-1.5 bg-slate-200 text-slate-700 rounded-lg hover:bg-slate-300 transition"
-                            title="Cancelar"
-                          >
-                            <X className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      ) : (
-                        <button
-                          onClick={() => {
-                            setEditingId(cat.id);
-                            const now = new Date();
-                            const y = now.getFullYear();
-                            const m = String(now.getMonth() + 1).padStart(2, '0');
-                            const d = String(cat.deadline_day || 5).padStart(2, '0');
-                            setEditDate(`${y}-${m}-${d}`);
-                          }}
-                          className="px-2.5 py-1 text-xs text-purple-700 bg-purple-50 hover:bg-purple-100 rounded-xl border border-purple-200 font-semibold flex items-center space-x-1 transition shadow-sm"
-                        >
-                          <CalendarIcon className="w-3.5 h-3.5 text-purple-600" />
-                          <span>Mudar Data</span>
-                        </button>
-                      )}
+                    {isExpanded && (
+                      <div className="divide-y divide-slate-100 border-t border-slate-200 bg-white">
+                        {bimDocs.length === 0 ? (
+                          <div className="p-5 text-center text-slate-400 text-xs">
+                            Nenhum documento cadastrado para {bim}.
+                          </div>
+                        ) : (
+                          bimDocs.map((cat) => (
+                            <div
+                              key={cat.id}
+                              className="p-3.5 hover:bg-slate-50/70 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                            >
+                              <div className="flex-1 pr-2">
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <span className="font-bold text-xs sm:text-sm text-slate-800">{cat.name}</span>
 
-                      <button
-                        onClick={() => handleDeleteCategory(cat.id)}
-                        className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition"
-                        title="Excluir Categoria"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
+                                  <span className="text-[10px] bg-purple-100 text-purple-800 font-bold px-2 py-0.5 rounded-full border border-purple-200 whitespace-nowrap">
+                                    {cat.bimestre || '1º Bimestre'}
+                                  </span>
+
+                                  <span className="text-[10px] bg-indigo-50 text-indigo-700 font-bold px-2 py-0.5 rounded-full border border-indigo-200 flex items-center space-x-1 whitespace-nowrap">
+                                    <CalendarIcon className="w-3 h-3 text-indigo-500 shrink-0" />
+                                    <span>{formatDeadlineLabel(cat)}</span>
+                                  </span>
+
+                                  {cat.requires_evidence && (
+                                    <span className="text-[10px] bg-amber-50 text-amber-800 font-bold px-2 py-0.5 rounded-full border border-amber-200 flex items-center space-x-1 whitespace-nowrap">
+                                      <Camera className="w-3 h-3 text-amber-600 shrink-0" />
+                                      <span>Exige Evidências</span>
+                                    </span>
+                                  )}
+                                </div>
+
+                                {cat.description && (
+                                  <p className="text-xs text-slate-500 mt-1">{cat.description}</p>
+                                )}
+                              </div>
+
+                              <div className="flex flex-wrap items-center gap-2 flex-shrink-0">
+                                <button
+                                  type="button"
+                                  onClick={() => handleToggleRequiresEvidence(cat)}
+                                  className={`px-2.5 py-1 text-[11px] font-semibold rounded-lg border flex items-center space-x-1 whitespace-nowrap transition ${
+                                    cat.requires_evidence
+                                      ? 'bg-amber-50 border-amber-300 text-amber-800 hover:bg-amber-100'
+                                      : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
+                                  }`}
+                                  title="Alternar exigência de evidências para este documento"
+                                >
+                                  <Camera className="w-3 h-3 shrink-0" />
+                                  <span>{cat.requires_evidence ? 'Com Evidência' : 'Sem Evidência'}</span>
+                                </button>
+
+                                <select
+                                  value={cat.bimestre || '1º Bimestre'}
+                                  onChange={(e) => handleUpdateBimestre(cat, e.target.value)}
+                                  className="text-[11px] px-2 py-1 border border-slate-200 rounded-lg bg-slate-50 text-slate-700 font-medium"
+                                  title="Mudar Bimestre"
+                                >
+                                  {bimestresList.map((b) => (
+                                    <option key={b} value={b}>{b}</option>
+                                  ))}
+                                </select>
+
+                                {editingId === cat.id ? (
+                                  <div className="flex items-center space-x-1.5 bg-purple-50 p-1.5 rounded-xl border border-purple-200">
+                                    <CalendarIcon className="w-4 h-4 text-purple-600" />
+                                    <input
+                                      type="date"
+                                      value={editDate}
+                                      onChange={(e) => setEditDate(e.target.value)}
+                                      className="px-2 py-1 text-xs border border-purple-300 rounded-lg bg-white font-medium cursor-pointer"
+                                    />
+                                    <button
+                                      onClick={() => handleUpdateDeadlineDate(cat.id)}
+                                      className="p-1.5 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 shadow-sm transition"
+                                      title="Confirmar novo prazo"
+                                    >
+                                      <Check className="w-3.5 h-3.5" />
+                                    </button>
+                                    <button
+                                      onClick={() => setEditingId(null)}
+                                      className="p-1.5 bg-slate-200 text-slate-700 rounded-lg hover:bg-slate-300 transition"
+                                      title="Cancelar"
+                                    >
+                                      <X className="w-3.5 h-3.5" />
+                                    </button>
+                                  </div>
+                                ) : (
+                                  <button
+                                    onClick={() => {
+                                      setEditingId(cat.id);
+                                      const now = new Date();
+                                      const y = now.getFullYear();
+                                      const m = String(now.getMonth() + 1).padStart(2, '0');
+                                      const d = String(cat.deadline_day || 5).padStart(2, '0');
+                                      setEditDate(`${y}-${m}-${d}`);
+                                    }}
+                                    className="px-2.5 py-1 text-xs text-purple-700 bg-purple-50 hover:bg-purple-100 rounded-xl border border-purple-200 font-semibold flex items-center space-x-1 whitespace-nowrap transition shadow-sm"
+                                  >
+                                    <CalendarIcon className="w-3.5 h-3.5 text-purple-600 shrink-0" />
+                                    <span>Mudar Data</span>
+                                  </button>
+                                )}
+
+                                <button
+                                  onClick={() => handleDeleteCategory(cat.id)}
+                                  className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition"
+                                  title="Excluir Categoria"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </button>
+                              </div>
+                            </div>
+                          ))
+                        )}
+                      </div>
+                    )}
                   </div>
-                ))
-              )}
+                );
+              })}
             </div>
           </div>
 
