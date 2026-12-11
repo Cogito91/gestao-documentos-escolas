@@ -785,12 +785,16 @@ export const CurriculumViewModal: React.FC<CurriculumViewModalProps> = ({
               <button
                 type="button"
                 onClick={() => setIsDisciplinesCollapsed((prev) => !prev)}
-                className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-700 bg-white hover:bg-slate-100 px-2.5 py-1 rounded-xl border border-slate-200 shadow-2xs transition-colors cursor-pointer"
+                className={`inline-flex items-center gap-2 text-xs sm:text-sm font-extrabold px-4 py-2 rounded-xl border shadow-md active:scale-95 transition-all cursor-pointer ${
+                  isDisciplinesCollapsed
+                    ? 'bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-700 ring-2 ring-emerald-200'
+                    : 'bg-indigo-600 hover:bg-indigo-700 text-white border-indigo-700 ring-2 ring-indigo-200'
+                }`}
                 title={isDisciplinesCollapsed ? 'Expandir filtros e disciplinas' : 'Recolher tudo para ampliar a matriz'}
               >
-                <span>{isDisciplinesCollapsed ? 'Expandir' : 'Recolher'}</span>
+                <span>{isDisciplinesCollapsed ? 'Expandir Filtros' : 'Recolher'}</span>
                 <ChevronDown
-                  className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                  className={`w-4 h-4 transition-transform duration-200 ${
                     isDisciplinesCollapsed ? '' : 'rotate-180'
                   }`}
                 />
