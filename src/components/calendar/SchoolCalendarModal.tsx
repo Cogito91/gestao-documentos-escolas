@@ -153,7 +153,7 @@ export const SchoolCalendarModal: React.FC<SchoolCalendarModalProps> = ({
     }, 260);
   };
 
-  const calendarYear = 2026;
+  const [calendarYear, setCalendarYear] = useState<number>(() => new Date().getFullYear());
 
   const eventsByDate = useMemo(() => {
     const map: Record<string, SchoolEvent[]> = {};
@@ -366,19 +366,40 @@ export const SchoolCalendarModal: React.FC<SchoolCalendarModalProps> = ({
             </div>
             <div className="min-w-0">
               <h3 className="font-extrabold text-sm sm:text-base truncate">
-                Calendário Escolar 2026 • SEMED Manaus
+                Calendário Escolar {calendarYear} • SEMED Manaus
               </h3>
               <p className="text-[11px] text-emerald-100 truncate">
                 Ensino Fundamental • Resolução Nº 183/CME/2025 • 200 Dias Letivos / 800h
               </p>
             </div>
           </div>
-          <button
-            onClick={onClose}
-            className="p-1.5 text-white/80 hover:text-white rounded-lg hover:bg-white/15 transition shrink-0"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <div className="flex items-center bg-white/15 rounded-xl p-0.5 border border-white/20">
+              <button
+                type="button"
+                onClick={() => setCalendarYear((y) => y - 1)}
+                className="p-1 text-white/90 hover:text-white hover:bg-white/15 rounded-lg transition"
+                title="Ano anterior"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <span className="px-1.5 text-xs font-extrabold">{calendarYear}</span>
+              <button
+                type="button"
+                onClick={() => setCalendarYear((y) => y + 1)}
+                className="p-1 text-white/90 hover:text-white hover:bg-white/15 rounded-lg transition"
+                title="Próximo ano"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+            <button
+              onClick={onClose}
+              className="p-1.5 text-white/80 hover:text-white rounded-lg hover:bg-white/15 transition shrink-0"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
         </div>
 
         {/* Barra de modos (Anual 12 meses | Mensal | Lista) + Botão Adicionar */}
@@ -577,7 +598,7 @@ export const SchoolCalendarModal: React.FC<SchoolCalendarModalProps> = ({
                         title="Clique para abrir este mês ampliado"
                       >
                         <span>{mName}</span>
-                        <span className="text-[10px] text-emerald-200 font-semibold">2026</span>
+                        <span className="text-[10px] text-emerald-200 font-semibold">{calendarYear}</span>
                       </div>
                       <div className="p-2">
                         <div className="grid grid-cols-7 text-center text-[10px] font-bold text-slate-400 mb-1">

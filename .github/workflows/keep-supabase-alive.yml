@@ -1,0 +1,28 @@
+name: Keep Supabase Alive
+
+on:
+  schedule:
+    # Executa a cada 3 dias às 12:00 UTC (09:00 BRT) para evitar pausa por inatividade no plano gratuito (7 dias)
+    - cron: '0 12 */3 * *'
+  workflow_dispatch:
+
+jobs:
+  ping-supabase:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase REST API
+        env:
+          SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+        run: |
+          URL="${SUPABASE_URL:-https://nxcqgmosyxoqhcultmmd.supabase.co}"
+          KEY="${SUPABASE_ANON_KEY:-sb_publishable_AkcuS8KRQJPQeE4LW_BtUQ_etVFoBhJ}"
+          HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" \
+            -H "apikey: ${KEY}" \
+            -H "Authorization: Bearer ${KEY}" \
+            "${URL}/rest/v1/document_categories?select=id&limit=1")
+          echo "Supabase ping HTTP status: ${HTTP_CODE}"
+          if [ "${HTTP_CODE}" -lt 200 ] || [ "${HTTP_CODE}" -ge 500 ]; then
+            echo "Erro ao pingar Supabase (HTTP ${HTTP_CODE})"
+            exit 1
+          fi
