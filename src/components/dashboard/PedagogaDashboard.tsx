@@ -769,27 +769,6 @@ export const PedagogaDashboard: React.FC<PedagogaDashboardProps> = ({
                   </div>
                 )}
               </div>
-
-              {/* Resumo discreto com atalho rápido para a aba de Entregas */}
-              <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="text-xs font-bold text-slate-800">
-                    {pendingDocs > 0
-                      ? `${pendingDocs} documento(s) aguardando parecer`
-                      : 'Nenhum documento pendente de parecer'}
-                  </p>
-                  <p className="text-[11px] text-slate-500">
-                    {inadimplentesList.length} professor(es) com pendência no bimestre
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setMainSection('entregas')}
-                  className="px-3 py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs font-extrabold shrink-0 transition cursor-pointer"
-                >
-                  Ver Entregas
-                </button>
-              </div>
             </div>
           </div>
         );
