@@ -493,6 +493,7 @@ const MainApp: React.FC = () => {
             teachers={teachers}
             categories={categories}
             birthdays={birthdays}
+            events={events}
             onRefresh={loadAllData}
             onOpenMessagesWithTeacher={handleOpenMessagesWithTeacher}
             onOpenSettings={() => setIsSettingsOpen(true)}

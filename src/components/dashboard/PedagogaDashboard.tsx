@@ -24,9 +24,13 @@ import {
   ShieldCheck,
   UserCheck,
   UserX,
-  Loader2
+  Loader2,
+  ChevronLeft,
+  ChevronRight,
+  Sparkles,
+  ClipboardList
 } from 'lucide-react';
-import { SchoolDocument, Profile, DocumentCategory, DocumentStatus, Birthday } from '../../types/database.types';
+import { SchoolDocument, Profile, DocumentCategory, DocumentStatus, Birthday, SchoolEvent } from '../../types/database.types';
 import { authService } from '../../services/authService';
 import { ReviewModal } from '../documents/ReviewModal';
 import { DocumentThumbnail } from '../documents/DocumentThumbnail';
@@ -40,6 +44,7 @@ interface PedagogaDashboardProps {
   teachers: Profile[];
   categories: DocumentCategory[];
   birthdays: Birthday[];
+  events?: SchoolEvent[];
   onRefresh: () => void;
   onOpenMessagesWithTeacher: (teacher: Profile) => void;
   onOpenSettings: () => void;
@@ -53,6 +58,7 @@ export const PedagogaDashboard: React.FC<PedagogaDashboardProps> = ({
   teachers,
   categories,
   birthdays,
+  events = [],
   onRefresh,
   onOpenMessagesWithTeacher,
   onOpenSettings,
@@ -66,6 +72,22 @@ export const PedagogaDashboard: React.FC<PedagogaDashboardProps> = ({
     return new URLSearchParams(window.location.search).get('matriz') === 'true';
   });
   const [isClassroomMappingOpen, setIsClassroomMappingOpen] = useState(false);
+  const [mainSection, setMainSectionState] = useState<'agenda' | 'entregas'>(() => {
+    const saved = sessionStorage.getItem('pedagoga_main_section');
+    return saved === 'entregas' ? 'entregas' : 'agenda';
+  });
+  const setMainSection = (sec: 'agenda' | 'entregas') => {
+    setMainSectionState(sec);
+    sessionStorage.setItem('pedagoga_main_section', sec);
+  };
+  const [calendarCursor, setCalendarCursor] = useState<Date>(() => {
+    const d = new Date();
+    return new Date(d.getFullYear(), d.getMonth(), 1);
+  });
+  const [selectedDateStr, setSelectedDateStr] = useState<string>(() => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  });
   const [activeTab, setActiveTabState] = useState<'matrix' | 'inadimplentes' | 'emergency' | 'certificates' | 'occurrences'>(() => {
     const saved = sessionStorage.getItem('pedagoga_active_tab');
     if (saved && ['matrix', 'inadimplentes', 'emergency', 'certificates', 'occurrences'].includes(saved)) {
@@ -391,59 +413,393 @@ export const PedagogaDashboard: React.FC<PedagogaDashboardProps> = ({
         </div>
       )}
 
-      {/* Barra de Ações Rápidas da Pedagoga (Mobile-First) */}
-      <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col gap-3">
-        <div>
-          <h2 className="font-bold text-slate-800 text-base">Painel de Supervisão Pedagógica</h2>
-          <p className="text-xs text-slate-500 mt-0.5">Acompanhamento de quem já enviou e o que falta enviar no bimestre</p>
+      {/* Cabeçalho & Dock de Ações Estilizado (UX/UI Aprimorado) */}
+      <div className="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 p-4 sm:p-5 rounded-3xl shadow-lg text-white space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15 text-[11px] font-bold text-indigo-200 mb-1.5">
+              <Sparkles className="w-3 h-3 text-amber-300" />
+              <span>Coordenação Pedagógica</span>
+            </div>
+            <h2 className="font-extrabold text-lg sm:text-xl tracking-tight">Painel da Pedagoga</h2>
+            <p className="text-xs text-slate-300 mt-0.5">
+              {mainSection === 'agenda'
+                ? 'Veja o calendário escolar, compromissos do dia e acesse rapidamente cada área'
+                : 'Acompanhamento de entregas, pendências e documentos por bimestre'}
+            </p>
+          </div>
+
+          {/* Seletor Principal: Calendário (Início) vs Entregas */}
+          <div className="inline-flex p-1 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-sm self-start sm:self-auto">
+            <button
+              type="button"
+              onClick={() => setMainSection('agenda')}
+              className={`px-3.5 py-2 rounded-xl text-xs font-extrabold transition-all flex items-center gap-1.5 cursor-pointer ${
+                mainSection === 'agenda'
+                  ? 'bg-white text-indigo-950 shadow-md'
+                  : 'text-slate-200 hover:text-white hover:bg-white/10'
+              }`}
+            >
+              <Calendar className="w-3.5 h-3.5" />
+              <span>Calendário &amp; Hoje</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setMainSection('entregas')}
+              className={`px-3.5 py-2 rounded-xl text-xs font-extrabold transition-all flex items-center gap-1.5 cursor-pointer ${
+                mainSection === 'entregas'
+                  ? 'bg-white text-indigo-950 shadow-md'
+                  : 'text-slate-200 hover:text-white hover:bg-white/10'
+              }`}
+            >
+              <ClipboardList className="w-3.5 h-3.5" />
+              <span>Entregas</span>
+              {pendingDocs > 0 && (
+                <span className="px-1.5 py-0.5 text-[10px] font-black rounded-full bg-amber-400 text-slate-950">
+                  {pendingDocs}
+                </span>
+              )}
+            </button>
+          </div>
         </div>
 
+        {/* Grade de Atalhos Estilizados */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
           <button
+            type="button"
+            onClick={() => setMainSection(mainSection === 'agenda' ? 'entregas' : 'agenda')}
+            className={`group p-3 rounded-2xl border text-left transition-all active:scale-95 cursor-pointer flex items-center gap-2.5 ${
+              mainSection === 'entregas'
+                ? 'bg-amber-400/20 border-amber-300/60 text-white ring-2 ring-amber-300/40'
+                : 'bg-white/10 hover:bg-white/15 border-white/15 text-white'
+            }`}
+          >
+            <div className="p-2 rounded-xl bg-amber-400/20 text-amber-300 shrink-0 group-hover:scale-105 transition-transform">
+              <Layers className="w-4 h-4" />
+            </div>
+            <div className="min-w-0">
+              <div className="text-xs font-extrabold truncate">
+                {mainSection === 'entregas' ? 'Voltar p/ Agenda' : 'Controle Entregas'}
+              </div>
+              <div className="text-[10px] text-slate-300 truncate">
+                {pendingDocs} pendente{pendingDocs === 1 ? '' : 's'}
+              </div>
+            </div>
+          </button>
+
+          <button
+            type="button"
             onClick={() => onOpenTeachers()}
-            className="flex items-center justify-center space-x-1.5 px-3 py-2.5 bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs rounded-xl shadow-sm transition col-span-2 sm:col-span-1"
+            className="group p-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-left text-white transition-all active:scale-95 cursor-pointer flex items-center gap-2.5"
           >
-            <Users className="w-4 h-4 shrink-0" />
-            <span className="truncate">Professores & Horários</span>
+            <div className="p-2 rounded-xl bg-emerald-400/20 text-emerald-300 shrink-0 group-hover:scale-105 transition-transform">
+              <Users className="w-4 h-4" />
+            </div>
+            <div className="min-w-0">
+              <div className="text-xs font-extrabold truncate">Professores</div>
+              <div className="text-[10px] text-slate-300 truncate">{teachers.length} docentes &amp; horários</div>
+            </div>
           </button>
 
           <button
+            type="button"
             onClick={() => setIsClassroomMappingOpen(true)}
-            className="flex items-center justify-center space-x-1.5 px-3 py-2.5 bg-gradient-to-r from-indigo-700 to-blue-700 hover:from-indigo-800 hover:to-blue-800 text-white font-bold text-xs rounded-xl shadow-sm transition col-span-2 sm:col-span-2 lg:col-span-1"
-            title="Mapeamento de Sala de Aula: definir fileiras, carteiras e indicar professor regente"
+            className="group p-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-left text-white transition-all active:scale-95 cursor-pointer flex items-center gap-2.5"
           >
-            <Grid className="w-4 h-4 text-sky-300 shrink-0" />
-            <span className="truncate">Mapa de Sala & Regentes</span>
+            <div className="p-2 rounded-xl bg-sky-400/20 text-sky-300 shrink-0 group-hover:scale-105 transition-transform">
+              <Grid className="w-4 h-4" />
+            </div>
+            <div className="min-w-0">
+              <div className="text-xs font-extrabold truncate">Mapa de Sala</div>
+              <div className="text-[10px] text-slate-300 truncate">Turmas &amp; regentes</div>
+            </div>
           </button>
 
           <button
+            type="button"
             onClick={() => setIsCurriculumModalOpen(true)}
-            className="flex items-center justify-center space-x-1.5 px-2.5 py-2.5 bg-blue-50 hover:bg-blue-100 text-blue-800 font-bold text-xs rounded-xl border border-blue-200 transition"
+            className="group p-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-left text-white transition-all active:scale-95 cursor-pointer flex items-center gap-2.5"
           >
-            <BookOpen className="w-3.5 h-3.5 text-blue-600 shrink-0" />
-            <span className="truncate">Matriz SEMED</span>
+            <div className="p-2 rounded-xl bg-blue-400/20 text-blue-300 shrink-0 group-hover:scale-105 transition-transform">
+              <BookOpen className="w-4 h-4" />
+            </div>
+            <div className="min-w-0">
+              <div className="text-xs font-extrabold truncate">Matriz SEMED</div>
+              <div className="text-[10px] text-slate-300 truncate">Habilidades &amp; BNCC</div>
+            </div>
           </button>
 
           <button
+            type="button"
             onClick={onOpenSettings}
-            className="flex items-center justify-center space-x-1.5 px-2.5 py-2.5 bg-purple-50 hover:bg-purple-100 text-purple-700 font-semibold text-xs rounded-xl border border-purple-200 transition"
+            className="group p-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-left text-white transition-all active:scale-95 cursor-pointer flex items-center gap-2.5 col-span-2 sm:col-span-1"
           >
-            <Settings className="w-3.5 h-3.5 text-purple-600 shrink-0" />
-            <span className="truncate">Prazos & Convite</span>
-          </button>
-
-          <button
-            onClick={onOpenCalendar}
-            className="flex items-center justify-center space-x-1.5 px-2.5 py-2.5 bg-sky-50 hover:bg-sky-100 text-sky-700 font-semibold text-xs rounded-xl border border-sky-200 transition col-span-2 sm:col-span-1"
-          >
-            <Calendar className="w-3.5 h-3.5 text-sky-600 shrink-0" />
-            <span className="truncate">Calendário Escolar</span>
+            <div className="p-2 rounded-xl bg-purple-400/20 text-purple-300 shrink-0 group-hover:scale-105 transition-transform">
+              <Settings className="w-4 h-4" />
+            </div>
+            <div className="min-w-0">
+              <div className="text-xs font-extrabold truncate">Prazos &amp; Convite</div>
+              <div className="text-[10px] text-slate-300 truncate">Regras por bimestre</div>
+            </div>
           </button>
         </div>
       </div>
 
-      {/* Cards de Resumo Responsivos (atuam também como filtro rápido) */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      {/* VISÃO INICIAL: CALENDÁRIO ESCOLAR + AGENDA DO DIA */}
+      {mainSection === 'agenda' && (() => {
+        const calYear = calendarCursor.getFullYear();
+        const calMonth = calendarCursor.getMonth();
+        const firstDow = new Date(calYear, calMonth, 1).getDay();
+        const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+        const todayNow = new Date();
+        const todayIso = `${todayNow.getFullYear()}-${String(todayNow.getMonth() + 1).padStart(2, '0')}-${String(todayNow.getDate()).padStart(2, '0')}`;
+
+        const eventsMap: Record<string, SchoolEvent[]> = {};
+        events.forEach((ev) => {
+          if (!eventsMap[ev.event_date]) eventsMap[ev.event_date] = [];
+          eventsMap[ev.event_date].push(ev);
+        });
+
+        const selectedEvents = eventsMap[selectedDateStr] || [];
+        const [, selMonthStr, selDayStr] = selectedDateStr.split('-');
+        const selMonthNum = parseInt(selMonthStr, 10);
+        const selDayNum = parseInt(selDayStr, 10);
+        const dayDeadlines = categories.filter(
+          (cat) =>
+            cat.deadline_date === selectedDateStr ||
+            (cat.deadline_day === selDayNum && (!cat.deadline_month || cat.deadline_month === selMonthNum))
+        );
+
+        const cells: Array<{ day: number | null; dateStr: string | null }> = [];
+        for (let i = 0; i < firstDow; i++) cells.push({ day: null, dateStr: null });
+        for (let d = 1; d <= daysInMonth; d++) {
+          const ds = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          cells.push({ day: d, dateStr: ds });
+        }
+
+        const selectedFormatted = new Date(`${selectedDateStr}T12:00:00`).toLocaleDateString('pt-BR', {
+          weekday: 'long',
+          day: '2-digit',
+          month: 'long',
+          year: 'numeric',
+        });
+
+        const eventBadgeStyle = (type: SchoolEvent['event_type']) => {
+          switch (type) {
+            case 'feriado':
+              return { bg: 'bg-rose-50 border-rose-200 text-rose-800', dot: 'bg-rose-500', label: 'Feriado / Recesso' };
+            case 'reuniao':
+              return { bg: 'bg-indigo-50 border-indigo-200 text-indigo-800', dot: 'bg-indigo-500', label: 'Reunião' };
+            case 'conselho':
+              return { bg: 'bg-purple-50 border-purple-200 text-purple-800', dot: 'bg-purple-500', label: 'Conselho' };
+            case 'prova':
+              return { bg: 'bg-amber-50 border-amber-200 text-amber-800', dot: 'bg-amber-500', label: 'Avaliação' };
+            case 'evento':
+              return { bg: 'bg-sky-50 border-sky-200 text-sky-800', dot: 'bg-sky-500', label: 'Evento' };
+            default:
+              return { bg: 'bg-emerald-50 border-emerald-200 text-emerald-800', dot: 'bg-emerald-500', label: 'Pedagógico' };
+          }
+        };
+
+        return (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            {/* Calendário Mensal Interativo */}
+            <div className="lg:col-span-7 bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <div className="flex items-center gap-2">
+                  <div className="p-2 rounded-xl bg-emerald-100 text-emerald-700">
+                    <Calendar className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="font-extrabold text-slate-800 text-base capitalize">
+                      {monthNames[calMonth]} {calYear}
+                    </h3>
+                    <p className="text-[11px] text-slate-500">Toque em um dia para ver os compromissos</p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCalendarCursor(new Date(todayNow.getFullYear(), todayNow.getMonth(), 1));
+                      setSelectedDateStr(todayIso);
+                    }}
+                    className="px-2.5 py-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-xl border border-emerald-200 transition cursor-pointer"
+                  >
+                    Hoje
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setCalendarCursor(new Date(calYear, calMonth - 1, 1))}
+                    className="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer"
+                    title="Mês anterior"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setCalendarCursor(new Date(calYear, calMonth + 1, 1))}
+                    className="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer"
+                    title="Próximo mês"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-7 text-center text-[11px] font-extrabold text-slate-400 uppercase tracking-wider">
+                {['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'].map((d) => (
+                  <div key={d} className="py-1">{d}</div>
+                ))}
+              </div>
+
+              <div className="grid grid-cols-7 gap-1.5">
+                {cells.map((cell, idx) => {
+                  if (!cell.day || !cell.dateStr) {
+                    return <div key={`empty-${idx}`} className="h-12 sm:h-14 rounded-xl bg-slate-50/50" />;
+                  }
+                  const dayEvs = eventsMap[cell.dateStr] || [];
+                  const isToday = cell.dateStr === todayIso;
+                  const isSelected = cell.dateStr === selectedDateStr;
+
+                  return (
+                    <button
+                      key={cell.dateStr}
+                      type="button"
+                      onClick={() => setSelectedDateStr(cell.dateStr!)}
+                      className={`h-12 sm:h-14 rounded-2xl border flex flex-col items-center justify-center relative transition-all cursor-pointer ${
+                        isSelected
+                          ? 'bg-indigo-600 text-white border-indigo-700 shadow-md scale-[1.03]'
+                          : isToday
+                          ? 'bg-emerald-50 text-emerald-900 border-emerald-400 font-extrabold'
+                          : dayEvs.length > 0
+                          ? 'bg-slate-50 hover:bg-indigo-50/70 text-slate-800 border-slate-200'
+                          : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-100'
+                      }`}
+                    >
+                      <span className={`text-xs sm:text-sm font-bold ${isSelected ? 'text-white' : ''}`}>
+                        {cell.day}
+                      </span>
+                      {dayEvs.length > 0 && (
+                        <div className="flex items-center gap-0.5 mt-1">
+                          {dayEvs.slice(0, 3).map((ev, eIdx) => (
+                            <span
+                              key={eIdx}
+                              className={`w-1.5 h-1.5 rounded-full ${
+                                isSelected ? 'bg-amber-300' : eventBadgeStyle(ev.event_type).dot
+                              }`}
+                            />
+                          ))}
+                        </div>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="pt-2 border-t border-slate-100 flex items-center justify-between gap-2 flex-wrap">
+                <span className="text-[11px] text-slate-500">
+                  Quer ver os 12 meses ou adicionar um novo evento?
+                </span>
+                <button
+                  type="button"
+                  onClick={onOpenCalendar}
+                  className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Calendar className="w-3.5 h-3.5" />
+                  <span>Abrir Calendário Anual / Novo Evento</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Painel lateral / inferior: O que tem no dia selecionado */}
+            <div className="lg:col-span-5 bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col justify-between gap-4">
+              <div className="space-y-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-full border border-indigo-200">
+                      {selectedDateStr === todayIso ? 'Agenda de Hoje' : 'Dia Selecionado'}
+                    </span>
+                    <h3 className="font-extrabold text-slate-800 text-base capitalize mt-1.5">
+                      {selectedFormatted}
+                    </h3>
+                  </div>
+                </div>
+
+                {selectedEvents.length === 0 && dayDeadlines.length === 0 ? (
+                  <div className="p-6 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-center space-y-2">
+                    <Calendar className="w-8 h-8 text-slate-300 mx-auto" />
+                    <p className="text-xs font-semibold text-slate-600">
+                      Nenhum evento ou prazo cadastrado para este dia.
+                    </p>
+                    <p className="text-[11px] text-slate-400">
+                      Toque em outro dia com bolinha colorida ou abra o Calendário Anual para criar um evento.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="space-y-2.5 max-h-[360px] overflow-y-auto pr-1">
+                    {selectedEvents.map((ev) => {
+                      const st = eventBadgeStyle(ev.event_type);
+                      return (
+                        <div key={ev.id} className={`p-3 rounded-2xl border ${st.bg} space-y-1`}>
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[10px] font-extrabold uppercase tracking-wider opacity-80">
+                              {st.label}
+                            </span>
+                          </div>
+                          <p className="font-bold text-xs sm:text-sm">{ev.title}</p>
+                          {ev.description && (
+                            <p className="text-xs opacity-90 line-clamp-3">
+                              {ev.description.replace(/<[^>]+>/g, ' ').trim()}
+                            </p>
+                          )}
+                        </div>
+                      );
+                    })}
+
+                    {dayDeadlines.map((cat) => (
+                      <div key={cat.id} className="p-3 rounded-2xl border bg-purple-50 border-purple-200 text-purple-900 space-y-1">
+                        <span className="text-[10px] font-extrabold uppercase tracking-wider text-purple-700">
+                          Prazo de Entrega ({cat.bimestre || '1º Bimestre'})
+                        </span>
+                        <p className="font-bold text-xs sm:text-sm">{cat.name}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Resumo discreto com atalho rápido para a aba de Entregas */}
+              <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-xs font-bold text-slate-800">
+                    {pendingDocs > 0
+                      ? `${pendingDocs} documento(s) aguardando parecer`
+                      : 'Nenhum documento pendente de parecer'}
+                  </p>
+                  <p className="text-[11px] text-slate-500">
+                    {inadimplentesList.length} professor(es) com pendência no bimestre
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setMainSection('entregas')}
+                  className="px-3 py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs font-extrabold shrink-0 transition cursor-pointer"
+                >
+                  Ver Entregas
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* ABA COMPLETA: CONTROLE DE ENTREGAS E SUPERVISÃO */}
+      {mainSection === 'entregas' && (
+        <>
+          {/* Cards de Resumo Responsivos (atuam também como filtro rápido) */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <button
           type="button"
           onClick={() => toggleSummaryCardFilter('monthly')}
@@ -1249,6 +1605,8 @@ export const PedagogaDashboard: React.FC<PedagogaDashboardProps> = ({
             </div>
           )}
         </div>
+      )}
+        </>
       )}
 
       {/* Modal de Avaliação / Parecer */}
