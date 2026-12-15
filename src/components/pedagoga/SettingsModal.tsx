@@ -4,6 +4,7 @@ import { DocumentCategory } from '../../types/database.types';
 import { pedagogicalService } from '../../services/pedagogicalService';
 import { authService } from '../../services/authService';
 import { formatDeadlineLabel, encodeCategoryDescription } from '../../lib/utils';
+import { showToast } from '../common/Toast';
 
 interface SettingsModalProps {
   isOpen: boolean;
@@ -54,7 +55,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
   const handleUpdateInviteCode = async () => {
     if (!editInviteCode.trim() || editInviteCode.trim().length < 4) {
-      alert('O código de convite deve ter no mínimo 4 caracteres.');
+      showToast('O código de convite deve ter no mínimo 4 caracteres.', 'error');
       return;
     }
     setSavingInvite(true);
@@ -62,9 +63,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       await authService.updateSchoolInviteCode(editInviteCode.trim());
       setInviteCode(editInviteCode.trim().toUpperCase());
       setIsEditingInvite(false);
-      alert('Código de convite da escola atualizado com sucesso!');
+      showToast('Código de convite atualizado com sucesso!', 'success');
     } catch (err: any) {
-      alert('Erro ao atualizar código de convite: ' + err.message);
+      showToast('Erro ao atualizar código de convite: ' + err.message, 'error');
     } finally {
       setSavingInvite(false);
     }
@@ -73,6 +74,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const handleCopyInvite = () => {
     navigator.clipboard.writeText(inviteCode);
     setCopiedInvite(true);
+    showToast('Código de convite copiado!', 'info');
     setTimeout(() => setCopiedInvite(false), 2000);
   };
 
@@ -111,8 +113,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       setNewCatRequiresEvidence(false);
       setNewCatDate(todayStr);
       onRefresh();
+      showToast('Documento e prazo cadastrados com sucesso!', 'success');
     } catch (err: any) {
-      alert('Erro ao criar categoria: ' + err.message);
+      showToast('Erro ao criar categoria: ' + err.message, 'error');
     } finally {
       setLoading(false);
     }
@@ -128,8 +131,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       });
       setEditingId(null);
       onRefresh();
+      showToast('Prazo atualizado com sucesso!', 'success');
     } catch (err: any) {
-      alert('Erro ao atualizar prazo: ' + err.message);
+      showToast('Erro ao atualizar prazo: ' + err.message, 'error');
     }
   };
 
@@ -140,6 +144,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         description: encodeCategoryDescription(cat.description, cat.requires_evidence, newBim),
       });
       onRefresh();
+      showToast('Bimestre atualizado!', 'success');
     } catch (err: any) {
       console.warn('Erro ao atualizar bimestre:', err);
     }
@@ -152,7 +157,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       });
       onRefresh();
     } catch (err: any) {
-      alert('Erro ao atualizar exigência de evidências: ' + err.message);
+      showToast('Erro ao atualizar exigência de evidências: ' + err.message, 'error');
     }
   };
 
@@ -161,8 +166,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     try {
       await pedagogicalService.deleteCategory(catId);
       onRefresh();
+      showToast('Documento removido da lista de obrigações.', 'info');
     } catch (err: any) {
-      alert('Erro ao excluir: ' + err.message);
+      showToast('Erro ao excluir: ' + err.message, 'error');
     }
   };
 

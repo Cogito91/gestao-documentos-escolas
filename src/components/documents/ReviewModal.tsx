@@ -4,6 +4,7 @@ import { SchoolDocument } from '../../types/database.types';
 import { documentService } from '../../services/documentService';
 import { notificationService } from '../../services/notificationService';
 import { useAuth } from '../../contexts/AuthContext';
+import { showToast } from '../common/Toast';
 
 interface ReviewModalProps {
   document: SchoolDocument | null;
@@ -67,6 +68,12 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({
         console.warn('Falha ao enviar notificação (revisão salva):', notifErr);
       }
 
+      showToast(
+        status === 'aprovado'
+          ? 'Documento aprovado e professor notificado!'
+          : 'Documento devolvido com apontamentos!',
+        'success'
+      );
       onSuccess();
       onClose();
     } catch (err: any) {

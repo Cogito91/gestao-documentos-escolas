@@ -25,6 +25,22 @@ const COLORS = [
 const getCaptureScale = () => Math.min(Math.max(window.devicePixelRatio || 1, 2), 3);
 
 export const GodModeOverlay: React.FC = () => {
+  const [isGodModeEnabled] = useState<boolean>(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('dev') === '1') {
+        sessionStorage.setItem('app_god_mode', '1');
+        return true;
+      }
+      if (params.get('dev') === '0') {
+        sessionStorage.removeItem('app_god_mode');
+        return false;
+      }
+      return import.meta.env.DEV || sessionStorage.getItem('app_god_mode') === '1';
+    } catch {
+      return import.meta.env.DEV;
+    }
+  });
   const [isOpen, setIsOpen] = useState(false);
   const [tool, setTool] = useState<'rect' | 'pen'>('rect');
   const [color, setColor] = useState('#ef4444');
@@ -653,8 +669,8 @@ export const GodModeOverlay: React.FC = () => {
         </div>
       )}
 
-      {/* Botão Flutuante Fixo no Canto Inferior Direito */}
-      {!isOpen && !isRecording && (
+      {/* Botão Flutuante Fixo no Canto Inferior Direito (visível apenas em DEV ou ?dev=1) */}
+      {isGodModeEnabled && !isOpen && !isRecording && (
         <button
           type="button"
           data-godmode-ui="true"

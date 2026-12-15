@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   FileText, 
   CheckCircle, 
@@ -38,6 +38,7 @@ import { CurriculumViewModal } from '../curriculum/CurriculumViewModal';
 import { ClassroomMappingModal } from '../classroom/ClassroomMappingModal';
 import { notificationService } from '../../services/notificationService';
 import { formatDeadlineLabel, formatAbsenceDateLabel } from '../../lib/utils';
+import { showToast } from '../common/Toast';
 
 interface PedagogaDashboardProps {
   documents: SchoolDocument[];
@@ -72,6 +73,17 @@ export const PedagogaDashboard: React.FC<PedagogaDashboardProps> = ({
     return new URLSearchParams(window.location.search).get('matriz') === 'true';
   });
   const [isClassroomMappingOpen, setIsClassroomMappingOpen] = useState(false);
+
+  useEffect(() => {
+    const handleOpenClassroom = () => setIsClassroomMappingOpen(true);
+    const handleOpenCurriculum = () => setIsCurriculumModalOpen(true);
+    window.addEventListener('open_classroom_mapping_modal', handleOpenClassroom);
+    window.addEventListener('open_curriculum_modal', handleOpenCurriculum);
+    return () => {
+      window.removeEventListener('open_classroom_mapping_modal', handleOpenClassroom);
+      window.removeEventListener('open_curriculum_modal', handleOpenCurriculum);
+    };
+  }, []);
   const [mainSection, setMainSectionState] = useState<'agenda' | 'entregas'>(() => {
     const saved = sessionStorage.getItem('pedagoga_main_section');
     return saved === 'entregas' ? 'entregas' : 'agenda';
@@ -233,8 +245,14 @@ export const PedagogaDashboard: React.FC<PedagogaDashboardProps> = ({
     try {
       await authService.setTeacherActiveStatus(teacher.id, shouldApprove);
       onRefresh();
+      showToast(
+        shouldApprove
+          ? `Acesso de ${teacher.full_name} aprovado com sucesso!`
+          : `Acesso de ${teacher.full_name} bloqueado.`,
+        shouldApprove ? 'success' : 'info'
+      );
     } catch (err: any) {
-      alert(`Erro ao ${actionLabel} acesso: ` + err.message);
+      showToast(`Erro ao ${actionLabel} acesso: ` + err.message, 'error');
     } finally {
       setProcessingTeacherId(null);
     }
@@ -262,12 +280,13 @@ export const PedagogaDashboard: React.FC<PedagogaDashboardProps> = ({
         pendingNoticeMsg.trim(),
         'deadline_warning'
       );
+      const teacherName = notifyingTeacher.full_name;
       setNotifyingTeacher(null);
       setPendingNoticeMsg('');
-      alert(`Notificação enviada com sucesso para ${notifyingTeacher.full_name}!`);
+      showToast(`Notificação enviada para ${teacherName}!`, 'success');
     } catch (err: any) {
       console.error(err);
-      alert('Erro ao enviar notificação: ' + err.message);
+      showToast('Erro ao enviar notificação: ' + err.message, 'error');
     } finally {
       setSendingNotice(false);
     }
@@ -467,22 +486,18 @@ export const PedagogaDashboard: React.FC<PedagogaDashboardProps> = ({
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
           <button
             type="button"
-            onClick={() => setMainSection(mainSection === 'agenda' ? 'entregas' : 'agenda')}
-            className={`group p-3 rounded-2xl border text-left transition-all active:scale-95 cursor-pointer flex items-center gap-2.5 ${
-              mainSection === 'entregas'
-                ? 'bg-amber-400/20 border-amber-300/60 text-white ring-2 ring-amber-300/40'
-                : 'bg-white/10 hover:bg-white/15 border-white/15 text-white'
-            }`}
+            onClick={onOpenBirthdays}
+            className="group p-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-left text-white transition-all active:scale-95 cursor-pointer flex items-center gap-2.5"
           >
-            <div className="p-2 rounded-xl bg-amber-400/20 text-amber-300 shrink-0 group-hover:scale-105 transition-transform">
-              <Layers className="w-4 h-4" />
+            <div className="p-2 rounded-xl bg-rose-400/20 text-rose-300 shrink-0 group-hover:scale-105 transition-transform">
+              <Cake className="w-4 h-4" />
             </div>
             <div className="min-w-0">
-              <div className="text-xs font-extrabold truncate">
-                {mainSection === 'entregas' ? 'Voltar p/ Agenda' : 'Controle Entregas'}
-              </div>
+              <div className="text-xs font-extrabold truncate">Aniversariantes</div>
               <div className="text-[10px] text-slate-300 truncate">
-                {pendingDocs} pendente{pendingDocs === 1 ? '' : 's'}
+                {thisMonthBirthdays.length > 0
+                  ? `${thisMonthBirthdays.length} neste mês`
+                  : 'Mural da escola'}
               </div>
             </div>
           </button>
@@ -605,45 +620,47 @@ export const PedagogaDashboard: React.FC<PedagogaDashboardProps> = ({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
             {/* Calendário Mensal Interativo */}
             <div className="lg:col-span-7 bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
-              <div className="flex items-center justify-between gap-2 flex-wrap">
-                <div className="flex items-center gap-2">
-                  <div className="p-2 rounded-xl bg-emerald-100 text-emerald-700">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="p-2.5 rounded-xl bg-emerald-100 text-emerald-700 shrink-0">
                     <Calendar className="w-5 h-5" />
                   </div>
-                  <div>
-                    <h3 className="font-extrabold text-slate-800 text-base capitalize">
+                  <div className="min-w-0">
+                    <h3 className="font-extrabold text-slate-800 text-base capitalize truncate">
                       {monthNames[calMonth]} {calYear}
                     </h3>
-                    <p className="text-[11px] text-slate-500">Toque em um dia para ver os compromissos</p>
+                    <p className="text-[11px] text-slate-500 leading-snug">Toque em um dia para ver os compromissos</p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-2 self-end sm:self-auto shrink-0">
                   <button
                     type="button"
                     onClick={() => {
                       setCalendarCursor(new Date(todayNow.getFullYear(), todayNow.getMonth(), 1));
                       setSelectedDateStr(todayIso);
                     }}
-                    className="px-2.5 py-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-xl border border-emerald-200 transition cursor-pointer"
+                    className="min-h-[40px] px-3.5 py-2 text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 active:scale-95 rounded-xl border border-emerald-200 transition cursor-pointer"
                   >
                     Hoje
                   </button>
                   <button
                     type="button"
                     onClick={() => setCalendarCursor(new Date(calYear, calMonth - 1, 1))}
-                    className="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer"
+                    className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 transition cursor-pointer"
                     title="Mês anterior"
+                    aria-label="Mês anterior"
                   >
-                    <ChevronLeft className="w-4 h-4" />
+                    <ChevronLeft className="w-5 h-5" />
                   </button>
                   <button
                     type="button"
                     onClick={() => setCalendarCursor(new Date(calYear, calMonth + 1, 1))}
-                    className="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer"
+                    className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 transition cursor-pointer"
                     title="Próximo mês"
+                    aria-label="Próximo mês"
                   >
-                    <ChevronRight className="w-4 h-4" />
+                    <ChevronRight className="w-5 h-5" />
                   </button>
                 </div>
               </div>
@@ -879,10 +896,10 @@ export const PedagogaDashboard: React.FC<PedagogaDashboardProps> = ({
       </div>
 
       {/* Navegação entre Abas Responsiva */}
-      <div className="flex flex-wrap sm:flex-nowrap items-center gap-x-5 gap-y-2 border-b border-slate-200 overflow-x-auto">
+      <div className="flex items-center gap-x-4 sm:gap-x-5 border-b border-slate-200 overflow-x-auto no-scrollbar pb-0.5">
         <button
           onClick={() => setActiveTab('inadimplentes')}
-          className={`pb-3 text-xs sm:text-sm font-bold transition-colors relative flex items-center space-x-1.5 whitespace-nowrap ${
+          className={`pb-3 text-xs sm:text-sm font-bold transition-colors relative flex items-center space-x-1.5 whitespace-nowrap shrink-0 ${
             activeTab === 'inadimplentes' ? 'text-rose-700' : 'text-slate-500 hover:text-slate-800'
           }`}
         >
@@ -895,12 +912,12 @@ export const PedagogaDashboard: React.FC<PedagogaDashboardProps> = ({
 
         <button
           onClick={() => setActiveTab('matrix')}
-          className={`pb-3 text-sm font-bold transition-colors relative flex items-center space-x-2 whitespace-nowrap ${
+          className={`pb-3 text-xs sm:text-sm font-bold transition-colors relative flex items-center space-x-1.5 whitespace-nowrap shrink-0 ${
             activeTab === 'matrix' ? 'text-purple-700' : 'text-slate-500 hover:text-slate-800'
           }`}
         >
           <Layers className="w-4 h-4 text-purple-600" />
-          <span>Mapa de Controle de Entregas (Quem já enviou?)</span>
+          <span>Controle de Entregas</span>
           {activeTab === 'matrix' && (
             <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-purple-700 rounded-t-full" />
           )}
@@ -908,12 +925,12 @@ export const PedagogaDashboard: React.FC<PedagogaDashboardProps> = ({
 
         <button
           onClick={() => setActiveTab('emergency')}
-          className={`pb-3 text-sm font-bold transition-colors relative flex items-center space-x-2 whitespace-nowrap ${
+          className={`pb-3 text-xs sm:text-sm font-bold transition-colors relative flex items-center space-x-1.5 whitespace-nowrap shrink-0 ${
             activeTab === 'emergency' ? 'text-amber-700' : 'text-slate-500 hover:text-slate-800'
           }`}
         >
           <Printer className="w-4 h-4 text-amber-600" />
-          <span>Atividades Emergenciais ({emergencyDocs.length})</span>
+          <span>Emergenciais ({emergencyDocs.length})</span>
           {activeTab === 'emergency' && (
             <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-amber-600 rounded-t-full" />
           )}
@@ -921,12 +938,12 @@ export const PedagogaDashboard: React.FC<PedagogaDashboardProps> = ({
 
         <button
           onClick={() => setActiveTab('certificates')}
-          className={`pb-3 text-sm font-bold transition-colors relative flex items-center space-x-2 whitespace-nowrap ${
+          className={`pb-3 text-xs sm:text-sm font-bold transition-colors relative flex items-center space-x-1.5 whitespace-nowrap shrink-0 ${
             activeTab === 'certificates' ? 'text-teal-700' : 'text-slate-500 hover:text-slate-800'
           }`}
         >
           <FileCheck2 className="w-4 h-4 text-teal-600" />
-          <span>Atestados e Declarações ({certificateDocs.length})</span>
+          <span>Atestados ({certificateDocs.length})</span>
           {activeTab === 'certificates' && (
             <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-teal-600 rounded-t-full" />
           )}
@@ -934,7 +951,7 @@ export const PedagogaDashboard: React.FC<PedagogaDashboardProps> = ({
 
         <button
           onClick={() => setActiveTab('occurrences')}
-          className={`pb-3 text-sm font-bold transition-colors relative flex items-center space-x-2 whitespace-nowrap ${
+          className={`pb-3 text-xs sm:text-sm font-bold transition-colors relative flex items-center space-x-1.5 whitespace-nowrap shrink-0 ${
             activeTab === 'occurrences' ? 'text-rose-700' : 'text-slate-500 hover:text-slate-800'
           }`}
         >

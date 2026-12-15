@@ -30,6 +30,7 @@ import { messageService } from './services/messageService';
 import { pedagogicalService } from './services/pedagogicalService';
 import { CurriculumViewModal } from './components/curriculum/CurriculumViewModal';
 import { PwaStatusBar } from './components/common/PwaStatusBar';
+import { ToastContainer } from './components/common/Toast';
 import { GodModeOverlay } from './components/dev/GodModeOverlay';
 import {
   SIMULATED_CATEGORIES,
@@ -448,6 +449,12 @@ const MainApp: React.FC = () => {
         }}
         onOpenSettings={() => setIsSettingsOpen(true)}
         onOpenTeachers={() => handleOpenTeacherManager()}
+        onOpenClassroomMapping={() => {
+          window.dispatchEvent(new CustomEvent('open_classroom_mapping_modal'));
+        }}
+        onOpenCurriculum={() => {
+          window.dispatchEvent(new CustomEvent('open_curriculum_modal'));
+        }}
         onOpenCalendar={() => setIsCalendarOpen(true)}
         onOpenBirthdays={() => setIsBirthdaysOpen(true)}
         onOpenMyActivities={() => {
@@ -601,6 +608,7 @@ export const App: React.FC = () => {
   return (
     <AuthProvider>
       <MainApp />
+      <ToastContainer />
       <GodModeOverlay />
     </AuthProvider>
   );

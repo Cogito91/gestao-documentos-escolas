@@ -17,7 +17,8 @@ import {
   BookOpen,
   Layers,
   Smartphone,
-  Monitor
+  Monitor,
+  Grid
 } from 'lucide-react';
 import { AppNotification } from '../../types/database.types';
 
@@ -30,6 +31,8 @@ interface NavbarProps {
   onOpenMessages: () => void;
   onOpenSettings?: () => void;
   onOpenTeachers?: () => void;
+  onOpenClassroomMapping?: () => void;
+  onOpenCurriculum?: () => void;
   onOpenCalendar: () => void;
   onOpenBirthdays: () => void;
   onOpenMyActivities?: () => void;
@@ -47,6 +50,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenMessages,
   onOpenSettings,
   onOpenTeachers,
+  onOpenClassroomMapping,
+  onOpenCurriculum,
   onOpenCalendar,
   onOpenBirthdays,
   onOpenMyActivities,
@@ -57,6 +62,22 @@ export const Navbar: React.FC<NavbarProps> = ({
   const { profile, signOut, simulationMode, enterSimulation } = useAuth();
   const [showNotifications, setShowNotifications] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [isDemoToolsEnabled] = useState<boolean>(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('demo') === '1') {
+        sessionStorage.setItem('app_demo_tools', '1');
+        return true;
+      }
+      if (params.get('demo') === '0') {
+        sessionStorage.removeItem('app_demo_tools');
+        return false;
+      }
+      return import.meta.env.DEV || sessionStorage.getItem('app_demo_tools') === '1';
+    } catch {
+      return import.meta.env.DEV;
+    }
+  });
 
   const unreadNotifications = notifications.filter(n => !n.read);
   const isPedagoga = profile?.role === 'pedagoga' || profile?.role === 'admin';
@@ -96,7 +117,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           </button>
         </div>
       </div>
-    ) : isPedagoga ? (
+    ) : isPedagoga && isDemoToolsEnabled ? (
       <div className="bg-slate-900 text-slate-100 px-3 py-1.5 text-[11px] flex items-center justify-between gap-2 flex-wrap">
         <span className="font-semibold text-slate-300">
           Ambiente real ativo (mostrando apenas cadastros reais do banco).
@@ -194,7 +215,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Ações do Usuário: Modo Celular (PC), Notificações, Mensagens e Perfil */}
           <div className="flex items-center space-x-1 sm:space-x-2">
             
-            {onToggleMobilePreview && (
+            {onToggleMobilePreview && isDemoToolsEnabled && (
               <button
                 type="button"
                 onClick={onToggleMobilePreview}
@@ -403,6 +424,28 @@ export const Navbar: React.FC<NavbarProps> = ({
               >
                 <Settings className="w-4 h-4 text-purple-600 shrink-0" />
                 <span>Configurar Prazos Finais</span>
+              </button>
+            )}
+
+            {isPedagoga && onOpenClassroomMapping && (
+              <button
+                type="button"
+                onClick={() => { setIsDrawerOpen(false); onOpenClassroomMapping(); }}
+                className="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-sky-50 hover:text-sky-700 transition text-left"
+              >
+                <Grid className="w-4 h-4 text-sky-600 shrink-0" />
+                <span>Mapa de Sala</span>
+              </button>
+            )}
+
+            {isPedagoga && onOpenCurriculum && (
+              <button
+                type="button"
+                onClick={() => { setIsDrawerOpen(false); onOpenCurriculum(); }}
+                className="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-blue-50 hover:text-blue-700 transition text-left"
+              >
+                <BookOpen className="w-4 h-4 text-blue-600 shrink-0" />
+                <span>Matriz SEMED</span>
               </button>
             )}
 

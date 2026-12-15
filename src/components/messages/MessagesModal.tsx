@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, Send, User, MessageSquare, Loader2, Clock, CheckCheck } from 'lucide-react';
+import { X, Send, User, MessageSquare, Loader2, Clock, CheckCheck, ArrowLeft } from 'lucide-react';
 import { Profile, Message } from '../../types/database.types';
 import { messageService } from '../../services/messageService';
 import { authService } from '../../services/authService';
@@ -19,6 +19,7 @@ export const MessagesModal: React.FC<MessagesModalProps> = ({
   const { user, profile } = useAuth();
   const [contacts, setContacts] = useState<Profile[]>([]);
   const [selectedContact, setSelectedContact] = useState<Profile | null>(initialTargetUser || null);
+  const [mobileView, setMobileView] = useState<'list' | 'chat'>(initialTargetUser ? 'chat' : 'list');
   const [messages, setMessages] = useState<Message[]>([]);
   const [newContent, setNewContent] = useState('');
   const [loading, setLoading] = useState(false);
@@ -27,6 +28,9 @@ export const MessagesModal: React.FC<MessagesModalProps> = ({
   useEffect(() => {
     if (isOpen && initialTargetUser) {
       setSelectedContact(initialTargetUser);
+      setMobileView('chat');
+    } else if (isOpen && !initialTargetUser) {
+      setMobileView('list');
     }
   }, [isOpen, initialTargetUser]);
 
@@ -134,36 +138,36 @@ export const MessagesModal: React.FC<MessagesModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-sm animate-fadeIn">
-      <div className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full h-[600px] flex flex-col overflow-hidden border border-slate-100">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-900/60 backdrop-blur-sm animate-fadeIn">
+      <div className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full h-[85vh] sm:h-[600px] flex flex-col overflow-hidden border border-slate-100">
         
         {/* Topo Geral */}
-        <div className="flex items-center justify-between px-6 py-3.5 border-b border-slate-200 bg-slate-50">
-          <div className="flex items-center space-x-2">
-            <div className="p-2 bg-blue-100 text-blue-600 rounded-lg">
+        <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 border-b border-slate-200 bg-slate-50">
+          <div className="flex items-center space-x-2 min-w-0">
+            <div className="p-2 bg-blue-100 text-blue-600 rounded-lg shrink-0">
               <MessageSquare className="w-5 h-5" />
             </div>
-            <div>
-              <h3 className="font-bold text-slate-800 text-sm sm:text-base">Canal de Mensagens Privadas</h3>
-              <p className="text-[11px] text-slate-500">Comunicação segura e sigilosa entre Professor e Coordenação</p>
+            <div className="min-w-0">
+              <h3 className="font-bold text-slate-800 text-sm sm:text-base truncate">Canal de Mensagens Privadas</h3>
+              <p className="text-[11px] text-slate-500 truncate">Comunicação segura e sigilosa entre Professor e Coordenação</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-200/60 transition"
+            className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-200/60 transition shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Divisão Principal: Lista de Contatos e Chat */}
+        {/* Divisão Principal: Lista de Contatos e Chat (responsivo no celular) */}
         <div className="flex-1 flex overflow-hidden">
           
           {/* Coluna da Esquerda: Contatos */}
-          <div className="w-1/3 border-r border-slate-200 bg-slate-50/50 flex flex-col">
+          <div className={`${mobileView === 'chat' ? 'hidden md:flex' : 'flex'} w-full md:w-1/3 md:border-r border-slate-200 bg-slate-50/50 flex-col`}>
             <div className="p-3 border-b border-slate-200 bg-white">
               <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-                {profile?.role === 'pedagoga' ? 'Professores' : 'Coordenação Pedagógica'}
+                {profile?.role === 'pedagoga' || profile?.role === 'admin' ? 'Professores' : 'Coordenação Pedagógica'}
               </span>
             </div>
             <div className="flex-1 overflow-y-auto divide-y divide-slate-100">
@@ -180,17 +184,20 @@ export const MessagesModal: React.FC<MessagesModalProps> = ({
                 contacts.map((contact) => (
                   <button
                     key={contact.id}
-                    onClick={() => setSelectedContact(contact)}
-                    className={`w-full p-3 text-left flex items-start space-x-3 transition-colors ${
+                    onClick={() => {
+                      setSelectedContact(contact);
+                      setMobileView('chat');
+                    }}
+                    className={`w-full p-3.5 md:p-3 text-left flex items-center space-x-3 transition-colors ${
                       selectedContact?.id === contact.id ? 'bg-blue-50 border-r-2 border-blue-600' : 'hover:bg-slate-100/70'
                     }`}
                   >
-                    <div className="w-8 h-8 rounded-full bg-slate-200 flex items-center justify-center text-slate-600 flex-shrink-0 text-xs font-bold">
+                    <div className="w-9 h-9 md:w-8 md:h-8 rounded-full bg-slate-200 flex items-center justify-center text-slate-600 flex-shrink-0 text-xs font-bold">
                       {contact.full_name[0]?.toUpperCase()}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-xs font-semibold text-slate-800 truncate">{contact.full_name}</p>
-                      <p className="text-[10px] text-slate-500 truncate">
+                      <p className="text-xs sm:text-sm md:text-xs font-semibold text-slate-800 truncate">{contact.full_name}</p>
+                      <p className="text-[11px] md:text-[10px] text-slate-500 truncate">
                         {contact.discipline || (contact.role === 'pedagoga' ? 'Pedagoga' : 'Professor')}
                       </p>
                     </div>
@@ -201,17 +208,25 @@ export const MessagesModal: React.FC<MessagesModalProps> = ({
           </div>
 
           {/* Coluna da Direita: Área da Conversa */}
-          <div className="flex-1 flex flex-col bg-white">
+          <div className={`${mobileView === 'list' ? 'hidden md:flex' : 'flex'} flex-1 flex-col bg-white min-w-0`}>
             {selectedContact ? (
               <>
                 {/* Header do Chat */}
-                <div className="px-5 py-3 border-b border-slate-200 flex items-center space-x-3 bg-white">
-                  <div className="w-8 h-8 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold">
+                <div className="px-3 sm:px-5 py-3 border-b border-slate-200 flex items-center space-x-2.5 sm:space-x-3 bg-white">
+                  <button
+                    type="button"
+                    onClick={() => setMobileView('list')}
+                    className="md:hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition shrink-0"
+                  >
+                    <ArrowLeft className="w-4 h-4" />
+                    <span>Voltar</span>
+                  </button>
+                  <div className="w-8 h-8 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0">
                     {selectedContact.full_name[0]?.toUpperCase()}
                   </div>
-                  <div>
-                    <h4 className="text-xs sm:text-sm font-bold text-slate-800">{selectedContact.full_name}</h4>
-                    <span className="text-[10px] text-slate-500">
+                  <div className="min-w-0">
+                    <h4 className="text-xs sm:text-sm font-bold text-slate-800 truncate">{selectedContact.full_name}</h4>
+                    <span className="text-[10px] text-slate-500 block truncate">
                       {selectedContact.role === 'pedagoga' ? 'Pedagoga Geral' : `Professor de ${selectedContact.discipline || 'Ensino'}`}
                     </span>
                   </div>

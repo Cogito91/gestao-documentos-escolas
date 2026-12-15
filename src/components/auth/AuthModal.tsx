@@ -433,7 +433,10 @@ export const AuthModal: React.FC = () => {
             </button>
           </form>
 
-          {/* ACESSO RÁPIDO PARA TESTES DOS DOIS AMBIENTES (PEDAGOGA & PROFESSOR) */}
+          {/* ACESSO RÁPIDO PARA TESTES (apenas em ambiente de desenvolvimento ou ?demo=1) */}
+          {(import.meta.env.DEV ||
+            new URLSearchParams(window.location.search).get('demo') === '1' ||
+            sessionStorage.getItem('app_demo_tools') === '1') && (
           <div className="mt-5 pt-4 border-t border-slate-100">
             <div className="flex items-center justify-between mb-2.5">
               <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
@@ -487,6 +490,7 @@ export const AuthModal: React.FC = () => {
               </button>
             </div>
           </div>
+          )}
 
           {/* Rodapé de Informação de Segurança */}
           <div className="mt-4 pt-3 border-t border-slate-100 text-center">
@@ -497,7 +501,7 @@ export const AuthModal: React.FC = () => {
                 </span>
               ) : (
                 <span>
-                  Para alternar entre as visões depois de entrar, utilize o botão na barra superior.
+                  Dúvidas no acesso? Procure a Coordenação Pedagógica.
                 </span>
               )}
             </p>
