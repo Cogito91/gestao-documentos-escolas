@@ -21,6 +21,7 @@ import {
   Briefcase,
   GripHorizontal,
   RotateCcw,
+  RotateCw,
   Sliders,
   AlertTriangle,
   FileText,
@@ -684,15 +685,18 @@ export const ClassroomMappingModal: React.FC<ClassroomMappingModalProps> = ({
       return;
     }
 
-    // Para Quadro e Mesa: movimento livre com detecção de paredes laterais para rotação de 90°
+    // Para Quadro e Mesa: movimento livre com detecção inteligente de paredes (cantos superiores/inferiores ficam horizontais)
     const xClamped = Math.max(4, Math.min(96, rawX));
     const yClamped = Math.max(3, Math.min(96, rawY));
 
+    const distSide = Math.min(xClamped, 100 - xClamped);
+    const distTopBottom = Math.min(yClamped, 100 - yClamped);
+
     let wall: 'left' | 'right' | 'top' = 'top';
-    if (xClamped <= 18) {
-      wall = 'left';
-    } else if (xClamped >= 82) {
-      wall = 'right';
+    if (distSide < 16 && distSide < distTopBottom) {
+      wall = xClamped <= 50 ? 'left' : 'right';
+    } else {
+      wall = 'top';
     }
 
     setPositions((prev) => ({
@@ -703,6 +707,24 @@ export const ClassroomMappingModal: React.FC<ClassroomMappingModalProps> = ({
         wall,
       },
     }));
+  };
+
+  const toggleTeacherDeskRotation = (e: React.MouseEvent | React.TouchEvent) => {
+    e.stopPropagation();
+    if (!canEditLayout) return;
+    setPositions((prev) => {
+      const currWall = prev.teacherDesk.wall || (prev.teacherDesk.x <= 16 ? 'left' : prev.teacherDesk.x >= 84 && prev.teacherDesk.y > 18 && prev.teacherDesk.y < 82 ? 'right' : 'top');
+      const nextWall: 'top' | 'right' = currWall === 'left' || currWall === 'right' ? 'top' : 'right';
+      const updated = {
+        ...prev,
+        teacherDesk: {
+          ...prev.teacherDesk,
+          wall: nextWall,
+        },
+      };
+      savePositionsToConfig(updated);
+      return updated;
+    });
   };
 
   const onDragging = (e: MouseEvent) => {
@@ -793,7 +815,15 @@ export const ClassroomMappingModal: React.FC<ClassroomMappingModalProps> = ({
   const doorWall = positions.door.wall || 'top';
   const isVerticalDoor = doorWall === 'left' || doorWall === 'right';
   const boardWall = positions.board.wall || (positions.board.x <= 18 ? 'left' : positions.board.x >= 82 ? 'right' : 'top');
-  const teacherDeskWall = positions.teacherDesk.wall || (positions.teacherDesk.x <= 18 ? 'left' : positions.teacherDesk.x >= 82 ? 'right' : 'top');
+  const teacherDeskWall =
+    positions.teacherDesk.wall ||
+    (positions.teacherDesk.y > 18 && positions.teacherDesk.y < 82
+      ? positions.teacherDesk.x <= 16
+        ? 'left'
+        : positions.teacherDesk.x >= 84
+        ? 'right'
+        : 'top'
+      : 'top');
 
   if (!isOpen) return null;
 
@@ -1217,8 +1247,20 @@ export const ClassroomMappingModal: React.FC<ClassroomMappingModalProps> = ({
               }`}
               title="Mesa do Professor (Arraste para mover na sala; gira automaticamente nas paredes laterais)"
             >
-              <Briefcase className="w-3.5 h-3.5 text-white" />
+              <Briefcase className="w-3.5 h-3.5 text-white shrink-0" />
               <span>MESA PROFESSOR</span>
+              {canEditLayout && (
+                <button
+                  type="button"
+                  onMouseDown={(e) => e.stopPropagation()}
+                  onTouchStart={(e) => e.stopPropagation()}
+                  onClick={toggleTeacherDeskRotation}
+                  className="ml-0.5 p-1 rounded-lg bg-white/20 hover:bg-white/35 text-white transition cursor-pointer shrink-0"
+                  title="Girar mesa (Horizontal / Vertical)"
+                >
+                  <RotateCw className="w-3 h-3" />
+                </button>
+              )}
               {canEditLayout && <GripHorizontal className="w-3 h-3 opacity-70 ml-0.5 shrink-0" />}
             </div>
 
